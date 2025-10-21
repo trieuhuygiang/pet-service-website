@@ -69,6 +69,47 @@ You will add more functionality (Back‑End JavaScript, database, APIs) in later
 * The site should load and display correctly when served from your Express server.
 * **Front‑End JS scope for M2:** Keep it minimal and client‑side only (e.g., DOM manipulation, basic event handling, simple form validation). **No server routes, database calls, or external APIs yet.**
 
+MILESTONE 2 ASSIGNMENTS:
+
+Jake: 
+- complete "home" page
+- Complete  "Scheduling" page (both Meet and Greet and Book a stay)
+	- thinking about possible back-end scheduling comms capability here too
+
+Shanghong:
+- Complete "contact us" page
+- Complete "about" page
+
+Trieu:
+- Complete "Sign-In" page
+- Complete "Payments" page
+	- Up to you an which payments page design you want to chose
+
+Edward:
+- Create the Navigation bar on top of the webpage
+	- this navigation bar will be consistent at the top of each page! ie we will all need to implement this code in each of our pages
+- Create "Log-in" and "Profile" buttons
+- Complete "FAQs" page
+
+Design notes Milestone 2:
+- I think we are all in agreeance about which website we are using as our guide for this project
+- I think we should use the font from the website for the title and buttons in the nav bar at the top, but we should use a different font 
+  for now, lets just use "calibri" as a default, this is a simple change later, but for now we should all use the same font so that we can
+  see how the site looks from a big picture perspective.
+
+Check-in timeline Milestone 2:
+- DUE: Wednesday,  Nov 5
+	- we will have to present this day!
+- Check in 1:
+	- Mon Oct 25
+	- I want us to check in next monday to see where everyone is at	
+	- Everyone should have a significant start to their section
+	- If you feel you have to much work to complete, say something this day(or sooner!)
+- Check in 2: 
+	- Mon Nov 3
+	- Sections should be close to being done if not complete
+	- if we are not done with a specific feature, we can brainstorm if we can complete that work amongst the group
+	- Check in about presenting (remember it is super short, low stakes imo)
 ---
 
 ## Project Organization

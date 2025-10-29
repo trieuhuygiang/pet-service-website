@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <!-- safe title access so template never throws if title is not provided -->
+  <title><%= (typeof title !== 'undefined' && title) ? title : 'App' %></title>
+  <link rel="stylesheet" href="/stylesheets/style.css" />
+</head>
+<body>
+  <%- include('header') %>
+
+  <main>
+    <%- body %>
+  </main>
+
+  <%- include('footer') %>
+</body>
+</html>

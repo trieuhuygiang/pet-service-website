@@ -9,9 +9,16 @@ var usersRouter = require('./routes/users');
 
 var app = express();
 
+// Add this line to include express-ejs-layouts
+const expressLayouts = require('express-ejs-layouts');
+
 // view engine setup
 app.set('views', path.join(__dirname, 'views'));
 app.set('view engine', 'ejs');
+
+// Use express-ejs-layouts
+app.use(expressLayouts);
+app.set('layout', 'layout'); // uses views/layout.ejs by default
 
 app.use(logger('dev'));
 app.use(express.json());

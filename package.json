@@ -27,5 +27,6 @@
   "bugs": {
     "url": "https://github.com/CSC317-F25/group-project-ApolloTheG0d/issues"
   },
-  "homepage": "https://github.com/CSC317-F25/group-project-ApolloTheG0d#readme"
+  "homepage": "https://github.com/CSC317-F25/group-project-ApolloTheG0d#readme",
+  "devDependencies": {}
 }

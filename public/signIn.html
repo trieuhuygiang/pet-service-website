@@ -1,19 +1,43 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
-  <meta charset="utf-8" />
-  <!-- safe title access -->
-  <title><%= (typeof title !== 'undefined' && title) ? title : 'App' %></title>
-  <link rel="stylesheet" href="/stylesheets/style.css" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign In | Paws & Company</title>
 </head>
+
 <body>
+  <header>
+    <div class="site-header">
+      <h1><a href="index.html">🐾 Paws & Company</a></h1>
+      <nav>
+        <ul>
+          <li><a href="index.html">Home</a></li>
+          <li><a href="about.html">About</a></li>
+          <li><a href="services.html">Services</a></li>
+          <li><a href="appointmentForbooking.html">Appointments</a></li>
+          <li><a href="meetAndgreet.html">Meet & Greet</a></li>
+          <li><a href="faq.html">FAQ</a></li>
+          <li><a href="contact.html">Contact</a></li>
+          <li><a href="signIn.html">Sign In</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
 
   <main>
-
-    <h1>Sign In</h1>
-    <p>This page uses the signin page</p>
-    
+    <h2>Sign In</h2>
+    <form>
+      <label>Email: <input type="email" required></label><br>
+      <label>Password: <input type="password" required></label><br>
+      <button type="submit">Sign In</button>
+    </form>
   </main>
 
+  <footer>
+    <p>&copy; 2025 Paws & Company</p>
+  </footer>
 </body>
+
 </html>

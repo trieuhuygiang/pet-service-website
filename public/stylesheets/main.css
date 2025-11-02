@@ -1,0 +1,761 @@
+:root {
+    --primary: #00e5ff;
+    --secondary: #00e5ff;
+    --accent: #0099cc;
+    --background: #121212;
+    --text-light: #f0f0f0;
+    --font-header: 'Orbitron', sans-serif;
+    --font-body: 'Roboto Mono', monospace;
+    --icon-color: #00e5ff;
+    --icon-hover: #ff0080;
+    --email-link-color: #00ffea;
+    --email-hover-color: #f70afb;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background-color: var(--background);
+    color: var(--text-light);
+    font-family: var(--font-body);
+    line-height: 1.7;
+}
+
+.background-video {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: -1;
+    opacity: 0.2;
+    filter: none;
+}
+
+
+
+header {
+    text-align: center;
+    padding: 3em 1em 2em;
+}
+
+.profile-image {
+    width: 160px;
+    height: 160px;
+    border-radius: 100%;
+    border: 2px solid var(--accent);
+    margin-bottom: 1em;
+}
+
+header h1 {
+    font-family: var(--font-header);
+    font-size: 2.2em;
+    color: var(--primary);
+}
+
+header p {
+    color: #ccc;
+    font-size: 1.1em;
+}
+
+nav {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background-color: #1a1a1a;
+    padding: 0.8em 0;
+    text-align: center;
+    display: flex;
+    justify-content: center;
+    gap: 1.5em;
+    flex-wrap: wrap;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+}
+
+nav a {
+    text-decoration: none;
+    font-family: var(--font-header);
+    color: var(--text-light);
+    padding: 0.4em 1em;
+    transition: all 0.3s ease;
+    font-size: 1em;
+}
+
+nav a:hover {
+    background-color: var(--accent);
+    color: #000;
+    border-radius: 5px;
+}
+
+section {
+    max-width: 900px;
+    margin: 3em auto;
+    padding: 2em;
+    background-color: #1e1e1e;
+    border-radius: 0.5em;
+    box-shadow: 0 2px 6px rgba(0, 229, 255, 0.2);
+}
+
+section h2 {
+    font-family: var(--font-header);
+    font-size: 1.8em;
+    margin-bottom: 1em;
+    color: var(--secondary);
+    border-bottom: 2px solid var(--secondary);
+    padding-bottom: 0.3em;
+}
+
+.project-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5em;
+}
+
+.project-item {
+    background: #222;
+    padding: 1.2em;
+    border-radius: 0.5em;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.project-item:hover {
+    transform: translateY(-0.3em);
+    box-shadow: 0 0 10px var(--primary);
+}
+
+.project-item h3 {
+    font-family: var(--font-header);
+    font-size: 1.2em;
+    color: var(--primary);
+}
+
+.project-item p {
+    color: var(--text-light);
+    margin: 0.5em 0;
+}
+
+.project-item a {
+    color: var(--secondary);
+    text-decoration: none;
+    font-weight: bold;
+}
+
+.project-item a:hover {
+    color: #e60ad7;
+}
+
+.project-content {
+    display: flex;
+    align-items: flex-start;
+    gap: 1em;
+}
+
+.project-thumb {
+    width: 100px;
+    height: 100px;
+    object-fit: cover;
+    border-radius: 8px;
+}
+
+.project-text {
+    flex-grow: 1;
+}
+
+#contact {
+    text-align: left;
+}
+
+.contact-email {
+    font-size: 1.1em;
+    color: var(--text-light);
+}
+
+.email-link {
+    color: var(--email-link-color);
+    text-decoration: none;
+}
+
+.email-link:hover {
+    color: var(--email-hover-color);
+    text-decoration: underline;
+}
+
+.contact-icons {
+    display: flex;
+    justify-content: center;
+    gap: 2em;
+    font-size: 2em;
+    margin-top: 1em;
+}
+
+.contact-icons a {
+    color: var(--icon-color);
+    transition: color 0.3s ease, transform 0.3s ease;
+}
+
+.contact-icons a:hover {
+    color: var(--icon-hover);
+    transform: scale(1.2);
+}
+
+footer {
+    text-align: center;
+    padding: 2em;
+    color: #888;
+    margin-top: 5em;
+}
+
+
+/* =========================
+   Light Theme Overrides
+   ========================= */
+:root{
+  --primary: #0d6efd;
+  --secondary: #0aa2ff;
+  --accent: #0aa2ff;
+  --background: #f7f7fb;
+  --text-light: #111111;
+  --icon-color: #0d6efd;
+  --icon-hover: #d63384;
+  --email-link-color: #0a58ca;
+  --email-hover-color: #084298;
+}
+
+body{
+  background-color: var(--background);
+  color: var(--text-light);
+}
+
+/* Header / Nav for light theme */
+header{
+  background: rgba(255,255,255,0.9) !important;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+}
+header.scrolled{
+  box-shadow: 0 6px 16px rgba(0,0,0,0.08);
+}
+.site-header a, nav a{
+  color: var(--text-light);
+}
+nav a:hover{
+  background: #eaf4ff;
+  color: #003a66;
+  border-radius: 8px;
+}
+
+/* Section cards */
+section{
+  background: #ffffff !important;
+  border: 1px solid rgba(0,0,0,0.06);
+  box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+}
+section h2{
+  color: #0b5ed7;
+  border-bottom-color: #cfe2ff;
+}
+
+/* Footer & links */
+footer{ color: #666; }
+.project-item{ background:#fff; border:1px solid rgba(0,0,0,0.06); box-shadow:0 1px 3px rgba(0,0,0,0.05); }
+.project-item h3{ color:#0d6efd; }
+.project-item a{ color:#0d6efd; }
+.project-item a:hover{ color:#084298; text-decoration:underline; }
+.contact-email{ color:#222; }
+.email-link{ color: var(--email-link-color); }
+.email-link:hover{ color: var(--email-hover-color); }
+.contact-icons a{ color: var(--icon-color); }
+.contact-icons a:hover{ color: var(--icon-hover); }
+
+/* Background video for light theme */
+
+
+/* Ensure horizontal nav & tidy spacing */
+nav{ background: transparent; box-shadow: none; }
+nav ul{ gap: 1.2em; }
+
+
+/* --- Navigation Bar --- */
+nav {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    background-color: white;
+    border-bottom: 1px solid #ddd;
+    z-index: 1000;
+}
+
+/* --- Navigation List --- */
+nav ul {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin: 0;
+    padding: 12px 0;
+    list-style: none;
+}
+
+/* --- Links --- */
+nav ul li a {
+    text-decoration: none;
+    color: #000;
+    font-weight: 500;
+    padding: 10px 18px;
+    font-family: "Poppins", sans-serif;
+    transition: color 0.3s, background-color 0.3s;
+}
+
+/* --- Hover Effect --- */
+nav ul li a:hover {
+    background-color: #f0f0f0;
+    border-radius: 6px;
+}
+
+/* --- Body Margin Fix --- */
+body {
+    margin-top: 70px;
+}
+
+
+/* --- Global Page Layout Adjustment --- */
+body {
+    margin-top: 70px; /* keep space for fixed nav */
+    padding-left: 60px;
+    padding-right: 60px;
+    box-sizing: border-box;
+}
+
+/* Adjust section/content blocks for better spacing */
+main, section, article, .content, .container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 20px 40px;
+}
+
+
+/* ===== Auth (Sign In) ===== */
+.auth-shell{
+  display:flex; justify-content:center; align-items:flex-start;
+  min-height:calc(100vh - 70px); /* minus fixed nav */
+}
+.auth-card{
+  width:100%; max-width: 360px;
+  border:1px solid #ddd; border-radius:12px;
+  padding:24px; background:#fff;
+  box-shadow: 0 1px 0 rgba(0,0,0,.02);
+  margin:32px auto 24px;
+}
+.brand-mini{
+  display:flex; align-items:center; gap:8px; margin-bottom:12px;
+  font-weight:700; font-size:18px; text-decoration:none; color:#000;
+}
+.brand-mini .logo{font-size:22px}
+.auth-card h1{
+  font-size:22px; margin:8px 0 16px; font-weight:700;
+}
+.form-group{margin-bottom:12px}
+.form-group label{
+  display:block; font-size:13px; margin-bottom:6px; color:#111;
+}
+.input{
+  width:100%; padding:10px 12px; border:1px solid #aaa; border-radius:8px;
+  font-size:14px; outline:none; background:#fff; color:#111;
+}
+.input:focus{border-color:#000; box-shadow:0 0 0 2px rgba(0,0,0,.06)}
+.input.error{border-color:#d00}
+.helper{font-size:12px; color:#555; margin-top:6px}
+.row-between{display:flex; justify-content:space-between; align-items:center; gap:12px}
+.btn{
+  display:inline-block; width:100%;
+  padding:10px 14px; border-radius:8px; border:1px solid #111;
+  background:#111; color:#fff; font-weight:600; font-size:14px; cursor:pointer;
+}
+.btn:disabled{opacity:.6; cursor:not-allowed}
+.btn.secondary{
+  background:#fff; color:#111; border-color:#bbb;
+}
+.link{color:#0066c0; text-decoration:none}
+.link:hover{text-decoration:underline}
+hr.divider{
+  border:0; border-top:1px solid #e5e5e5; margin:18px 0;
+}
+.panel{
+  border:1px solid #ddd; border-radius:12px; padding:16px; text-align:center; background:#fff;
+}
+.panel .title{font-weight:600; margin-bottom:8px}
+.note-legal{font-size:12px; color:#555; margin-top:10px; line-height:1.4}
+.auth-footer{
+  text-align:center; margin:18px auto 40px; color:#555; font-size:12px;
+}
+.auth-footer a{color:#0066c0; text-decoration:none}
+.auth-footer a:hover{text-decoration:underline}
+.pw-wrap{position:relative}
+.pw-toggle{
+  position:absolute; right:10px; top:50%; transform:translateY(-50%);
+  border:none; background:transparent; cursor:pointer; font-size:12px; color:#0066c0;
+}
+.remember-wrap{display:flex; align-items:center; gap:8px}
+/* Ensure page content doesn’t go edge-to-edge on mobile */
+@media (max-width: 480px){
+  body{ padding-left: 16px; padding-right: 16px; }
+}
+
+
+
+/* --- Auth Footer Fixed at Bottom --- */
+.auth-footer {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  background: #fff;
+  border-top: 1px solid #ddd;
+  padding: 12px 0;
+  text-align: center;
+  color: #555;
+  font-size: 12px;
+  z-index: 900;
+}
+.auth-shell {
+  padding-bottom: 80px; /* space for footer */
+}
+
+
+/* ===== Improved Buttons for Sign In (Pro) ===== */
+.btn-primary {
+  display:inline-block; width:100%;
+  padding:12px 14px; font-size:15px; font-weight:600;
+  color:#fff; background:linear-gradient(to bottom,#f7b733,#fc4a1a);
+  border:none; border-radius:8px; cursor:pointer;
+  box-shadow:0 3px 6px rgba(0,0,0,0.15);
+  transition:all .25s ease;
+}
+.btn-primary:hover{
+  background:linear-gradient(to bottom,#fc4a1a,#f7b733);
+  transform:translateY(-1px);
+  box-shadow:0 4px 10px rgba(0,0,0,0.2);
+}
+.btn-primary:active{
+  transform:scale(0.98);
+  box-shadow:0 0 10px rgba(247,183,51,0.45);
+}
+.btn-primary .fa{ margin-right:8px; }
+
+.auth-options{ display:flex; justify-content:space-between; align-items:center; margin:14px 0 20px; }
+
+/* Toggle Switch for Keep Me Signed In */
+.toggle-wrap{ display:flex; align-items:center; gap:10px; cursor:pointer; user-select:none; }
+.toggle{ position:relative; width:36px; height:20px; background:#ccc; border-radius:20px; transition:background .3s; }
+.toggle::before{
+  content:""; position:absolute; top:2px; left:2px; width:16px; height:16px;
+  background:#fff; border-radius:50%; transition:transform .3s;
+}
+input[type="checkbox"].toggle-input{ appearance:none; -webkit-appearance:none; width:0; height:0; position:absolute; }
+input[type="checkbox"].toggle-input:checked + .toggle{ background:#f7b733; }
+input[type="checkbox"].toggle-input:checked + .toggle::before{ transform:translateX(16px); }
+
+/* Forgot Password link */
+.forgot-link{ font-size:13px; color:#0066c0; text-decoration:none; transition:color .2s; }
+.forgot-link:hover{ color:#ff9900; text-decoration:underline; }
+
+
+
+/* ===== Services Page (Pro Grid with Illustrated Backgrounds) ===== */
+.services-hero {
+  max-width: 1100px;
+  margin: 20px auto 10px;
+  text-align: center;
+  padding: 12px 0 0;
+}
+.services-hero h1 {
+  font-size: 28px;
+  margin: 6px 0 6px;
+  font-weight: 800;
+  color: #111;
+}
+.services-hero p {
+  color: #444;
+  font-size: 15px;
+}
+
+.service-grid {
+  max-width: 1100px;
+  margin: 10px auto 40px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 18px;
+}
+
+.service-card {
+  position: relative;
+  border: 1px solid #e5e5e5;
+  border-radius: 16px;
+  overflow: hidden;
+  background: #fff;
+  box-shadow: 0 2px 8px rgba(0,0,0,.06);
+}
+
+.service-media {
+  position: relative;
+  height: 160px;
+  overflow: hidden;
+}
+.service-media::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center;
+  transform: scale(1.02);
+  filter: saturate(1.05);
+}
+.service-media::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(0,0,0,.35), rgba(0,0,0,.0) 65%);
+}
+
+.service-body {
+  padding: 14px 16px 16px;
+}
+.service-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+.service-title h3 {
+  font-size: 18px;
+  margin: 0;
+  color: #111;
+  font-weight: 800;
+}
+.price-tag {
+  font-weight: 800;
+  font-size: 16px;
+  color: #111;
+  background: #ffd580;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(0,0,0,.1);
+}
+.service-desc {
+  font-size: 14px;
+  color: #444;
+  line-height: 1.4;
+  margin-bottom: 12px;
+}
+.service-cta {
+  display: flex;
+  gap: 10px;
+}
+.btn-outline, .btn-solid {
+  flex: 1;
+  display: inline-block;
+  text-align: center;
+  padding: 10px 12px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+}
+.btn-outline {
+  color: #111;
+  background: #fff;
+  border: 1px solid #bbb;
+}
+.btn-outline:hover {
+  background: #f7f7f7;
+}
+.btn-solid {
+  color: #fff;
+  background: linear-gradient(to bottom, #f7b733, #fc4a1a);
+  border: none;
+  box-shadow: 0 3px 6px rgba(0,0,0,.1);
+}
+.btn-solid:hover {
+  background: linear-gradient(to bottom, #fc4a1a, #f7b733);
+  transform: translateY(-1px);
+}
+/* Individual backgrounds moved to HTML <img> */
+/* Small caption on media (optional) */
+.service-media .label {
+  position: absolute;
+  left: 10px;
+  bottom: 10px;
+  color: #fff;
+  font-weight: 700;
+  font-size: 14px;
+  text-shadow: 0 1px 2px rgba(0,0,0,.45);
+  background: rgba(0,0,0,.25);
+  padding: 4px 8px;
+  border-radius: 6px;
+}
+
+
+
+/* Use <img> inside .service-media so images are editable in HTML */
+.service-media img{
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  display:block;
+  transform:scale(1.02);
+  filter:saturate(1.05);
+}
+
+
+/* === Background Image Overrides (replacing background video) === */
+html, body {
+  /* Keep content visible over the background image */
+  background: transparent !important;
+}
+
+.background-video {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: -1;
+  pointer-events: none;
+  background-image: url('../images/background.jpg');
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+  opacity: 0.24; /* adjust for readability (0.18–0.35 recommended) */
+}
+
+
+
+/* ===== Mobile Navigation (Hamburger) ===== */
+nav.site-nav { position: relative; }
+button.nav-toggle{
+  display:none; background:transparent; border:none; font-size:1.6rem; line-height:1;
+  padding:.5rem .75rem; cursor:pointer;
+}
+nav.site-nav ul#site-menu{
+  display:flex; gap:14px; list-style:none; align-items:center;
+}
+@media (max-width: 768px){
+  html{ font-size:16px; }
+  body{ line-height:1.7; padding: 0 12px; }
+  .site-header{ padding:10px 0; }
+
+  button.nav-toggle{ display:inline-block; }
+  nav.site-nav ul#site-menu{
+    display:none; position:absolute; top:100%; right:0; left:0; margin:8px 0 0; padding:10px 12px;
+    background: rgba(255,255,255,.96); backdrop-filter: blur(8px);
+    border:1px solid #ddd; border-radius:12px; flex-direction:column; align-items:flex-start; gap:10px;
+    box-shadow: 0 10px 24px rgba(0,0,0,.08);
+  }
+  @media (prefers-color-scheme: dark){
+    nav.site-nav ul#site-menu{ background: rgba(20,20,20,.96); border-color:#333; }
+  }
+  nav.site-nav ul#site-menu.open{ display:flex; }
+  nav.site-nav ul#site-menu a{ display:block; padding:10px 6px; font-size:1rem; }
+
+  .services-grid, .grid, .row{ display:grid; grid-template-columns: 1fr !important; gap:14px; }
+  .panel, .service-card, .card, form, .container{ padding: clamp(12px, 3vw, 18px); }
+  .btn, .btn-solid, .btn-outline{ width:100%; text-align:center; }
+  input[type="text"], input[type="email"], input[type="password"], input[type="tel"], select, textarea{ width:100%; }
+}
+
+
+/* ===== Improved Mobile Nav (white background, black text, top-left) ===== */
+@media (max-width: 768px){
+  button.nav-toggle{
+    position:absolute;
+    top:10px;
+    left:10px;
+    z-index:200;
+    color:#000;
+    background:#fff;
+    border:1px solid #ccc;
+    border-radius:6px;
+    padding:6px 10px;
+    font-size:1.5rem;
+  }
+  nav.site-nav ul#site-menu{
+    background:#fff !important;
+    color:#000 !important;
+    border:1px solid #ccc;
+    box-shadow:0 8px 18px rgba(0,0,0,0.1);
+  }
+  nav.site-nav ul#site-menu a{
+    color:#000 !important;
+  }
+  nav.site-nav ul#site-menu a:hover{
+    background:#f2f2f2;
+    color:#000;
+  }
+}
+
+
+/* ===== Final overrides: keep desktop nav fixed; burger only on mobile ===== */
+button.nav-toggle{ display:none; } /* hidden by default (desktop) */
+
+@media (max-width: 768px){
+  /* Mobile: show burger, menu overlay, nav not fixed */
+  button.nav-toggle{ display:inline-block; }
+  nav.site-nav{ position: relative !important; }
+  nav.site-nav ul#site-menu{ position:absolute; }
+}
+
+@media (min-width: 769px){
+  /* Desktop: restore fixed nav and inline menu */
+  nav.site-nav{
+    position: fixed !important;
+    top: 0; left: 0; right: 0;
+    width: 100%;
+    z-index: 1000;
+  }
+  nav.site-nav ul#site-menu{
+    display: flex !important;
+    position: static !important;
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    gap: 1.5em;
+    align-items: center;
+  }
+  button.nav-toggle{ display: none !important; }
+  /* Add top padding to body content so it doesn't sit under the fixed nav */
+  body{ padding-top: clamp(56px, 8vh, 80px); }
+}
+
+
+/* ===== Mobile: Fix navbar at top as well ===== */
+@media (max-width: 768px){
+  /* Fix the nav bar */
+  nav.site-nav{
+    position: fixed !important;
+    top: 0; left: 0; right: 0;
+    z-index: 1000;
+  }
+  /* Ensure page content is not hidden under fixed nav */
+  body{ padding-top: 64px; }
+
+  /* Keep burger button pinned top-left inside fixed nav */
+  button.nav-toggle{
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    z-index: 1100;
+  }
+
+  /* Dropdown menu should appear below the fixed nav */
+  nav.site-nav ul#site-menu{
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+  }
+}

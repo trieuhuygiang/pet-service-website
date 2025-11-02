@@ -1,43 +1,60 @@
 <!DOCTYPE html>
+
 <html lang="en">
-
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Sign In | Paws & Company</title>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Sign In | Paws &amp; Company</title>
+<link href="stylesheets/main.css" rel="stylesheet"/>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet"/>
 </head>
-
-<body>
-  <header>
-    <div class="site-header">
-      <h1><a href="index.html">🐾 Paws & Company</a></h1>
-      <nav>
-        <ul>
-          <li><a href="index.html">Home</a></li>
-          <li><a href="about.html">About</a></li>
-          <li><a href="services.html">Services</a></li>
-          <li><a href="appointmentForbooking.html">Appointments</a></li>
-          <li><a href="meetAndgreet.html">Meet & Greet</a></li>
-          <li><a href="faq.html">FAQ</a></li>
-          <li><a href="contact.html">Contact</a></li>
-          <li><a href="signIn.html">Sign In</a></li>
-        </ul>
-      </nav>
-    </div>
-  </header>
-
-  <main>
-    <h2>Sign In</h2>
-    <form>
-      <label>Email: <input type="email" required></label><br>
-      <label>Password: <input type="password" required></label><br>
-      <button type="submit">Sign In</button>
-    </form>
-  </main>
-
-  <footer>
-    <p>&copy; 2025 Paws & Company</p>
-  </footer>
-</body>
-
+<body id="signin"><div aria-hidden="true" class="background-video"></div>
+<!-- Top nav assumed globally styled and fixed -->
+<header class="site-header"><h1><a href="index.html">🐾 Paws &amp; Company</a></h1>
+<nav class="site-nav"><button aria-controls="site-menu" aria-expanded="false" aria-label="Toggle navigation menu" class="nav-toggle">☰</button>
+<ul id="site-menu">
+<li><a href="index.html">Home</a></li>
+<li><a href="about.html">About</a></li>
+<li><a href="services.html">Services</a></li>
+<li><a href="appointmentForbooking.html">Appointments</a></li>
+<li><a href="meetAndgreet.html">Meet &amp; Greet</a></li>
+<li><a href="faq.html">FAQ</a></li>
+<li><a href="signin.html">Sign In</a></li>
+</ul>
+</nav>
+</header>
+<main aria-labelledby="signin-title" class="auth-shell">
+<div aria-describedby="signin-help" class="auth-card" role="form">
+<a aria-label="Back to home" class="brand-mini" href="index.html">
+<span class="logo">🐾</span><span>Paws &amp; Company</span>
+</a>
+<h1 id="signin-title">Sign in</h1>
+<form id="signinForm" novalidate="">
+<div class="form-group">
+<label for="email">Email</label>
+<input autocomplete="email" class="input" id="email" name="email" placeholder="you@example.com" required="" type="email"/>
+</div>
+<div class="form-group pw-wrap">
+<label for="password">Password</label>
+<input autocomplete="current-password" class="input" id="password" minlength="6" name="password" placeholder="Your password" required="" type="password"/>
+<button aria-controls="password" aria-pressed="false" class="pw-toggle" type="button">Show</button>
+</div>
+<div class="auth-options"><label class="toggle-wrap"><input class="toggle-input" id="remember" type="checkbox"/><span class="toggle"></span><span>Keep me signed in</span></label><a aria-label="Forgot password" class="forgot-link" href="reset.html">Forgot password?</a></div><button class="btn-primary" type="submit"><i class="fa fa-lock"></i>Continue</button>
+<p class="note-legal" id="signin-help">By continuing, you agree to Paws &amp; Company’s <a class="link" href="terms.html">Terms</a> and <a class="link" href="privacy.html">Privacy Notice</a>.</p>
+</form>
+<hr class="divider"/>
+<div class="panel">
+<div class="title">New to Paws &amp; Company?</div>
+<a class="btn secondary" href="signup.html" role="button">Create your account</a>
+</div>
+</div>
+<div class="auth-footer" role="contentinfo">
+<a href="terms.html">Conditions of Use</a>  • 
+      <a href="privacy.html">Privacy Notice</a>  • 
+      <a href="help.html">Help</a>
+<div style="margin-top:6px">© <span id="year"></span> Paws &amp; Company</div>
+</div>
+</main>
+<script src="scripts/auth.js"></script>
+<script src="scripts/main.js"></script></body>
 </html>

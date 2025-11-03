@@ -11,8 +11,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
 (function(){
   try{
-    var nav = document.querySelector('nav.site-nav');
-    var btn = document.querySelector('button.nav-toggle');
+    // CHANGED: support both old and new class names
+    var nav = document.querySelector('nav.site-nav') || document.querySelector('nav.paws-nav');
+    var btn = document.querySelector('button.nav-toggle') || document.querySelector('button.paws-nav-toggle');
     var menu = document.getElementById('site-menu');
     if(!nav || !btn || !menu) return;
 

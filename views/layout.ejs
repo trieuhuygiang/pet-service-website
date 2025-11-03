@@ -13,10 +13,12 @@
   <link rel="stylesheet" href="/stylesheets/main.css" />
   <script defer src="/scripts/main.js"></script>
 
-  <!-- kept: safe title access; now defaults to site name -->
   <title><%= (typeof title !== 'undefined' && title) ? title : 'Paws & Company' %></title>
 </head>
 <body>
+  <!-- ADDED: allow pages to inject elements that must appear before the header (e.g., background) -->
+  <%- typeof pre !== 'undefined' ? pre : '' %>
+
   <%- include('header') %>
 
   <main>

@@ -25,7 +25,7 @@ body {
     line-height: 1.7;
 }
 
-.background-video {
+.paws-background {
     position: fixed;
     top: 0;
     left: 0;
@@ -43,7 +43,7 @@ header {
     padding: 3em 1em 2em;
 }
 
-.profile-image {
+.paws-profile-image {
     width: 160px;
     height: 160px;
     border-radius: 100%;
@@ -109,59 +109,59 @@ section h2 {
     padding-bottom: 0.3em;
 }
 
-.project-grid {
+.paws-project-grid {
     display: flex;
     flex-direction: column;
     gap: 1.5em;
 }
 
-.project-item {
+.paws-project-item {
     background: #222;
     padding: 1.2em;
     border-radius: 0.5em;
     transition: transform 0.3s ease, box-shadow 0.3s ease;
 }
 
-.project-item:hover {
+.paws-project-item:hover {
     transform: translateY(-0.3em);
     box-shadow: 0 0 10px var(--primary);
 }
 
-.project-item h3 {
+.paws-project-item h3 {
     font-family: var(--font-header);
     font-size: 1.2em;
     color: var(--primary);
 }
 
-.project-item p {
+.paws-project-item p {
     color: var(--text-light);
     margin: 0.5em 0;
 }
 
-.project-item a {
+.paws-project-item a {
     color: var(--secondary);
     text-decoration: none;
     font-weight: bold;
 }
 
-.project-item a:hover {
+.paws-project-item a:hover {
     color: #e60ad7;
 }
 
-.project-content {
+.paws-project-content {
     display: flex;
     align-items: flex-start;
     gap: 1em;
 }
 
-.project-thumb {
+.paws-project-thumb {
     width: 100px;
     height: 100px;
     object-fit: cover;
     border-radius: 8px;
 }
 
-.project-text {
+.paws-project-text {
     flex-grow: 1;
 }
 
@@ -169,22 +169,22 @@ section h2 {
     text-align: left;
 }
 
-.contact-email {
+.paws-contact-email {
     font-size: 1.1em;
     color: var(--text-light);
 }
 
-.email-link {
+.paws-email-link {
     color: var(--email-link-color);
     text-decoration: none;
 }
 
-.email-link:hover {
+.paws-email-link:hover {
     color: var(--email-hover-color);
     text-decoration: underline;
 }
 
-.contact-icons {
+.paws-contact-icons {
     display: flex;
     justify-content: center;
     gap: 2em;
@@ -192,12 +192,12 @@ section h2 {
     margin-top: 1em;
 }
 
-.contact-icons a {
+.paws-contact-icons a {
     color: var(--icon-color);
     transition: color 0.3s ease, transform 0.3s ease;
 }
 
-.contact-icons a:hover {
+.paws-contact-icons a:hover {
     color: var(--icon-hover);
     transform: scale(1.2);
 }
@@ -238,7 +238,7 @@ header{
 header.scrolled{
   box-shadow: 0 6px 16px rgba(0,0,0,0.08);
 }
-.site-header a, nav a{
+.paws-header a, nav a{
   color: var(--text-light);
 }
 nav a:hover{
@@ -260,15 +260,15 @@ section h2{
 
 /* Footer & links */
 footer{ color: #666; }
-.project-item{ background:#fff; border:1px solid rgba(0,0,0,0.06); box-shadow:0 1px 3px rgba(0,0,0,0.05); }
-.project-item h3{ color:#0d6efd; }
-.project-item a{ color:#0d6efd; }
-.project-item a:hover{ color:#084298; text-decoration:underline; }
-.contact-email{ color:#222; }
-.email-link{ color: var(--email-link-color); }
-.email-link:hover{ color: var(--email-hover-color); }
-.contact-icons a{ color: var(--icon-color); }
-.contact-icons a:hover{ color: var(--icon-hover); }
+.paws-project-item{ background:#fff; border:1px solid rgba(0,0,0,0.06); box-shadow:0 1px 3px rgba(0,0,0,0.05); }
+.paws-project-item h3{ color:#0d6efd; }
+.paws-project-item a{ color:#0d6efd; }
+.paws-project-item a:hover{ color:#084298; text-decoration:underline; }
+.paws-contact-email{ color:#222; }
+.paws-email-link{ color: var(--email-link-color); }
+.paws-email-link:hover{ color: var(--email-hover-color); }
+.paws-contact-icons a{ color: var(--icon-color); }
+.paws-contact-icons a:hover{ color: var(--icon-hover); }
 
 /* Background video for light theme */
 
@@ -338,63 +338,63 @@ main, section, article, .content, .container {
 
 
 /* ===== Auth (Sign In) ===== */
-.auth-shell{
+.paws-auth-shell{
   display:flex; justify-content:center; align-items:flex-start;
   min-height:calc(100vh - 70px); /* minus fixed nav */
 }
-.auth-card{
+.paws-auth-card{
   width:100%; max-width: 360px;
   border:1px solid #ddd; border-radius:12px;
   padding:24px; background:#fff;
   box-shadow: 0 1px 0 rgba(0,0,0,.02);
   margin:32px auto 24px;
 }
-.brand-mini{
+.paws-brand-mini{
   display:flex; align-items:center; gap:8px; margin-bottom:12px;
   font-weight:700; font-size:18px; text-decoration:none; color:#000;
 }
-.brand-mini .logo{font-size:22px}
-.auth-card h1{
+.paws-brand-mini .logo{font-size:22px}
+.paws-auth-card h1{
   font-size:22px; margin:8px 0 16px; font-weight:700;
 }
-.form-group{margin-bottom:12px}
-.form-group label{
+.paws-form-group{margin-bottom:12px}
+.paws-form-group label{
   display:block; font-size:13px; margin-bottom:6px; color:#111;
 }
-.input{
+.paws-input{
   width:100%; padding:10px 12px; border:1px solid #aaa; border-radius:8px;
   font-size:14px; outline:none; background:#fff; color:#111;
 }
-.input:focus{border-color:#000; box-shadow:0 0 0 2px rgba(0,0,0,.06)}
-.input.error{border-color:#d00}
+.paws-input:focus{border-color:#000; box-shadow:0 0 0 2px rgba(0,0,0,.06)}
+.paws-input.error{border-color:#d00}
 .helper{font-size:12px; color:#555; margin-top:6px}
-.row-between{display:flex; justify-content:space-between; align-items:center; gap:12px}
-.btn{
+.paws-row-between{display:flex; justify-content:space-between; align-items:center; gap:12px}
+.paws-btn{
   display:inline-block; width:100%;
   padding:10px 14px; border-radius:8px; border:1px solid #111;
   background:#111; color:#fff; font-weight:600; font-size:14px; cursor:pointer;
 }
-.btn:disabled{opacity:.6; cursor:not-allowed}
-.btn.secondary{
+.paws-btn:disabled{opacity:.6; cursor:not-allowed}
+.paws-btn.secondary{
   background:#fff; color:#111; border-color:#bbb;
 }
-.link{color:#0066c0; text-decoration:none}
-.link:hover{text-decoration:underline}
+.paws-link{color:#0066c0; text-decoration:none}
+.paws-link:hover{text-decoration:underline}
 hr.divider{
   border:0; border-top:1px solid #e5e5e5; margin:18px 0;
 }
-.panel{
+.paws-panel{
   border:1px solid #ddd; border-radius:12px; padding:16px; text-align:center; background:#fff;
 }
-.panel .title{font-weight:600; margin-bottom:8px}
-.note-legal{font-size:12px; color:#555; margin-top:10px; line-height:1.4}
-.auth-footer{
+.paws-panel .title{font-weight:600; margin-bottom:8px}
+.paws-note-legal{font-size:12px; color:#555; margin-top:10px; line-height:1.4}
+.paws-auth-footer{
   text-align:center; margin:18px auto 40px; color:#555; font-size:12px;
 }
-.auth-footer a{color:#0066c0; text-decoration:none}
-.auth-footer a:hover{text-decoration:underline}
-.pw-wrap{position:relative}
-.pw-toggle{
+.paws-auth-footer a{color:#0066c0; text-decoration:none}
+.paws-auth-footer a:hover{text-decoration:underline}
+.paws-pw-wrap{position:relative}
+.paws-pw-toggle{
   position:absolute; right:10px; top:50%; transform:translateY(-50%);
   border:none; background:transparent; cursor:pointer; font-size:12px; color:#0066c0;
 }
@@ -407,7 +407,7 @@ hr.divider{
 
 
 /* --- Auth Footer Fixed at Bottom --- */
-.auth-footer {
+.paws-auth-footer {
   position: fixed;
   bottom: 0;
   left: 0;
@@ -420,13 +420,13 @@ hr.divider{
   font-size: 12px;
   z-index: 900;
 }
-.auth-shell {
+.paws-auth-shell {
   padding-bottom: 80px; /* space for footer */
 }
 
 
 /* ===== Improved Buttons for Sign In (Pro) ===== */
-.btn-primary {
+.paws-btn-primary {
   display:inline-block; width:100%;
   padding:12px 14px; font-size:15px; font-weight:600;
   color:#fff; background:linear-gradient(to bottom,#f7b733,#fc4a1a);
@@ -434,55 +434,55 @@ hr.divider{
   box-shadow:0 3px 6px rgba(0,0,0,0.15);
   transition:all .25s ease;
 }
-.btn-primary:hover{
+.paws-btn-primary:hover{
   background:linear-gradient(to bottom,#fc4a1a,#f7b733);
   transform:translateY(-1px);
   box-shadow:0 4px 10px rgba(0,0,0,0.2);
 }
-.btn-primary:active{
+.paws-btn-primary:active{
   transform:scale(0.98);
   box-shadow:0 0 10px rgba(247,183,51,0.45);
 }
-.btn-primary .fa{ margin-right:8px; }
+.paws-btn-primary .fa{ margin-right:8px; }
 
 .auth-options{ display:flex; justify-content:space-between; align-items:center; margin:14px 0 20px; }
 
 /* Toggle Switch for Keep Me Signed In */
-.toggle-wrap{ display:flex; align-items:center; gap:10px; cursor:pointer; user-select:none; }
-.toggle{ position:relative; width:36px; height:20px; background:#ccc; border-radius:20px; transition:background .3s; }
-.toggle::before{
+.paws-toggle-wrap{ display:flex; align-items:center; gap:10px; cursor:pointer; user-select:none; }
+.paws-toggle{ position:relative; width:36px; height:20px; background:#ccc; border-radius:20px; transition:background .3s; }
+.paws-toggle::before{
   content:""; position:absolute; top:2px; left:2px; width:16px; height:16px;
   background:#fff; border-radius:50%; transition:transform .3s;
 }
-input[type="checkbox"].toggle-input{ appearance:none; -webkit-appearance:none; width:0; height:0; position:absolute; }
-input[type="checkbox"].toggle-input:checked + .toggle{ background:#f7b733; }
-input[type="checkbox"].toggle-input:checked + .toggle::before{ transform:translateX(16px); }
+input[type="checkbox"].paws-toggle-input{ appearance:none; -webkit-appearance:none; width:0; height:0; position:absolute; }
+input[type="checkbox"].paws-toggle-input:checked + .paws-toggle{ background:#f7b733; }
+input[type="checkbox"].paws-toggle-input:checked + .paws-toggle::before{ transform:translateX(16px); }
 
 /* Forgot Password link */
-.forgot-link{ font-size:13px; color:#0066c0; text-decoration:none; transition:color .2s; }
-.forgot-link:hover{ color:#ff9900; text-decoration:underline; }
+.paws-forgot-link{ font-size:13px; color:#0066c0; text-decoration:none; transition:color .2s; }
+.paws-forgot-link:hover{ color:#ff9900; text-decoration:underline; }
 
 
 
 /* ===== Services Page (Pro Grid with Illustrated Backgrounds) ===== */
-.services-hero {
+.paws-services-hero {
   max-width: 1100px;
   margin: 20px auto 10px;
   text-align: center;
   padding: 12px 0 0;
 }
-.services-hero h1 {
+.paws-services-hero h1 {
   font-size: 28px;
   margin: 6px 0 6px;
   font-weight: 800;
   color: #111;
 }
-.services-hero p {
+.paws-services-hero p {
   color: #444;
   font-size: 15px;
 }
 
-.service-grid {
+.paws-service-grid {
   max-width: 1100px;
   margin: 10px auto 40px;
   display: grid;
@@ -490,7 +490,7 @@ input[type="checkbox"].toggle-input:checked + .toggle::before{ transform:transla
   gap: 18px;
 }
 
-.service-card {
+.paws-service-card {
   position: relative;
   border: 1px solid #e5e5e5;
   border-radius: 16px;
@@ -499,12 +499,12 @@ input[type="checkbox"].toggle-input:checked + .toggle::before{ transform:transla
   box-shadow: 0 2px 8px rgba(0,0,0,.06);
 }
 
-.service-media {
+.paws-service-media {
   position: relative;
   height: 160px;
   overflow: hidden;
 }
-.service-media::before {
+.paws-service-media::before {
   content: "";
   position: absolute;
   inset: 0;
@@ -513,30 +513,30 @@ input[type="checkbox"].toggle-input:checked + .toggle::before{ transform:transla
   transform: scale(1.02);
   filter: saturate(1.05);
 }
-.service-media::after {
+.paws-service-media::after {
   content: "";
   position: absolute;
   inset: 0;
   background: linear-gradient(to top, rgba(0,0,0,.35), rgba(0,0,0,.0) 65%);
 }
 
-.service-body {
+.paws-service-body {
   padding: 14px 16px 16px;
 }
-.service-title {
+.paws-service-title {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
   margin-bottom: 8px;
 }
-.service-title h3 {
+.paws-service-title h3 {
   font-size: 18px;
   margin: 0;
   color: #111;
   font-weight: 800;
 }
-.price-tag {
+.paws-price-tag {
   font-weight: 800;
   font-size: 16px;
   color: #111;
@@ -545,17 +545,17 @@ input[type="checkbox"].toggle-input:checked + .toggle::before{ transform:transla
   border-radius: 999px;
   border: 1px solid rgba(0,0,0,.1);
 }
-.service-desc {
+.paws-service-desc {
   font-size: 14px;
   color: #444;
   line-height: 1.4;
   margin-bottom: 12px;
 }
-.service-cta {
+.paws-service-cta {
   display: flex;
   gap: 10px;
 }
-.btn-outline, .btn-solid {
+.paws-btn-outline, .paws-btn-solid {
   flex: 1;
   display: inline-block;
   text-align: center;
@@ -566,27 +566,27 @@ input[type="checkbox"].toggle-input:checked + .toggle::before{ transform:transla
   cursor: pointer;
   text-decoration: none;
 }
-.btn-outline {
+.paws-btn-outline {
   color: #111;
   background: #fff;
   border: 1px solid #bbb;
 }
-.btn-outline:hover {
+.paws-btn-outline:hover {
   background: #f7f7f7;
 }
-.btn-solid {
+.paws-btn-solid {
   color: #fff;
   background: linear-gradient(to bottom, #f7b733, #fc4a1a);
   border: none;
   box-shadow: 0 3px 6px rgba(0,0,0,.1);
 }
-.btn-solid:hover {
+.paws-btn-solid:hover {
   background: linear-gradient(to bottom, #fc4a1a, #f7b733);
   transform: translateY(-1px);
 }
 /* Individual backgrounds moved to HTML <img> */
 /* Small caption on media (optional) */
-.service-media .label {
+.paws-service-media .paws-media-label {
   position: absolute;
   left: 10px;
   bottom: 10px;
@@ -601,8 +601,8 @@ input[type="checkbox"].toggle-input:checked + .toggle::before{ transform:transla
 
 
 
-/* Use <img> inside .service-media so images are editable in HTML */
-.service-media img{
+/* Use <img> inside .paws-service-media so images are editable in HTML */
+.paws-service-media img{
   width:100%;
   height:100%;
   object-fit:cover;
@@ -618,7 +618,7 @@ html, body {
   background: transparent !important;
 }
 
-.background-video {
+.paws-background {
   position: fixed;
   inset: 0;
   width: 100vw;
@@ -636,42 +636,42 @@ html, body {
 
 
 /* ===== Mobile Navigation (Hamburger) ===== */
-nav.site-nav { position: relative; }
-button.nav-toggle{
+nav.paws-nav { position: relative; }
+button.paws-nav-toggle{
   display:none; background:transparent; border:none; font-size:1.6rem; line-height:1;
   padding:.5rem .75rem; cursor:pointer;
 }
-nav.site-nav ul#site-menu{
+nav.paws-nav ul#site-menu{
   display:flex; gap:14px; list-style:none; align-items:center;
 }
 @media (max-width: 768px){
   html{ font-size:16px; }
   body{ line-height:1.7; padding: 0 12px; }
-  .site-header{ padding:10px 0; }
+  .paws-header{ padding:10px 0; }
 
-  button.nav-toggle{ display:inline-block; }
-  nav.site-nav ul#site-menu{
+  button.paws-nav-toggle{ display:inline-block; }
+  nav.paws-nav ul#site-menu{
     display:none; position:absolute; top:100%; right:0; left:0; margin:8px 0 0; padding:10px 12px;
     background: rgba(255,255,255,.96); backdrop-filter: blur(8px);
     border:1px solid #ddd; border-radius:12px; flex-direction:column; align-items:flex-start; gap:10px;
     box-shadow: 0 10px 24px rgba(0,0,0,.08);
   }
   @media (prefers-color-scheme: dark){
-    nav.site-nav ul#site-menu{ background: rgba(20,20,20,.96); border-color:#333; }
+    nav.paws-nav ul#site-menu{ background: rgba(20,20,20,.96); border-color:#333; }
   }
-  nav.site-nav ul#site-menu.open{ display:flex; }
-  nav.site-nav ul#site-menu a{ display:block; padding:10px 6px; font-size:1rem; }
+  nav.paws-nav ul#site-menu.open{ display:flex; }
+  nav.paws-nav ul#site-menu a{ display:block; padding:10px 6px; font-size:1rem; }
 
   .services-grid, .grid, .row{ display:grid; grid-template-columns: 1fr !important; gap:14px; }
-  .panel, .service-card, .card, form, .container{ padding: clamp(12px, 3vw, 18px); }
-  .btn, .btn-solid, .btn-outline{ width:100%; text-align:center; }
+  .paws-panel, .paws-service-card, .card, form, .container{ padding: clamp(12px, 3vw, 18px); }
+  .paws-btn, .paws-btn-solid, .paws-btn-outline{ width:100%; text-align:center; }
   input[type="text"], input[type="email"], input[type="password"], input[type="tel"], select, textarea{ width:100%; }
 }
 
 
 /* ===== Improved Mobile Nav (white background, black text, top-left) ===== */
 @media (max-width: 768px){
-  button.nav-toggle{
+  button.paws-nav-toggle{
     position:absolute;
     top:10px;
     left:10px;
@@ -683,16 +683,16 @@ nav.site-nav ul#site-menu{
     padding:6px 10px;
     font-size:1.5rem;
   }
-  nav.site-nav ul#site-menu{
+  nav.paws-nav ul#site-menu{
     background:#fff !important;
     color:#000 !important;
     border:1px solid #ccc;
     box-shadow:0 8px 18px rgba(0,0,0,0.1);
   }
-  nav.site-nav ul#site-menu a{
+  nav.paws-nav ul#site-menu a{
     color:#000 !important;
   }
-  nav.site-nav ul#site-menu a:hover{
+  nav.paws-nav ul#site-menu a:hover{
     background:#f2f2f2;
     color:#000;
   }
@@ -700,24 +700,24 @@ nav.site-nav ul#site-menu{
 
 
 /* ===== Final overrides: keep desktop nav fixed; burger only on mobile ===== */
-button.nav-toggle{ display:none; } /* hidden by default (desktop) */
+button.paws-nav-toggle{ display:none; } /* hidden by default (desktop) */
 
 @media (max-width: 768px){
   /* Mobile: show burger, menu overlay, nav not fixed */
-  button.nav-toggle{ display:inline-block; }
-  nav.site-nav{ position: relative !important; }
-  nav.site-nav ul#site-menu{ position:absolute; }
+  button.paws-nav-toggle{ display:inline-block; }
+  nav.paws-nav{ position: relative !important; }
+  nav.paws-nav ul#site-menu{ position:absolute; }
 }
 
 @media (min-width: 769px){
   /* Desktop: restore fixed nav and inline menu */
-  nav.site-nav{
+  nav.paws-nav{
     position: fixed !important;
     top: 0; left: 0; right: 0;
     width: 100%;
     z-index: 1000;
   }
-  nav.site-nav ul#site-menu{
+  nav.paws-nav ul#site-menu{
     display: flex !important;
     position: static !important;
     background: transparent !important;
@@ -726,7 +726,7 @@ button.nav-toggle{ display:none; } /* hidden by default (desktop) */
     gap: 1.5em;
     align-items: center;
   }
-  button.nav-toggle{ display: none !important; }
+  button.paws-nav-toggle{ display: none !important; }
   /* Add top padding to body content so it doesn't sit under the fixed nav */
   body{ padding-top: clamp(56px, 8vh, 80px); }
 }
@@ -735,7 +735,7 @@ button.nav-toggle{ display:none; } /* hidden by default (desktop) */
 /* ===== Mobile: Fix navbar at top as well ===== */
 @media (max-width: 768px){
   /* Fix the nav bar */
-  nav.site-nav{
+  nav.paws-nav{
     position: fixed !important;
     top: 0; left: 0; right: 0;
     z-index: 1000;
@@ -744,7 +744,7 @@ button.nav-toggle{ display:none; } /* hidden by default (desktop) */
   body{ padding-top: 64px; }
 
   /* Keep burger button pinned top-left inside fixed nav */
-  button.nav-toggle{
+  button.paws-nav-toggle{
     position: absolute;
     top: 10px;
     left: 10px;
@@ -752,7 +752,7 @@ button.nav-toggle{ display:none; } /* hidden by default (desktop) */
   }
 
   /* Dropdown menu should appear below the fixed nav */
-  nav.site-nav ul#site-menu{
+  nav.paws-nav ul#site-menu{
     position: absolute;
     top: 100%;
     left: 0;

@@ -1,48 +1,68 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Pricing | Paws & Company</title>
-  <meta name="description" content="Professional, caring pet services: boarding, daycare, grooming, training, and more." />
+  <meta name="description"
+    content="Professional, caring pet services: boarding, daycare, grooming, training, and more." />
   <link rel="stylesheet" href="./stylesheets/main.css" />
   <link rel="icon" href="data:," />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
 </head>
+
 <body id="pricing">
   <!-- ===== Site Header ===== -->
-  <header class="site-header" role="banner">
-    <div class="container">
-      <a class="brand" href="./index.html" aria-label="Paws & Company Home">
-        🐾 <span>Paws &amp; Company</span>
-      </a>
-      <nav class="site-nav" aria-label="Main">
-        <button class="nav-toggle" aria-expanded="false" aria-controls="primary-nav">Menu</button>
-        <ul id="primary-nav" class="nav-list">
-          <li><a href="./about.html">About</a></li>
-          <li><a href="./services.html">Services</a></li>
-          <li><a href="./appointmentForbooking.html">Appointments</a></li>
-          <li><a href="./meetAndgreet.html">Meet &amp; Greet</a></li>
-          <li><a href="./contact.html">Contact</a></li>
-          <li><a href="./signIn.html" class="btn">Sign In</a></li>
-        </ul>
-      </nav>
-    </div>
+  <header class="paws-header">
+    <h1><a href="index.html">🐾 Paws &amp; Company</a></h1>
+    <nav class="paws-nav">
+      <button class="paws-nav-toggle" aria-controls="site-menu" aria-expanded="false"
+        aria-label="Toggle navigation menu">☰</button>
+      <ul id="site-menu">
+        <li><a href="index.html">Home</a></li>
+        <li><a href="about.html">About</a></li>
+        <li><a href="services.html">Services</a></li>
+        <li><a href="appointmentForbooking.html">Appointments</a></li>
+        <li><a href="meetAndgreet.html">Meet &amp; Greet</a></li>
+        <li><a href="faq.html">FAQ</a></li>
+        <li><a href="contact.html">Contact</a></li>
+        <li><a href="signIn.html">Sign In</a></li>
+      </ul>
+    </nav>
   </header>
 
   <!-- ===== Page Main ===== -->
   <main id="main" class="site-main" tabindex="-1">
     <div class="container">
 
-  <header class="page-header"><h1>Pricing</h1></header>
-  <table class="table">
-    <caption>Sample price list</caption>
-    <thead><tr><th>Service</th><th>Base Price</th></tr></thead>
-    <tbody>
-      <tr><td>Daycare (per day)</td><td><!-- TODO: $ --></td></tr>
-      <tr><td>Boarding (per night)</td><td><!-- TODO: $ --></td></tr>
-      <tr><td>Grooming (bath + trim)</td><td><!-- TODO: $ --></td></tr>
-    </tbody>
-  </table>
+      <header class="page-header">
+        <h1>Pricing</h1>
+      </header>
+      <table class="table">
+        <caption>Sample price list</caption>
+        <thead>
+          <tr>
+            <th>Service</th>
+            <th>Base Price</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Daycare (per day)</td>
+            <td><!-- TODO: $ --></td>
+          </tr>
+          <tr>
+            <td>Boarding (per night)</td>
+            <td><!-- TODO: $ --></td>
+          </tr>
+          <tr>
+            <td>Grooming (bath + trim)</td>
+            <td><!-- TODO: $ --></td>
+          </tr>
+        </tbody>
+      </table>
 
     </div>
   </main>
@@ -62,11 +82,11 @@
 
   <script>
     // Basic a11y-friendly mobile nav toggle (no framework)
-    (function() {
+    (function () {
       var btn = document.querySelector('.nav-toggle');
       var list = document.getElementById('primary-nav');
       if (!btn || !list) return;
-      btn.addEventListener('click', function() {
+      btn.addEventListener('click', function () {
         var expanded = this.getAttribute('aria-expanded') === 'true';
         this.setAttribute('aria-expanded', String(!expanded));
         list.classList.toggle('open');
@@ -74,4 +94,5 @@
     })();
   </script>
 </body>
+
 </html>

@@ -1,53 +1,264 @@
 <!DOCTYPE html>
-
 <html lang="en">
 <head>
-<meta charset="utf-8"/>
-<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600&amp;family=Roboto+Mono&amp;display=swap" rel="stylesheet"/>
-<link href="stylesheets/main.css" rel="stylesheet"/>
-<script defer="" src="scripts/main.js"></script>
-<title>Appointments | Paws &amp; Company</title>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Appointments | Paws &amp; Company</title>
+
+  <!-- Fonts & Icons (optional) -->
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+
+  <!-- Site CSS -->
+  <link href="stylesheets/main.css" rel="stylesheet"/>
 </head>
-<body>
-<div class="paws-background"></div>
-<header>
-<div class="paws-header">
-<h1><a href="index.html">🐾 Paws &amp; Company</a></h1>
-<nav class="paws-nav"><button aria-controls="site-menu" aria-expanded="false" aria-label="Toggle navigation menu" class="paws-nav-toggle">☰</button>
-<ul id="site-menu">
-<li><a href="index.html">Home</a></li>
-<li><a href="about.html">About</a></li>
-<li><a href="services.html">Services</a></li>
-<li><a href="appointmentForbooking.html">Appointments</a></li>
-<li><a href="meetAndgreet.html">Meet &amp; Greet</a></li>
-<li><a href="faq.html">FAQ</a></li>
-<li><a href="contact.html">Contact</a></li>
-<li><a href="signIn.html">Sign In</a></li>
-</ul>
-</nav>
-</div>
-</header>
-<main>
-<h2>Book an Appointment</h2>
-<form>
-<label>Full Name: <input name="name" required="" type="text"/></label><br/>
-<label>Email: <input name="email" required="" type="email"/></label><br/>
-<label>Pet Name: <input name="pet" required="" type="text"/></label><br/>
-<label>Service:
-        <select name="service">
-<option>Boarding</option>
-<option>Daycare</option>
-<option>Grooming</option>
-<option>Training</option>
+<body id="paws-appointments">
+  <div class="paws-background" aria-hidden="true"></div>
+
+  <!-- Global header (same nav styles already in main.css) -->
+  <header class="paws-header">
+    <h1><a href="index.html">🐾 Paws &amp; Company</a></h1>
+    <nav class="paws-nav">
+      <button class="paws-nav-toggle" aria-controls="site-menu" aria-expanded="false" aria-label="Toggle navigation menu">☰</button>
+      <ul id="site-menu">
+        <li><a href="index.html">Home</a></li>
+        <li><a href="about.html">About</a></li>
+        <li><a href="services.html">Services</a></li>
+        <li><a aria-current="page" href="appointmentForbooking.html">Appointments</a></li>
+        <li><a href="meetAndgreet.html">Meet &amp; Greet</a></li>
+        <li><a href="faq.html">FAQ</a></li>
+        <li><a href="contact.html">Contact</a></li>
+        <li><a href="signIn.html">Sign In</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main class="paws-apt-shell" aria-labelledby="apt-title">
+    <!-- Hero / Page Title -->
+    <section class="paws-apt-hero">
+      <h1 id="apt-title">Book an appointment</h1>
+      <p class="sub">Professional care with clear pricing and fast confirmation.</p>
+      <ul class="badges" aria-label="Reasons to book">
+        <li><i class="fa-solid fa-circle-check"></i> Licensed &amp; insured</li>
+        <li><i class="fa-solid fa-shield-dog"></i> Vet-reviewed policies</li>
+        <li><i class="fa-solid fa-camera"></i> Photo updates</li>
+      </ul>
+    </section>
+
+    <!-- Two-column layout: form + summary -->
+    <section class="paws-apt-grid">
+      <!-- Booking Form Card -->
+      <article class="paws-card" aria-label="Appointment booking form">
+        <h2 class="card-title">Your details</h2>
+        <form id="bookingForm" novalidate>
+          <!-- Owner -->
+          <fieldset class="paws-fieldset">
+            <legend>Owner information</legend>
+            <div class="grid-2">
+              <div class="paws-form-group">
+                <label for="ownerName">Full name</label>
+                <input id="ownerName" name="ownerName" type="text" class="paws-input" placeholder="Alex Nguyen" required>
+              </div>
+              <div class="paws-form-group">
+                <label for="ownerPhone">Phone</label>
+                <input id="ownerPhone" name="ownerPhone" type="tel" class="paws-input" placeholder="(555) 123-4567" required>
+              </div>
+            </div>
+            <div class="grid-2">
+              <div class="paws-form-group">
+                <label for="ownerEmail">Email</label>
+                <input id="ownerEmail" name="ownerEmail" type="email" class="paws-input" placeholder="you@example.com" required>
+              </div>
+              <div class="paws-form-group">
+                <label for="zip">ZIP code</label>
+                <input id="zip" name="zip" inputmode="numeric" class="paws-input" placeholder="94110" pattern="\d{5}" required>
+              </div>
+            </div>
+          </fieldset>
+
+          <!-- Pet -->
+          <fieldset class="paws-fieldset">
+            <legend>Pet information</legend>
+            <div class="grid-3">
+              <div class="paws-form-group">
+                <label for="petName">Pet name</label>
+                <input id="petName" name="petName" type="text" class="paws-input" placeholder="Luna" required>
+              </div>
+              <div class="paws-form-group">
+                <label for="species">Species</label>
+                <select id="species" name="species" class="paws-input">
+                  <option>Dog</option>
+                  <option>Cat</option>
+                  <option>Other</option>
+                </select>
+              </div>
+              <div class="paws-form-group">
+                <label for="breed">Breed</label>
+                <input id="breed" name="breed" type="text" class="paws-input" placeholder="Golden Retriever">
+              </div>
+            </div>
+            <div class="grid-3">
+              <div class="paws-form-group">
+                <label for="age">Age</label>
+                <input id="age" name="age" type="number" min="0" step="0.5" class="paws-input" placeholder="3">
+              </div>
+              <div class="paws-form-group">
+                <label for="weight">Weight (lb)</label>
+                <input id="weight" name="weight" type="number" min="0" step="0.1" class="paws-input" placeholder="28">
+              </div>
+              <div class="paws-form-group">
+                <label for="vaccinated">Vaccinated</label>
+                <select id="vaccinated" name="vaccinated" class="paws-input">
+                  <option>Yes</option>
+                  <option>No</option>
+                </select>
+              </div>
+            </div>
+          </fieldset>
+
+          <!-- Service -->
+          <fieldset class="paws-fieldset">
+            <legend>Service &amp; schedule</legend>
+            <div class="grid-3">
+              <div class="paws-form-group">
+                <label for="service">Service</label>
+                <select id="service" name="service" class="paws-input" required>
+  <option value="" data-price="0" selected>(select)</option>
+  <option value="grooming" data-price="55">Grooming — $55</option>
+  <option value="boarding" data-price="45">Boarding — $45/night</option>
+  <option value="daycare" data-price="30">Daycare — $30/day</option>
+  <option value="training" data-price="60">Training — $60/session</option>
+  <option value="walking" data-price="20">Walking — $20/30min</option>
 </select>
-</label><br/>
-<label>Date: <input name="date" type="date"/></label><br/>
-<button type="submit">Submit</button>
-</form>
-</main>
-<footer>
-<p>© 2025 Paws &amp; Company | <a href="privacy.html">Privacy</a> | <a href="terms.html">Terms</a></p>
-</footer>
+              </div>
+              <div class="paws-form-group">
+                <label for="date">Date</label>
+                <input id="date" name="date" type="date" class="paws-input" required>
+              </div>
+              <div class="paws-form-group">
+                <label for="time">Time</label>
+                <input id="time" name="time" type="time" class="paws-input" required>
+              </div>
+            </div>
+
+            <div class="paws-form-group">
+              <label for="addons">Add‑ons</label>
+              <div class="paws-checkbox-list" id="addons">
+                <label><input type="checkbox" value="10" data-label="De‑shedding (+$10)"> De‑shedding</label>
+                <label><input type="checkbox" value="12" data-label="Nail trim (+$12)"> Nail trim</label>
+                <label><input type="checkbox" value="15" data-label="Teeth cleaning (+$15)"> Teeth cleaning</label>
+              </div>
+            </div>
+
+            <div class="paws-form-group">
+              <label for="notes">Notes (meds, behavior, preferences)</label>
+              <textarea id="notes" name="notes" class="paws-input" rows="4" placeholder="Tell us anything helpful for caring for your pet."></textarea>
+            </div>
+          </fieldset>
+
+          <div class="paws-consent">
+            <label class="paws-check">
+              <input type="checkbox" id="agree" required>
+              <span>I agree to the <a href="terms.html">Terms</a> and confirm vaccinations are up‑to‑date.</span>
+            </label>
+          </div>
+
+          <button type="submit" class="paws-btn-primary">
+            <i class="fa-solid fa-calendar-check"></i> Request appointment
+          </button>
+
+          <p class="paws-form-hint" id="formHint" role="status" aria-live="polite"></p>
+        </form>
+      </article>
+
+      <!-- Summary / Help Card -->
+      <aside class="paws-card paws-summary" aria-label="Estimate and policies">
+        <h2 class="card-title">Estimate</h2>
+        <div class="est-line"><span>Base</span><span id="estBase">$0</span></div>
+        <div class="est-line"><span>Add‑ons</span><span id="estAddons">$0</span></div>
+        <hr class="divider">
+        <div class="est-total"><span>Total</span><span id="estTotal">$0</span></div>
+
+        <h3 class="subhead">Business hours</h3>
+        <p>Mon–Sat: 8:00–18:00<br>Sun: by appointment</p>
+
+        <h3 class="subhead">Policies</h3>
+        <ul class="small">
+          <li>24‑hour cancellation policy.</li>
+          <li>Vaccination required for daycare/boarding.</li>
+          <li>Photo updates available on request.</li>
+        </ul>
+
+        <a class="paws-btn-outline" href="faq.html" aria-label="Read frequently asked questions">Read FAQs</a>
+      </aside>
+    </section>
+  </main>
+
+  <footer class="paws-footer">
+    <p>© 2025 Paws &amp; Company • <a href="privacy.html">Privacy</a> • <a href="terms.html">Terms</a></p>
+  </footer>
+
+  <script>
+  // === Small enhancements: min date, price estimate, and simple validation hints ===
+  (function(){
+    const $ = (s, r=document) => r.querySelector(s);
+    const $$ = (s, r=document) => Array.from(r.querySelectorAll(s));
+    const service = $("#service");
+    const estBase = $("#estBase");
+    const estAdd = $("#estAddons");
+    const estTotal = $("#estTotal");
+    const addonsWrap = $("#addons");
+    const date = $("#date");
+    const form = $("#bookingForm");
+    const hint = $("#formHint");
+
+    // 1) Prevent past dates
+    const today = new Date();
+    const pad = n => String(n).padStart(2,"0");
+    const min = today.getFullYear()+"-"+pad(today.getMonth()+1)+"-"+pad(today.getDate());
+    date.min = min;
+
+    // 2) Estimate calculator
+    function calc(){
+  const opt = service.selectedOptions[0];
+  const base = (opt && opt.value) ? Number(opt.dataset.price || 0) : 0;
+  const add = $$("#addons input:checked").reduce((s, el)=> s + Number(el.value||0), 0);
+  estBase.textContent = "$" + base;
+  estAdd.textContent = "$" + add;
+  estTotal.textContent = "$" + (base + add);
+}
+    service.addEventListener("change", calc);
+    addonsWrap.addEventListener("change", calc);
+    calc();
+
+    // 3) Lightweight submit UX (no backend)
+    form.addEventListener("submit", (e)=>{
+      e.preventDefault();
+      if(!form.checkValidity()){
+        hint.textContent = "Please fill all required fields (marked) and agree to Terms.";
+        hint.classList.remove("ok");
+        hint.classList.add("warn");
+        form.reportValidity();
+        return;
+      }
+      hint.textContent = "Thanks! Your request has been received. We’ll confirm by email shortly.";
+      hint.classList.remove("warn");
+      hint.classList.add("ok");
+      form.reset();
+      calc();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
+    // 4) Mobile nav toggle
+    const burger = document.querySelector(".paws-nav-toggle");
+    const menu = document.getElementById("site-menu");
+    if(burger && menu){
+      burger.addEventListener("click", ()=>{
+        const open = menu.classList.toggle("open");
+        burger.setAttribute("aria-expanded", String(open));
+      });
+    }
+  })();
+  </script>
 </body>
 </html>

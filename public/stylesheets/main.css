@@ -759,3 +759,75 @@ button.paws-nav-toggle{ display:none; } /* hidden by default (desktop) */
     right: 0;
   }
 }
+
+
+
+/* ===== Appointments Page (Pro) ===== */
+#paws-appointments { font-family: "Poppins", system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+
+.paws-apt-hero {
+  max-width: 1100px; margin: 10px auto 6px; text-align: center;
+  padding-top: 6px;
+}
+.paws-apt-hero h1{ font-size: clamp(24px, 3.2vw, 36px); font-weight: 800; margin: 4px 0; color:#111; }
+.paws-apt-hero .sub{ color:#444; font-size: 15px; }
+.paws-apt-hero .badges{ display:flex; gap:10px; justify-content:center; margin-top:10px; list-style:none; padding:0; }
+.paws-apt-hero .badges li{ background:#f6f8ff; border:1px solid #e5eaf5; padding:6px 10px; border-radius:999px; font-weight:600; font-size:13px; color:#0b5ed7; }
+
+.paws-apt-shell{ padding: 0 12px; }
+.paws-apt-grid{
+  max-width: 1100px; margin: 10px auto 30px;
+  display:grid; grid-template-columns: 1.7fr 1fr; gap: 18px;
+}
+.paws-card{
+  background:#fff; border:1px solid #e5e5e5; border-radius:16px;
+  box-shadow: 0 2px 8px rgba(0,0,0,.06);
+  padding: clamp(14px, 2.4vw, 20px);
+}
+.card-title{ font-size:18px; font-weight:800; margin: 2px 0 10px; color:#111; }
+
+/* Form controls */
+.paws-fieldset{ border:1px solid #eee; border-radius:12px; padding:12px; margin: 12px 0; }
+.paws-fieldset legend{ font-weight:700; font-size:14px; padding:0 6px; color:#111; }
+
+.grid-2{ display:grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+.grid-3{ display:grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.paws-form-group{ display:flex; flex-direction:column; gap:6px; }
+.paws-input, .paws-checkbox-list input[type="checkbox"]{
+  accent-color: #0d6efd;
+}
+.paws-input{
+  width:100%; padding:10px 12px; border:1px solid #bbb; border-radius:10px;
+  font-size:14px; background:#fff; color:#111; outline:none;
+}
+.paws-input:focus{ border-color:#0d6efd; box-shadow: 0 0 0 3px rgba(13,110,253,.12); }
+
+.paws-checkbox-list{ display:flex; flex-wrap:wrap; gap:12px; }
+.paws-checkbox-list label{ display:flex; align-items:center; gap:8px; padding:8px 10px; border:1px solid #ddd; border-radius:10px; cursor:pointer; font-size:14px; background:#fff; }
+
+.paws-consent{ margin: 10px 0 14px; }
+.paws-check{ display:flex; align-items:flex-start; gap:10px; font-size:14px; }
+.paws-check input{ margin-top:3px; }
+
+.paws-form-hint{ font-size:13px; margin-top:10px; }
+.paws-form-hint.warn{ color:#b33; }
+.paws-form-hint.ok{ color:#0a7a3d; }
+
+/* Summary */
+.paws-summary .subhead{ font-size:14px; font-weight:800; margin:12px 0 6px; color:#111; }
+.paws-summary .small{ color:#444; font-size:13px; line-height:1.5; padding-left: 18px; }
+.est-line, .est-total{ display:flex; justify-content:space-between; align-items:center; font-size:14px; }
+.est-total{ font-weight:800; font-size:16px; margin-top:4px; }
+.paws-summary .paws-btn-outline{ display:inline-block; margin-top:10px; }
+
+/* Divider (shared) */
+hr.divider{ border:0; border-top:1px solid #e5e5e5; margin:10px 0; }
+
+/* Responsive */
+@media (max-width: 980px){
+  .paws-apt-grid{ grid-template-columns: 1fr; }
+}
+@media (max-width: 640px){
+  .grid-2{ grid-template-columns: 1fr; }
+  .grid-3{ grid-template-columns: 1fr; }
+}

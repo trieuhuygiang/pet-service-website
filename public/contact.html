@@ -2,18 +2,87 @@
 
 <html lang="en">
 
+<body>
+  <!-- MOVED: style into body so it’s included in the rendered fragment -->
+  <style>
+    main { display: grid; place-items: start center; padding: 2rem 1rem; }
+    .paws-card[centered] { width: 100%; max-width: 900px; margin: 0 auto; }
+
+    .paws-card form.form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(260px, 1fr)); /* two centered columns */
+      gap: 1rem 2rem;
+      justify-content: center; /* center the two columns within the card */
+      align-items: start;
+    }
+
+    .paws-card .form-field {
+      display: grid;
+      gap: 0.5rem;
+      width: 100%;
+      max-width: 360px;       /* keep fields readable */
+      margin: 0 auto;         /* center each field in its grid cell */
+      text-align: center;     /* center label text */
+    }
+
+    .paws-card .form-field.full {
+      grid-column: 1 / -1;    /* spans both columns */
+      justify-self: center;   /* center the full-width row */
+      width: 100%;
+      max-width: 800px;       /* larger message area */
+    }
+
+    .paws-card input[type="text"],
+    .paws-card input[type="email"] {
+      width: 100%;
+      box-sizing: border-box;
+    }
+
+    .paws-card textarea {
+      width: 100%;
+      min-height: 220px;      /* larger text box */
+      box-sizing: border-box;
+    }
+
+    .paws-card button {
+      grid-column: 1 / -1;    /* button row */
+      justify-self: center;   /* centered button */
+    }
+
+    @media (max-width: 640px) {
+      .paws-card form.form-grid { grid-template-columns: 1fr; }
+      .paws-card .form-field { max-width: 100%; }
+      .paws-card .form-field.full { max-width: 100%; }
+    }
+</style>
 
 <body>
     
     <main>
-        <h2>Contact Us</h2>
-        <p>Email: info@pawsco.com | Phone: (555) 555-5555</p>
-        <form>
-            <label>Name: <input name="name" required="" type="text" /></label><br />
-            <label>Email: <input name="email" required="" type="email" /></label><br />
-            <label>Message:<br /><textarea name="message" rows="5"></textarea></label><br />
-            <button type="submit">Send</button>
-        </form>
+    <article class="paws-card" aria-label="Appointment booking form" centered>
+      <h2>Contact Us</h2>
+      <p>Email: info@pawsco.com | Phone: (555) 555-5555</p>
+
+      <!-- Name + Email centered on the same row; Message centered and large -->
+      <form class="form-grid">
+        <div class="form-field">
+          <label for="name">Name</label>
+          <input name="name" id="name" required type="text" />
+        </div>
+
+        <div class="form-field">
+          <label for="email">Email</label>
+          <input name="email" id="email" required type="email" />
+        </div>
+
+        <div class="form-field full">
+          <label for="message">Message</label>
+          <textarea name="message" id="message" rows="8"></textarea>
+        </div>
+
+        <button type="submit">Send</button>
+      </form>
+    </article>
     </main>
 
 </body>

@@ -1,5 +1,7 @@
 # CSC 317 — Group Project Repository
 
+Collectivised Writeup: https://docs.google.com/document/d/15rWkGh0LVsyGuU9s2_C_NyApe7N8JDoXZIott7T6etk/edit?usp=sharing
+
 **Milestones 2–4**
 
 This repository will be used for **Group Project Milestones 2, 3, and 4**.

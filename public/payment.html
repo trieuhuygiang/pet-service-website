@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<!-- <head> -->
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Confirm Booking | Paws &amp; Company</title>
+
+<link href="stylesheets/main.css" rel="stylesheet"/>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet"/>
+
+<style>
+  :root{
+    --border:#d0d0d0; --muted:#555; --text:#000; --radius:16px;
+    --input-border:#cfcfcf; --input-focus:#8ab4ff;
+    --btn:#123155; --btn-border:#274061; --btn-hover:#1a457a;
+    --card-bg:#ffffff;
+  }
+
+  body{
+    margin:0;
+    font-family:Poppins,system-ui,Segoe UI,Roboto,Helvetica,Arial,sans-serif;
+    background:
+      radial-gradient(1000px 600px at 10% -10%, #f5f5dc 0%, transparent 60%),
+      linear-gradient(180deg, #f5f5dc 0%, #f5f5dc 100%);
+    color:var(--text);
+  }
+
+  /* top nav from your existing header */
+  .paws-header{ background:#fff; border-bottom:1px solid #ddd; box-shadow:0 2px 4px rgba(0,0,0,.08); }
+  .paws-header h1{ margin:0; padding:14px 16px; font-size:22px; }
+  .paws-header a{ color:#000; text-decoration:none; }
+  .paws-nav ul{ list-style:none; margin:0; padding:0 16px 14px; display:flex; gap:28px; flex-wrap:wrap; }
+  .paws-nav a{ font-weight:600; }
+  .paws-nav a:hover{ color:#1a457a; }
+
+  .paws-confirm{ max-width:980px; margin:32px auto; padding:0 16px; }
+
+  /* SEPARATE hero card */
+  .paws-confirm-hero.hero-box{
+    background:var(--card-bg);
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+    box-shadow:0 10px 30px rgba(0,0,0,.25);
+    padding:24px;
+    margin-bottom:30px; /* <-- space between hero and summary */
+  }
+  .paws-confirm-hero.hero-box h1{ margin:0; color:#123155; font-size:26px; }
+  .paws-confirm-hero.hero-box p{ color:#333; margin-top:8px; font-size:16px; }
+
+  /* Summary card */
+  .paws-confirm-card{
+    background:#ffffff;
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+    box-shadow:0 10px 30px rgba(0,0,0,.25);
+    padding:24px;
+  }
+
+  h2, h3{ color:#123155; margin-top:0; }
+
+  .paws-summary{ display:grid; gap:10px; }
+  .paws-line{ display:flex; justify-content:space-between; align-items:center; color:#000; }
+  .paws-line strong{ color:#000; }
+  .paws-hr{ height:1px; background:#ccc; margin:12px 0; }
+  .paws-total{ font-weight:700; font-size:18px; color:#000; }
+
+  .booking-details{
+    background:#fff; border:1px solid #ccc; border-radius:var(--radius);
+    padding:16px; margin-top:16px; box-shadow:0 2px 6px rgba(0,0,0,.08);
+  }
+  .booking-details h3{
+    color:#123155; font-size:18px; border-bottom:1px solid #ddd; padding-bottom:6px; margin-top:0;
+  }
+  .details-grid{
+    display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+    gap:8px 20px; margin-top:10px; font-size:15px; color:#000;
+  }
+
+  /* forms */
+  .form-grid{ display:grid; gap:12px; grid-template-columns:1fr 1fr; }
+  @media (max-width:720px){ .form-grid{ grid-template-columns:1fr; } }
+  label{ display:block; margin:0 0 6px; color:#000; font-weight:600; }
+  input, select{
+    width:100%; padding:10px 12px; border:1px solid var(--input-border);
+    border-radius:var(--radius); outline:none; background:#fff; color:#000; font-size:15px;
+  }
+  input:focus, select:focus{ border-color:var(--input-focus); box-shadow:0 0 0 3px rgba(138,180,255,.25); }
+
+  /* logos/buttons */
+  .card-logos, .xpay-row, .bnpl-row{
+    display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-top:12px;
+  }
+  .logo-badge, .xbtn, .bnpl-badge{
+    height:50px; min-width:120px; border:1px solid #ccc; border-radius:var(--radius);
+    background:#fff; display:flex; align-items:center; justify-content:center;
+    padding:6px 12px; box-shadow:0 2px 5px rgba(0,0,0,.08); cursor:pointer;
+  }
+  .logo-badge img, .xbtn img, .bnpl-badge img{ height:28px; width:auto; object-fit:contain; display:block; }
+  .xbtn{ gap:10px; font-weight:700; color:#000; justify-content:center; text-align:center; }
+
+  .paws-actions{ display:flex; gap:10px; flex-wrap:wrap; margin-top:16px; }
+  .paws-btn{
+    background:#123155; color:#fff; border:1px solid #274061; border-radius:var(--radius);
+    padding:10px 16px; font-weight:700; cursor:pointer; text-decoration:none;
+  }
+  .paws-btn.secondary{ background:#f5f5f5; color:#000; border:1px solid #ccc; }
+  .paws-btn:hover{ background:#1a457a; }
+
+  .help{ color:#666; font-size:13px; margin-top:6px; }
+</style>
+<!-- </head> -->
+
+<body id="paws-services">
+<div aria-hidden="true" class="paws-background"></div>
+
+<header class="paws-header">
+  <h1><a href="index.html">🐾 Paws &amp; Company</a></h1>
+  <nav class="paws-nav">
+    <ul id="site-menu">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="about.html">About</a></li>
+      <li><a href="services.html">Services</a></li>
+      <li><a href="appointmentForbooking.html">Appointments</a></li>
+      <li><a href="meetAndgreet.html">Meet &amp; Greet</a></li>
+      <li><a href="faq.html">FAQ</a></li>
+      <li><a href="contact.html">Contact</a></li>
+      <li><a href="signIn.html">Sign In</a></li>
+    </ul>
+  </nav>
+</header>
+
+<main class="paws-confirm">
+  <!-- SEPARATE hero card (now has the hero-box class) -->
+  <section class="paws-confirm-hero hero-box">
+    <h1>Confirm your booking</h1>
+    <p>Review your details, then select a payment option.</p>
+  </section>
+
+  <!-- Appointment Summary card -->
+  <section class="paws-confirm-card">
+    <h2>Appointment Summary</h2>
+    <div id="summary" class="paws-summary">
+      <div class="paws-line"><span>Service</span><strong>Boarding</strong></div>
+      <div class="paws-line"><span>Date</span><strong>2025-11-10</strong></div>
+      <div class="paws-line"><span>Subtotal</span><strong>$55.00</strong></div>
+      <div class="paws-line"><span>Tax (SF sales tax = 8.625%)</span><strong>$4.74</strong></div>
+      <div class="paws-hr"></div>
+      <div class="paws-line paws-total"><span>Total</span><span class="amount">$59.74</span></div>
+    </div>
+
+    <div class="booking-details">
+      <h3>Booking Details</h3>
+      <div class="details-grid">
+        <div><strong>Customer Name:</strong> Full name</div>
+        <div><strong>Pet Name:</strong> Pet name</div>
+        <div><strong>Email:</strong> Name@example.com</div>
+        <div><strong>Contact:</strong> +1 (xxx) xxx-xxxx</div>
+      </div>
+    </div>
+
+    <!-- One form for card + billing + submit -->
+    <form action="checkout.html" method="get">
+      <!-- Card Payment -->
+      <h2 style="margin-top:20px">Card Payment</h2>
+      <div class="card-logos">
+        <span class="logo-badge"><img src="https://www.citypng.com/public/uploads/preview/hd-visa-payment-logo-png-7017516947777256ndfrewd52.png" alt="Visa"></span>
+        <span class="logo-badge"><img src="https://upload.wikimedia.org/wikipedia/commons/2/2a/Mastercard-logo.svg" alt="Mastercard"></span>
+        <span class="logo-badge"><img src="https://upload.wikimedia.org/wikipedia/commons/thumb/f/fa/American_Express_logo_%282018%29.svg/2052px-American_Express_logo_%282018%29.svg.png" alt="AmEx"></span>
+        <span class="logo-badge"><img src="https://1000logos.net/wp-content/uploads/2020/11/Discover-Logo.jpg" alt="Discover"></span>
+      </div>
+
+      <div class="form-grid" style="margin-top:8px">
+        <div>
+          <label>Card number</label>
+          <input type="text" placeholder="1234 1234 1234 1234" required>
+        </div>
+        <div>
+          <label>Name on card</label>
+          <input type="text" placeholder="Full name" required>
+        </div>
+        <div>
+          <label>Expiry (MM/YY)</label>
+          <input type="text" placeholder="MM/YY" required>
+        </div>
+        <div>
+          <label>CVC</label>
+          <input type="text" placeholder="123" required>
+        </div>
+      </div>
+
+      <!-- Express Payment (display only) -->
+      <h2 style="margin-top:22px">Express Payment</h2>
+      <div class="xpay-row">
+        <button class="xbtn" type="button"><img src="https://developer.apple.com/news/images/og/apple-pay-og-twitter.jpg" alt="Apple Pay"><span>Apple Pay</span></button>
+        <button class="xbtn" type="button"><img src="https://developers.google.com/static/pay/api/images/brand-guidelines/google-pay-mark.png" alt="Google Pay"><span>Google Pay</span></button>
+        <button class="xbtn" type="button"><img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSmUM6O8WTViA_U_eHkkl8ZQCiPKV7u8Xrsow&s" alt="Samsung Pay"><span>Samsung Pay</span></button>
+        <button class="xbtn" type="button"><img src="https://1000logos.net/wp-content/uploads/2017/05/Paypal-Logo-2022.png" alt="PayPal"><span>PayPal</span></button>
+      </div>
+
+      <!-- Pay Later (display only) -->
+      <h2 style="margin-top:22px">Pay in 4 / Pay Later</h2>
+      <div class="bnpl-row">
+        <span class="bnpl-badge"><img src="https://upload.wikimedia.org/wikipedia/commons/thumb/4/40/Klarna_Payment_Badge.svg/1280px-Klarna_Payment_Badge.svg.png" alt="Klarna"></span>
+        <span class="bnpl-badge"><img src="https://mma.prnewswire.com/media/1224081/Afterpay_Mint_Logo.jpg?p=facebook" alt="Afterpay"></span>
+        <span class="bnpl-badge"><img src="https://upload.wikimedia.org/wikipedia/commons/thumb/f/ff/Affirm_logo.svg/1200px-Affirm_logo.svg.png" alt="Affirm"></span>
+        <span class="bnpl-badge"><img src="https://zip.co/nz/wp-content/uploads/2021/08/Badge_300-x-135_Main.svg" alt="Zip"></span>
+      </div>
+
+      <!-- Billing Address -->
+      <h2 style="margin-top:22px">Billing Address</h2>
+      <div class="form-grid">
+        <div>
+          <label>First name</label>
+          <input type="text" placeholder="First name" required>
+        </div>
+        <div>
+          <label>Last name</label>
+          <input type="text" placeholder="Last name" required>
+        </div>
+        <div style="grid-column:1/-1">
+          <label>Address line 1</label>
+          <input type="text" placeholder="123 Market St" required>
+        </div>
+        <div style="grid-column:1/-1">
+          <label>Address line 2 <span class="help">(optional)</span></label>
+          <input type="text" placeholder="Apt, suite, etc.">
+        </div>
+        <div>
+          <label>City</label>
+          <input type="text" placeholder="San Francisco" required>
+        </div>
+        <div>
+          <label>State</label>
+          <select required>
+            <option value="">Select a state</option>
+            <option value="" selected disabled>Select…</option>
+                <option>AL</option><option>AK</option><option>AZ</option><option>AR</option><option>CA</option><option>CO</option>
+                <option>CT</option><option>DE</option><option>FL</option><option>GA</option><option>HI</option><option>IA</option>
+                <option>ID</option><option>IL</option><option>IN</option><option>KS</option><option>KY</option><option>LA</option>
+                <option>MA</option><option>MD</option><option>ME</option><option>MI</option><option>MN</option><option>MO</option>
+                <option>MS</option><option>MT</option><option>NC</option><option>ND</option><option>NE</option><option>NH</option>
+                <option>NJ</option><option>NM</option><option>NV</option><option>NY</option><option>OH</option><option>OK</option>
+                <option>OR</option><option>PA</option><option>RI</option><option>SC</option><option>SD</option><option>TN</option>
+                <option>TX</option><option>UT</option><option>VA</option><option>VT</option><option>WA</option><option>WI</option>
+                <option>WV</option><option>WY</option>
+              </select>
+          </select>
+        </div>
+        <div>
+          <label>ZIP code</label>
+          <input type="text" placeholder="94105" required>
+        </div>
+        <div>
+          <label>Country</label>
+          <input type="text" value="United States" readonly>
+        </div>
+      </div>
+
+      <!-- Actions -->
+      <div class="paws-actions">
+        <a class="paws-btn secondary" href="appointmentForbooking.html">
+          <i class="fa-solid fa-arrow-left"></i> Back
+        </a>
+        <button class="paws-btn" type="submit">
+          Pay Now <i class="fa-solid fa-credit-card"></i>
+        </button>
+      </div>
+    </form>
+  </section>
+</main>
+
+<!-- <footer>
+  <p>© 2025 Paws &amp; Company | <a href="privacy.html">Privacy</a> | <a href="terms.html">Terms</a></p>
+</footer> -->
+</body>
+</html>

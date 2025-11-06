@@ -10,6 +10,29 @@ function titleFromName(name){
   return name && name[0].toUpperCase() + name.slice(1);
 }
 
+// Extract <head> content that should be preserved (inline styles/scripts)
+function extractHeadContent(html) {
+  const headMatch = html.match(/<head[\s\S]*?>([\s\S]*?)<\/head>/i);
+  if (!headMatch) return '';
+  
+  const headContent = headMatch[1];
+  const preserved = [];
+  
+  // Extract inline <style> blocks
+  const styleMatches = headContent.matchAll(/<style[\s\S]*?>([\s\S]*?)<\/style>/gi);
+  for (const match of styleMatches) {
+    preserved.push(match[0]);
+  }
+  
+  // Extract inline <script> blocks (NOT external src)
+  const scriptMatches = headContent.matchAll(/<script(?![^>]*\bsrc=)[\s\S]*?>([\s\S]*?)<\/script>/gi);
+  for (const match of scriptMatches) {
+    preserved.push(match[0]);
+  }
+  
+  return preserved.join('\n');
+}
+
 // Auto-register public/*.html and public/*.ejs so they render inside the app layout
 try {
   var files = fs.readdirSync(publicDir);
@@ -34,6 +57,9 @@ try {
       return;
     }
 
+    // PRESERVE inline styles/scripts from <head> before removing it
+    const headStyles = extractHeadContent(html);
+
     // extract inner body to avoid nested <html>/<head>/<body>
     var bodyMatch = html.match(/<body[^>]*>([\s\S]*?)<\/body>/i);
     var fragment = bodyMatch ? bodyMatch[1] : html
@@ -46,12 +72,17 @@ try {
       .replace(/<header[\s\S]*?<\/header>/i, '')
       .replace(/<footer[\s\S]*?<\/footer>/i, '');
 
-    // ADDED: hoist a leading background div so it renders before the header
+    // hoist a leading background div so it renders before the header
     let pre = '';
     const bgMatch = fragment.match(/^\s*(<div[^>]*class=["'][^"']*paws-background[^"']*["'][^>]*>[\s\S]*?<\/div>)/i);
     if (bgMatch && bgMatch[1]) {
       pre = bgMatch[1];
       fragment = fragment.replace(bgMatch[1], '');
+    }
+
+    // Prepend preserved head content to the fragment
+    if (headStyles) {
+      fragment = headStyles + '\n' + fragment;
     }
 
     // register both /name and /name.ext

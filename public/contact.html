@@ -1,90 +1,106 @@
 <!DOCTYPE html>
-
 <html lang="en">
 
 <body>
-  <!-- MOVED: style into body so it’s included in the rendered fragment -->
-  <style>
-    main { display: grid; place-items: start center; padding: 2rem 1rem; }
-    .paws-card[centered] { width: 100%; max-width: 900px; margin: 0 auto; }
 
-    .paws-card form.form-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(260px, 1fr)); /* two centered columns */
-      gap: 1rem 2rem;
-      justify-content: center; /* center the two columns within the card */
-      align-items: start;
-    }
+  <!-- Main Content -->
+  <main aria-labelledby="contact-title" class="paws-auth-shell">
+    <div class="paws-auth-card" role="form" aria-describedby="contact-help">
+      <!-- Removed the brand mini block -->
 
-    .paws-card .form-field {
-      display: grid;
-      gap: 0.5rem;
-      width: 100%;
-      max-width: 360px;       /* keep fields readable */
-      margin: 0 auto;         /* center each field in its grid cell */
-      text-align: center;     /* center label text */
-    }
+      <h1 id="contact-title">Contact Us</h1>
+      <p class="paws-note-legal" id="contact-help">
+        Questions, bookings, or feedback — we’d love to hear from you. Fill out the form and we’ll get back to you.
+      </p>
 
-    .paws-card .form-field.full {
-      grid-column: 1 / -1;    /* spans both columns */
-      justify-self: center;   /* center the full-width row */
-      width: 100%;
-      max-width: 800px;       /* larger message area */
-    }
-
-    .paws-card input[type="text"],
-    .paws-card input[type="email"] {
-      width: 100%;
-      box-sizing: border-box;
-    }
-
-    .paws-card textarea {
-      width: 100%;
-      min-height: 220px;      /* larger text box */
-      box-sizing: border-box;
-    }
-
-    .paws-card button {
-      grid-column: 1 / -1;    /* button row */
-      justify-self: center;   /* centered button */
-    }
-
-    @media (max-width: 640px) {
-      .paws-card form.form-grid { grid-template-columns: 1fr; }
-      .paws-card .form-field { max-width: 100%; }
-      .paws-card .form-field.full { max-width: 100%; }
-    }
-</style>
-
-<body>
-    
-    <main>
-    <article class="paws-card" aria-label="Appointment booking form" centered>
-      <h2>Contact Us</h2>
-      <p>Email: info@pawsco.com | Phone: (555) 555-5555</p>
-
-      <!-- Name + Email centered on the same row; Message centered and large -->
-      <form class="form-grid">
-        <div class="form-field">
+      <form id="contactForm" action="/contact" method="post" novalidate>
+        <div class="paws-form-group">
           <label for="name">Name</label>
-          <input name="name" id="name" required type="text" />
+          <input class="paws-input" id="name" name="name" type="text" placeholder="Your full name" required />
         </div>
 
-        <div class="form-field">
+        <div class="paws-form-group">
           <label for="email">Email</label>
-          <input name="email" id="email" required type="email" />
+          <input class="paws-input" id="email" name="email" type="email" autocomplete="email" placeholder="you@example.com" required />
         </div>
 
-        <div class="form-field full">
+        <div class="paws-form-group">
+          <label for="subject">Subject</label>
+          <input class="paws-input" id="subject" name="subject" type="text" placeholder="How can we help?" />
+        </div>
+
+        <div class="paws-form-group">
           <label for="message">Message</label>
-          <textarea name="message" id="message" rows="8"></textarea>
+          <textarea class="paws-input" id="message" name="message" rows="5" placeholder="Write your message here..." required></textarea>
         </div>
 
-        <button type="submit">Send</button>
+        <button class="paws-btn-primary" type="submit">
+          <i class="fa-regular fa-paper-plane" aria-hidden="true"></i>
+          <span>Send message</span>
+        </button>
+
+        <div id="contactMsg" class="paws-form-message" role="status" aria-live="polite"></div>
       </form>
-    </article>
-    </main>
 
+      <hr class="divider" />
+
+      <div class="paws-panel">
+        <div class="title">Prefer direct contact?</div>
+        <p>
+          <i class="fa-regular fa-envelope"></i> <a class="paws-link" href="mailto:info@pawsco.com">info@pawsco.com</a><br />
+          <i class="fa-solid fa-phone"></i> <a class="paws-link" href="tel:+15555555555">(555) 555-5555</a>
+        </p>
+        <div class="socials">
+          <a aria-label="Instagram" class="paws-link" href="#"><i class="fa-brands fa-instagram"></i></a>
+          <a aria-label="Facebook" class="paws-link" href="#"><i class="fa-brands fa-facebook"></i></a>
+          <a aria-label="Twitter" class="paws-link" href="#"><i class="fa-brands fa-x-twitter"></i></a>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- JS -->
+  <script>
+  // Optional AJAX-style form handling
+  (function () {
+    const form = document.getElementById('contactForm');
+    const msg = document.getElementById('contactMsg');
+    if (!form || !window.fetch) return;
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      msg.textContent = 'Sending...';
+      msg.classList.remove('error', 'success');
+
+      try {
+        const fd = new FormData(form);
+        const res = await fetch(form.action || '/contact', { method: 'POST', body: fd });
+        if (res.ok) {
+          msg.textContent = 'Thanks! We’ll be in touch shortly.';
+          msg.classList.add('success');
+          form.reset();
+        } else {
+          msg.textContent = 'Something went wrong. Please try again.';
+          msg.classList.add('error');
+        }
+      } catch (err) {
+        msg.textContent = 'Network error. Please try again.';
+        msg.classList.add('error');
+      }
+    });
+  })();
+
+  // Mobile nav toggle
+  (function () {
+    const btn = document.querySelector('.paws-nav-toggle');
+    const list = document.getElementById('site-menu');
+    if (!btn || !list) return;
+    btn.addEventListener('click', function () {
+      const expanded = this.getAttribute('aria-expanded') === 'true';
+      this.setAttribute('aria-expanded', String(!expanded));
+      list.classList.toggle('open');
+    });
+  })();
+  </script>
 </body>
-
 </html>

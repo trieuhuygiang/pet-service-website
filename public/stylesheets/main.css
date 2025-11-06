@@ -1,6 +1,6 @@
 :root {
     --primary: #00e5ff;
-    --secondary: #00e5ff;
+    --secondary: #414141;
     --accent: #0099cc;
     --background: #121212;
     --text-light: #f0f0f0;
@@ -58,7 +58,7 @@ header h1 {
 }
 
 header p {
-    color: #ccc;
+    color: #6f6f6f;
     font-size: 1.1em;
 }
 
@@ -101,12 +101,14 @@ section {
 }
 
 section h2 {
-    font-family: var(--font-header);
+    font-family: var(--font-body);
     font-size: 1.8em;
     margin-bottom: 1em;
     color: var(--secondary);
     border-bottom: 2px solid var(--secondary);
     padding-bottom: 0.3em;
+    text-align: center;
+    color: #2f2f2f !important;
 }
 
 .paws-project-grid {
@@ -128,7 +130,7 @@ section h2 {
 }
 
 .paws-project-item h3 {
-    font-family: var(--font-header);
+    font-family: var(--font-body);
     font-size: 1.2em;
     color: var(--primary);
 }
@@ -216,7 +218,7 @@ footer {
 :root{
   --primary: #0d6efd;
   --secondary: #0aa2ff;
-  --accent: #0aa2ff;
+  --accent: #2d2d2d;
   --background: #f7f7fb;
   --text-light: #111111;
   --icon-color: #0d6efd;
@@ -256,6 +258,13 @@ section{
 section h2{
   color: #0b5ed7;
   border-bottom-color: #cfe2ff;
+  text-align: center;
+}
+
+section h4{
+  color: black;
+  font-family: var(--font-body);
+  text-align: center;
 }
 
 /* Footer & links */
@@ -763,7 +772,7 @@ button.paws-nav-toggle{ display:none; } /* hidden by default (desktop) */
 
 
 /* ===== Appointments Page (Pro) ===== */
-#paws-appointments { font-family: "Poppins", system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+#paws-appointments { font-family: var(--font-body), system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
 
 .paws-apt-hero {
   max-width: 1100px; margin: 10px auto 6px; text-align: center;
@@ -830,4 +839,148 @@ hr.divider{ border:0; border-top:1px solid #e5e5e5; margin:10px 0; }
 @media (max-width: 640px){
   .grid-2{ grid-template-columns: 1fr; }
   .grid-3{ grid-template-columns: 1fr; }
+}
+
+/* jake added this to overide some other things in this CSS style sheet, we can
+ integrate and delete later if we like these changes */
+
+ /* === Legal pages (Privacy / Terms) === */
+ .service {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2rem;
+  margin: 2rem 0;
+}
+
+.service-text {
+  flex: 1;
+}
+
+.service-image {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+}
+
+.service-image img {
+  width: 100%;
+  max-width: 350px;
+  border-radius: 12px;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+}
+
+.service.image-left {
+  flex-direction: row-reverse;
+}
+
+@media (max-width: 768px) {
+  .service {
+    flex-direction: column;
+    text-align: center;
+  }
+}
+
+ section h3{
+  color: black;
+  font-family: var(--font-body);
+  font-size: x-large;
+ }
+.legal-shell{
+  max-width: 1100px;
+  margin: 24px auto 48px;
+  display: grid;
+  grid-template-columns: 260px 1fr;
+  gap: 18px;
+}
+
+@media (max-width: 900px){
+  .legal-shell{ grid-template-columns: 1fr; }
+}
+
+.legal-toc{
+  position: sticky;
+  top: 84px;                /* sits below your header/nav */
+  align-self: start;
+  background: #fff;
+  border: 1px solid #e5e5e5;
+  border-radius: 12px;
+  padding: 12px;
+  box-shadow: 0 2px 8px rgba(0,0,0,.06);
+}
+.legal-toc h3{ margin: 4px 0 8px; font: 800 14px/1.2 var(--font-header); color:#111; }
+.legal-toc ul{ list-style: none; margin: 0; padding: 0; }
+.legal-toc a{ display:block; padding:8px 10px; border-radius:8px; text-decoration:none; color:#111; }
+.legal-toc a:hover{ background:#f7f7f7; }
+
+.legal-content{
+  background:#fff;
+  border:1px solid #e5e5e5;
+  border-radius:16px;
+  box-shadow:0 2px 8px rgba(0,0,0,.06);
+  padding: clamp(16px, 2.5vw, 24px);
+  max-height: 70vh;         /* scrollable panel */
+  overflow: auto;
+}
+
+.legal-content h1{
+  font: 800 clamp(22px, 3vw, 32px)/1.2 var(--font-header);
+  color:#111;
+  margin: 4px 0 10px;
+}
+.legal-content h2{
+  font: 800 18px/1.3 var(--font-header);
+  margin: 16px 0 8px;
+  color:#111;
+  border-bottom:1px solid #e5e5e5;
+  padding-bottom:6px;
+}
+.legal-content p, .legal-content li{
+  font: 400 15px/1.7 var(--font-body);
+  color: var(--text-light);
+}
+.legal-meta{
+  font: 600 12px/1.4 var(--font-body);
+  color:#666; margin-bottom: 12px;
+}
+
+.paws-header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+nav.paws-nav {
+  position: static !important;       
+  background: transparent !important;
+  box-shadow: none !important;
+  border: none !important;
+  margin-top: 0.5rem;
+}
+
+body {
+  padding-top: 0 !important;
+  margin-top: 0 !important;
+}
+
+header {
+  background: transparent !important;
+  box-shadow: none !important;
+  border: 0 !important;
+}
+
+/* site title only*/
+.paws-header h1,
+.paws-header h1 a {
+  font-size: clamp(2rem, 4vw, 3rem);  /* bigger, responsive */
+  font-weight: 800;
+  text-decoration: none;
+  color: inherit;
+}
+
+/* === Nav menu only === */
+nav.paws-nav a {
+  font-size: clamp(1.05rem, 1.1vw + 0.4rem, 1.25rem);  /* ~17–20px */
+  line-height: 1.3;
 }

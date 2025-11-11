@@ -71,27 +71,51 @@ You will add more functionality (Back‑End JavaScript, database, APIs) in later
 * The site should load and display correctly when served from your Express server.
 * **Front‑End JS scope for M2:** Keep it minimal and client‑side only (e.g., DOM manipulation, basic event handling, simple form validation). **No server routes, database calls, or external APIs yet.**
 
-MILESTONE 2 ASSIGNMENTS:
+MILESTONE ASSIGNMENTS:
+
+MILESTONE 3 DUE IMMEDIATELY:
+	- create your column names
+	- create your migration file
 
 Jake: 
 - complete "home" page
 - Complete  "Scheduling" page (both Meet and Greet and Book a stay)
 	- thinking about possible back-end scheduling comms capability here too
 
+note: if time create a dogs table
+
+MILESTONE 3:
+	- create shared database
+	- make group assignments
+	- create file names for everyone
+	- create bookings table, 
+		- if time connect back end to google calendar for seemless functionality
+	- create sitters table
+
+
 Shanghong:
 - Complete "contact us" page
 - Complete "about" page
+
+MILESTONE 3:
+	- create contacts table
 
 Trieu:
 - Complete "Sign-In" page
 - Complete "Payments" page
 	- Up to you an which payments page design you want to chose
 
+MILESTONE 3:
+	- create payments table
+
 Edward:
 - Create the Navigation bar on top of the webpage
 	- this navigation bar will be consistent at the top of each page! ie we will all need to implement this code in each of our pages
 - Create "Log-in" and "Profile" buttons
 - Complete "FAQs" page
+
+MILESTONE 3:
+	- create users, sitters, any other shared lookup tables
 
 Design notes Milestone 2:
 - I think we are all in agreeance about which website we are using as our guide for this project
@@ -112,6 +136,35 @@ Check-in timeline Milestone 2:
 	- Sections should be close to being done if not complete
 	- if we are not done with a specific feature, we can brainstorm if we can complete that work amongst the group
 	- Check in about presenting (remember it is super short, low stakes imo)
+
+Check-in Timeline Milestone 3:
+
+- TODAY Monday 11/10: 
+	- Check in with team about assignments
+	- Jake will have central database and bookings table begun
+
+- Check-in 1 11/14:
+	- have a solid start on your portion
+	- if you feel like it is too much for you to handle, or having
+	a hard time getting a start (NOW!!) is the time to say something,
+	we can game plan solutions
+	- check in before or after class (at the very least send a message in discord!)
+
+- Check-in 2 11/17:
+	- be close to being done with your portion, we can meet in the library
+	if need be
+	- check in before or after class
+	- we will cut things if we need to
+
+
+- Group Final Deadline Tuesday 11/18:
+	- have all database work completed by midnight, or check in with the group about final
+	touches
+	- 
+
+- Due Wednesday 11/19:
+	- all databases must be complete and ready
+	- Jake is free after 9:50a and will be in the library doing final runs and tests
 ---
 
 ## Project Organization

@@ -3,7 +3,16 @@
   "version": "0.0.0",
   "private": true,
   "scripts": {
-    "start": "node ./bin/www"
+    "start": "node ./bin/www",
+    "dev": "nodemon ./bin/www",
+    "setup": "bash scripts/setup.sh",
+    "db:start": "node scripts/start-db.js",
+    "db:stop": "docker-compose down",
+    "db:restart": "docker-compose restart postgres",
+    "db:logs": "docker-compose logs -f postgres",
+    "db:shell": "docker-compose exec postgres psql -U pawsco_user -d pawsco_dev",
+    "db:reset": "docker-compose down -v && docker-compose up -d postgres && echo '✅ Database reset complete'",
+    "db:seed": "node db/seed.js"
   },
   "dependencies": {
     "cookie-parser": "~1.4.4",

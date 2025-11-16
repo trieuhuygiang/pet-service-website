@@ -11,6 +11,7 @@ var app = express();
 
 // Add this line to include express-ejs-layouts
 const expressLayouts = require('express-ejs-layouts');
+const pool = require('./db/pool');  
 
 // view engine setup
 app.set('views', path.join(__dirname, 'views'));
@@ -34,6 +35,18 @@ app.use('/', indexRouter);
 app.use('/users', usersRouter);
 
 app.use(express.static(path.join(__dirname, 'public')));
+
+// const path = require('path');
+// app.use(express.static(path.join(__dirname, 'public')));  // must be BEFORE the 404 handler
+
+app.get('/health/db', async (_req, res) => {
+  try {
+    const { rows } = await pool.query('SELECT current_database() AS db, now() AS ts;');
+    res.json({ ok: true, db: rows[0].db, time: rows[0].ts });
+  } catch (e) {
+    res.status(500).json({ ok: false, error: e.message });
+  }
+});
 
 // catch 404 and forward to error handler
 app.use(function(req, res, next) {

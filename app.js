@@ -3,15 +3,22 @@ var express = require('express');
 var path = require('path');
 var cookieParser = require('cookie-parser');
 var logger = require('morgan');
+//
+var session = require('express-session');
 
 var indexRouter = require('./routes/index');
 var usersRouter = require('./routes/users');
+
+// Booking routes and admin routes
+var bookingsRouter = require('./routes/bookings');
+var adminRouter = require('./routes/admin');
 
 var app = express();
 
 // Add this line to include express-ejs-layouts
 const expressLayouts = require('express-ejs-layouts');
 const pool = require('./db/pool');  
+
 
 // view engine setup
 app.set('views', path.join(__dirname, 'views'));
@@ -33,6 +40,13 @@ app.use(cookieParser());
 
 app.use('/', indexRouter);
 app.use('/users', usersRouter);
+
+// added for additional DB routers
+app.use('/bookings', bookingsRouter);
+app.use('/admin', adminRouter);
+app.use('/api/admin', adminRouter);
+app.use('/api/services', adminRouter);
+app.use('/api/pets', adminRouter);
 
 app.use(express.static(path.join(__dirname, 'public')));
 

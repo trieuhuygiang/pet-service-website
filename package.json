@@ -6,12 +6,15 @@
     "start": "node ./bin/www",
     "dev": "nodemon ./bin/www",
     "setup": "bash scripts/setup.sh",
-    "db:start": "node scripts/start-db.js",
-    "db:stop": "docker-compose down",
-    "db:restart": "docker-compose restart postgres",
-    "db:logs": "docker-compose logs -f postgres",
-    "db:shell": "docker-compose exec postgres psql -U pawsco_user -d pawsco_dev",
-    "db:reset": "docker-compose down -v && docker-compose up -d postgres && echo '✅ Database reset complete'",
+    "db:setup": "npm run db:start && sleep 5 && npm run db:migrate",
+    "db:start": "docker compose up -d postgres",
+    "db:stop": "docker compose down",
+    "db:restart": "docker compose restart postgres",
+    "db:logs": "docker compose logs -f postgres",
+    "db:shell": "docker compose exec postgres psql -U pawsco_user -d pawsco_dev",
+    "db:reset": "docker compose down -v && npm run db:start && sleep 5 && npm run db:migrate",
+    "db:migrate": "node db/seed.js",
+    "db:clean": "rm -rf db/postgres_data",
     "db:seed": "node db/seed.js"
   },
   "dependencies": {
@@ -23,7 +26,8 @@
     "express-ejs-layouts": "^2.5.1",
     "http-errors": "~1.6.3",
     "morgan": "^1.10.1",
-    "pg": "^8.16.3"
+    "pg": "^8.16.3",
+    "bcrypt": "^5.1.1"
   },
   "description": "**Milestones 2–4**",
   "main": "app.js",
@@ -38,5 +42,6 @@
   "bugs": {
     "url": "https://github.com/CSC317-F25/group-project-ApolloTheG0d/issues"
   },
-  "homepage": "https://github.com/CSC317-F25/group-project-ApolloTheG0d#readme"
+  "homepage": "https://github.com/CSC317-F25/group-project-ApolloTheG0d#readme",
+  "devDependencies": {}
 }

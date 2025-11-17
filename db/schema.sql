@@ -1,4 +1,6 @@
--- Users table
+-- Paws & Company Database Schema
+
+-- ===== USERS TABLE =====
 CREATE TABLE IF NOT EXISTS users (
   id SERIAL PRIMARY KEY,
   email VARCHAR(255) UNIQUE NOT NULL,
@@ -6,67 +8,88 @@ CREATE TABLE IF NOT EXISTS users (
   first_name VARCHAR(100),
   last_name VARCHAR(100),
   phone VARCHAR(20),
-  address VARCHAR(255),
+  street_address VARCHAR(255),
   city VARCHAR(100),
   state VARCHAR(2),
-  zip VARCHAR(10),
+  zip_code VARCHAR(10),
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
--- Pets table
+-- ===== PETS TABLE =====
 CREATE TABLE IF NOT EXISTS pets (
   id SERIAL PRIMARY KEY,
   user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
   name VARCHAR(100) NOT NULL,
-  species VARCHAR(50) NOT NULL, -- 'dog', 'cat', 'other'
+  species VARCHAR(50) NOT NULL, -- 'Dog', 'Cat', 'Other'
   breed VARCHAR(100),
   age DECIMAL(4, 2),
   weight DECIMAL(6, 2),
   vaccinated BOOLEAN DEFAULT FALSE,
-  notes TEXT,
+  medical_notes TEXT,
+  behavior_notes TEXT,
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
--- Bookings table
+-- ===== SERVICES TABLE =====
+CREATE TABLE IF NOT EXISTS services (
+  id SERIAL PRIMARY KEY,
+  name VARCHAR(100) NOT NULL,
+  description TEXT,
+  base_price DECIMAL(10, 2) NOT NULL,
+  duration_minutes INTEGER,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- ===== SERVICE ADD-ONS TABLE =====
+CREATE TABLE IF NOT EXISTS service_addons (
+  id SERIAL PRIMARY KEY,
+  name VARCHAR(100) NOT NULL,
+  price DECIMAL(10, 2) NOT NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- ===== BOOKINGS TABLE =====
 CREATE TABLE IF NOT EXISTS bookings (
   id SERIAL PRIMARY KEY,
   user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
   pet_id INTEGER NOT NULL REFERENCES pets(id) ON DELETE CASCADE,
-  service VARCHAR(50) NOT NULL, -- 'grooming', 'boarding', 'daycare', 'training', 'walking'
+  service_id INTEGER NOT NULL REFERENCES services(id),
   booking_date DATE NOT NULL,
   booking_time TIME NOT NULL,
-  status VARCHAR(20) DEFAULT 'pending', -- 'pending', 'confirmed', 'completed', 'cancelled'
+  status VARCHAR(50) DEFAULT 'pending', -- 'pending', 'confirmed', 'completed', 'cancelled'
+  special_notes TEXT,
   subtotal DECIMAL(10, 2),
   tax DECIMAL(10, 2),
   total DECIMAL(10, 2),
-  notes TEXT,
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
--- Add-ons/Services table
+-- ===== BOOKING ADD-ONS JUNCTION TABLE =====
 CREATE TABLE IF NOT EXISTS booking_addons (
-  id SERIAL PRIMARY KEY,
   booking_id INTEGER NOT NULL REFERENCES bookings(id) ON DELETE CASCADE,
-  addon_name VARCHAR(100) NOT NULL,
-  addon_price DECIMAL(10, 2),
-  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+  addon_id INTEGER NOT NULL REFERENCES service_addons(id),
+  price_at_purchase DECIMAL(10, 2),
+  PRIMARY KEY (booking_id, addon_id)
 );
 
--- Staff/Sitters table
+-- ===== STAFF TABLE =====
 CREATE TABLE IF NOT EXISTS staff (
   id SERIAL PRIMARY KEY,
   name VARCHAR(100) NOT NULL,
-  roles VARCHAR(255), -- 'Owner', 'Groomer', 'Trainer', 'Sitter'
-  availability_notes TEXT,
+  role VARCHAR(100), -- 'Groomer', 'Trainer', 'Sitter', 'Owner'
+  email VARCHAR(255) UNIQUE,
+  phone VARCHAR(20),
+  bio TEXT,
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
--- Create indexes for common queries
-CREATE INDEX idx_users_email ON users(email);
-CREATE INDEX idx_pets_user_id ON pets(user_id);
-CREATE INDEX idx_bookings_user_id ON bookings(user_id);
-CREATE INDEX idx_bookings_pet_id ON bookings(pet_id);
-CREATE INDEX idx_bookings_date ON bookings(booking_date);
+-- ===== INDEXES for Performance =====
+CREATE INDEX IF NOT EXISTS idx_users_email ON users(email);
+CREATE INDEX IF NOT EXISTS idx_pets_user_id ON pets(user_id);
+CREATE INDEX IF NOT EXISTS idx_bookings_user_id ON bookings(user_id);
+CREATE INDEX IF NOT EXISTS idx_bookings_pet_id ON bookings(pet_id);
+CREATE INDEX IF NOT EXISTS idx_bookings_date ON bookings(booking_date);
+CREATE INDEX IF NOT EXISTS idx_bookings_status ON bookings(status);

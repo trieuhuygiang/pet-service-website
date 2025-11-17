@@ -1,31 +1,61 @@
-require('dotenv').config();
-const pool = require('./pool');
+require('dotenv').config(); // Add this at the very top
+const { Pool } = require('pg');
+
+const pool = new Pool({
+  user: process.env.DB_USER || 'pawsco_user',
+  password: process.env.DB_PASS || 'pawsco_secure_password_123',
+  host: process.env.DB_HOST || 'localhost',
+  port: process.env.DB_PORT || 5432,
+  database: process.env.DB_NAME || 'pawsco_dev',
+});
 
 async function seed() {
   try {
     console.log('🌱 Seeding database...');
 
-    // Insert staff
+    // ===== SERVICES =====
     await pool.query(`
-      INSERT INTO staff (name, roles, availability_notes) VALUES
-      ('Jake W', 'Owner,Sitter', 'Available weekdays 8-18'),
-      ('Shanghong', 'Head Groomer,Sitter', 'Expert in breed cuts'),
-      ('Huy Huy', 'Trainer,Sitter', 'Specializes in puppy basics'),
-      ('Edward', 'Trainer,Sitter', 'Advanced obedience')
+      INSERT INTO services (name, description, base_price, duration_minutes)
+      VALUES
+        ('Full Grooming', 'Bath, brush, nail trim, ear cleaning', 55.00, 90),
+        ('Overnight Boarding', 'Safe, cozy suites with daily updates', 45.00, 1440),
+        ('Daycare (Full Day)', 'Structured playgroups, rest time, enrichment', 30.00, 480),
+        ('Obedience Training', 'Private or small-group sessions with certified trainers', 60.00, 60),
+        ('Dog Walking', 'Solo or small-pack walks, GPS-tracked', 20.00, 30),
+        ('Vet Telehealth', 'Chat or video with licensed vets', 35.00, 30)
       ON CONFLICT DO NOTHING;
     `);
+    console.log('✅ Services seeded');
 
-    // Insert sample user (optional)
+    // ===== SERVICE ADD-ONS =====
     await pool.query(`
-      INSERT INTO users (email, password_hash, first_name, last_name, phone) VALUES
-      ('demo@pawsco.com', '$2b$10$demo', 'Demo', 'User', '(555) 555-5555')
+      INSERT INTO service_addons (name, price)
+      VALUES
+        ('De-shedding', 10.00),
+        ('Nail Trim', 12.00),
+        ('Teeth Cleaning', 15.00),
+        ('Flea & Tick Treatment', 20.00),
+        ('Gland Expression', 8.00)
       ON CONFLICT DO NOTHING;
     `);
+    console.log('✅ Add-ons seeded');
 
-    console.log('✅ Seed data inserted');
+    // ===== STAFF =====
+    await pool.query(`
+      INSERT INTO staff (name, role, email, bio)
+      VALUES
+        ('Jake W', 'Owner', 'jake@pawsco.com', 'Founder & Operations Lead. Passionate about pet safety and customer care.'),
+        ('Shanghong', 'Head Groomer', 'shanghong@pawsco.com', 'Certified groomer specializing in breed-standard cuts and creative styling.'),
+        ('Huy Huy', 'Trainer', 'huyhuy@pawsco.com', 'Certified trainer focusing on puppy basics and socialization.'),
+        ('Edward', 'Trainer', 'edward@pawsco.com', 'Advanced obedience and behavior modification specialist.')
+      ON CONFLICT DO NOTHING;
+    `);
+    console.log('✅ Staff seeded');
+
+    console.log('✨ Database seeding complete!');
     process.exit(0);
   } catch (err) {
-    console.error('❌ Seed error:', err);
+    console.error('❌ Seeding error:', err);
     process.exit(1);
   }
 }

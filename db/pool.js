@@ -1,12 +1,17 @@
-require('dotenv').config();
+require('dotenv').config(); // Add this at the very top
 const { Pool } = require('pg');
 
 const pool = new Pool({
-  user: process.env.DB_USER,
-  password: process.env.DB_PASS,
-  database: process.env.DB_NAME,
-  host: process.env.DB_HOST,
-  port: process.env.DB_PORT,
+  user: process.env.DB_USER || 'pawsco_user',
+  password: process.env.DB_PASS || 'pawsco_secure_password_123',
+  host: process.env.DB_HOST || 'localhost',
+  port: process.env.DB_PORT || 5432,
+  database: process.env.DB_NAME || 'pawsco_dev',
+});
+
+pool.on('error', (err) => {
+  console.error('🔴 Unexpected error on idle client:', err);
+  process.exit(-1);
 });
 
 module.exports = pool;

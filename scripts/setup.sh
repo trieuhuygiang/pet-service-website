@@ -177,3 +177,34 @@ echo "     ${YELLOW}npm run db:reset${NC}      - Reset database"
 echo "     ${YELLOW}npm run db:stop${NC}       - Stop database\n"
 
 echo -e "${GREEN}Happy coding! 🐾${NC}\n"
+
+# ===== Additional Diagnostic Script =====
+echo "========================================="
+echo "🔍 Paws & Company - Connection Diagnostics"
+echo "═════════════════════════════════════════"
+echo ""
+
+echo "1️⃣  Docker Status:"
+docker ps -a --filter "name=pawsco_db" || echo "❌ Docker not running"
+echo ""
+
+echo "2️⃣  Network Status:"
+docker network ls --filter "name=pawsco_network" || echo "❌ Network not found"
+echo ""
+
+echo "3️⃣  Container Logs (last 20 lines):"
+docker compose logs --tail 20 postgres || echo "❌ Logs unavailable"
+echo ""
+
+echo "4️⃣  Postgres Health Check:"
+docker compose exec postgres pg_isready -U pawsco_user || echo "❌ Postgres not ready"
+echo ""
+
+echo "5️⃣  Environment Variables:"
+echo "DB_HOST=$DB_HOST"
+echo "DB_PORT=$DB_PORT"
+echo "NODE_ENV=$NODE_ENV"
+echo ""
+
+echo "6️⃣  Connection Test:"
+npm run db:health

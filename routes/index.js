@@ -94,9 +94,19 @@ try {
     });
 
     if (name === 'index') {
-      router.get('/', (req, res) => {
-        res.render('static', { pre, raw: fragment, title: 'Paws & Company | Home' });
-      });
+    // Register root path
+    router.get('/', (req, res) => {
+      res.render('static', { pre, raw: fragment, title: 'Paws & Company | Home' });
+    });
+    
+    // Also register /index and /index.html
+    router.get('/index', (req, res) => {
+      res.render('static', { pre, raw: fragment, title: 'Paws & Company | Home' });
+    });
+    router.get('/index.html', (req, res) => {
+      res.render('static', { pre, raw: fragment, title: 'Paws & Company | Home' });
+    });
+
     }
   });
 } catch (err) {

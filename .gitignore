@@ -9,3 +9,6 @@ dist/
 build/
 *.pyc
 *.pyo
+# keep folder, ignore contents
+db/postgres_data/*
+!db/postgres_data/.gitkeep

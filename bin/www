@@ -1,4 +1,189 @@
-#!/usr/bin/env node
+// #!/usr/bin/env node
+
+// /**
+//  * Module dependencies.
+//  */
+
+// var app = require('../app');
+// var debug = require('debug')('group-project-apollotheg0d:server');
+// var http = require('http');
+
+// /**
+//  * Get port from environment and store in Express.
+//  */
+
+// var port = normalizePort(process.env.PORT || '3000');
+// app.set('port', port);
+
+// /**
+//  * Create HTTP server.
+//  */
+
+// var server = http.createServer(app);
+
+// /**
+//  * Listen on provided port, on all network interfaces.
+//  */
+
+// server.listen(port);
+// server.on('error', onError);
+// server.on('listening', onListening);
+
+// /**
+//  * Normalize a port into a number, string, or false.
+//  */
+
+// function normalizePort(val) {
+//   var port = parseInt(val, 10);
+
+//   if (isNaN(port)) {
+//     // named pipe
+//     return val;
+//   }
+
+//   if (port >= 0) {
+//     // port number
+//     return port;
+//   }
+
+//   return false;
+// }
+
+// /**
+//  * Event listener for HTTP server "error" event.
+//  */
+
+// function onError(error) {
+//   if (error.syscall !== 'listen') {
+//     throw error;
+//   }
+
+//   var bind = typeof port === 'string'
+//     ? 'Pipe ' + port
+//     : 'Port ' + port;
+
+//   // handle specific listen errors with friendly messages
+//   switch (error.code) {
+//     case 'EACCES':
+//       console.error(bind + ' requires elevated privileges');
+//       process.exit(1);
+//       break;
+//     case 'EADDRINUSE':
+//       console.error(bind + ' is already in use');
+//       process.exit(1);
+//       break;
+//     default:
+//       throw error;
+//   }
+// }
+
+// /**
+//  * Event listener for HTTP server "listening" event.
+//  */
+
+// function onListening() {
+//   var addr = server.address();
+//   var bind = typeof addr === 'string'
+//     ? 'pipe ' + addr
+//     : 'port ' + addr.port;
+//   debug('Listening on ' + bind);
+// }
+// 
+// ------------------------------------------------------//
+// 
+// #!/usr/bin/env node
+
+/**
+ * Module dependencies.
+ */
+
+// var app = require('../app');
+// var debug = require('debug')('group-project-apollotheg0d:server');
+// var http = require('http');
+
+// /**
+//  * Get port from environment and store in Express.
+//  */
+
+// var port = normalizePort(process.env.PORT || '3001');
+// app.set('port', port);
+
+// /**
+//  * Create HTTP server.
+//  */
+
+// var server = http.createServer(app);
+
+// /**
+//  * Listen on provided port, on all network interfaces.
+//  */
+
+// server.listen(port, '0.0.0.0', function() {
+//   console.log(`🚀 Server listening on http://0.0.0.0:${port}`);
+//   console.log(`📡 From this VM: http://127.0.0.1:${port}`);
+//   console.log(`🌐 From bridged network: http://<YOUR_VM_IP>:${port}`);
+//   console.log(`✅ Health check: http://<YOUR_VM_IP>:${port}/health/db`);
+// });
+
+// server.on('error', onError);
+// server.on('close', onClose);
+
+// /**
+//  * Normalize a port into a number, string, or false.
+//  */
+
+// function normalizePort(val) {
+//   var port = parseInt(val, 10);
+
+//   if (isNaN(port)) {
+//     return val;
+//   }
+
+//   if (port >= 0) {
+//     return port;
+//   }
+
+//   return false;
+// }
+
+// /**
+//  * Event listener for HTTP server "error" event.
+//  */
+
+// function onError(error) {
+//   if (error.syscall !== 'listen') {
+//     throw error;
+//   }
+
+//   var bind = typeof port === 'string'
+//     ? 'Pipe ' + port
+//     : 'Port ' + port;
+
+//   switch (error.code) {
+//     case 'EACCES':
+//       console.error(bind + ' requires elevated privileges');
+//       process.exit(1);
+//       break;
+//     case 'EADDRINUSE':
+//       console.error(bind + ' is already in use');
+//       process.exit(1);
+//       break;
+//     default:
+//       throw error;
+//   }
+// }
+
+// /**
+//  * Event listener for HTTP server "close" event.
+//  */
+
+// function onClose() {
+//   debug('HTTP server closed');
+// }
+//
+// ---------------------------------------------------------//
+//
+// #!/usr/bin/env node
 
 /**
  * Module dependencies.
@@ -7,42 +192,49 @@
 var app = require('../app');
 var debug = require('debug')('group-project-apollotheg0d:server');
 var http = require('http');
+const { findAvailablePort, getBestHost, getExternalIP, getDisplayHost } = require('./port-finder');
 
 /**
- * Get port from environment and store in Express.
+ * Get port from environment or use auto-detection
  */
+async function startServer() {
+  try {
+    // Preferred port from .env or default
+    const preferredPort = normalizePort(process.env.PORT || '3001');
+    
+    // Get best host for environment
+    const host = getBestHost();
+    
+    // Find available port
+    const port = await findAvailablePort(preferredPort, host);
+    
+    // Create HTTP server
+    var server = http.createServer(app);
 
-var port = normalizePort(process.env.PORT || '3000');
-app.set('port', port);
+    /**
+     * Listen on provided port, on all network interfaces.
+     */
+    server.listen(port, host);
+    server.on('error', onError);
+    server.on('listening', () => onListening(server, host, port));
 
-/**
- * Create HTTP server.
- */
-
-var server = http.createServer(app);
-
-/**
- * Listen on provided port, on all network interfaces.
- */
-
-server.listen(port);
-server.on('error', onError);
-server.on('listening', onListening);
+  } catch (err) {
+    console.error('❌ Failed to start server:', err.message);
+    process.exit(1);
+  }
+}
 
 /**
  * Normalize a port into a number, string, or false.
  */
-
 function normalizePort(val) {
   var port = parseInt(val, 10);
 
   if (isNaN(port)) {
-    // named pipe
     return val;
   }
 
   if (port >= 0) {
-    // port number
     return port;
   }
 
@@ -52,7 +244,6 @@ function normalizePort(val) {
 /**
  * Event listener for HTTP server "error" event.
  */
-
 function onError(error) {
   if (error.syscall !== 'listen') {
     throw error;
@@ -62,7 +253,6 @@ function onError(error) {
     ? 'Pipe ' + port
     : 'Port ' + port;
 
-  // handle specific listen errors with friendly messages
   switch (error.code) {
     case 'EACCES':
       console.error(bind + ' requires elevated privileges');
@@ -80,11 +270,58 @@ function onError(error) {
 /**
  * Event listener for HTTP server "listening" event.
  */
-
-function onListening() {
+function onListening(server, host, port) {
   var addr = server.address();
   var bind = typeof addr === 'string'
     ? 'pipe ' + addr
     : 'port ' + addr.port;
+
   debug('Listening on ' + bind);
+
+  console.log('\n');
+  console.log('╔════════════════════════════════════════════════════════╗');
+  console.log('║                                                        ║');
+  console.log('║        🐾 Paws & Company - Server Started 🐾           ║');
+  console.log('║                                                        ║');
+  console.log('╚════════════════════════════════════════════════════════╝');
+  console.log('\n');
+
+  const externalIP = getExternalIP();
+  const displayHost = getDisplayHost(host);
+
+  if (host === 'localhost' || host === '127.0.0.1') {
+    console.log('📍 Local Access:');
+    console.log(`   🌐 http://localhost:${port}`);
+    console.log(`   🌐 http://127.0.0.1:${port}`);
+  } else if (host === '0.0.0.0') {
+    console.log('📍 Local Access:');
+    console.log(`   🌐 http://localhost:${port}`);
+    console.log('\n🌐 Network Access (from other machines):');
+    console.log(`   🌐 http://${externalIP}:${port}`);
+  }
+
+  console.log('\n');
+  console.log('📊 Server Configuration:');
+  console.log(`   Host:        ${displayHost}`);
+  console.log(`   Port:        ${port}`);
+  console.log(`   Environment: ${process.env.NODE_ENV || 'development'}`);
+  console.log(`   Node Version: ${process.version}`);
+  console.log('\n');
+
+  console.log('🔧 Useful Commands:');
+  console.log('   npm run db:logs       - View database logs');
+  console.log('   npm run db:shell      - Access database shell');
+  console.log('   npm run db:health     - Check database health');
+  console.log('   npm run db:reset      - Reset database');
+  console.log('\n');
+
+  console.log('📚 Documentation:');
+  console.log('   Admin:     http://localhost:' + port + '/admin/login');
+  console.log('   API Health: http://localhost:' + port + '/health/db');
+  console.log('\n');
+
+  console.log('⏹️  Press Ctrl+C to stop the server\n');
 }
+
+// Start the server
+startServer();

@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Account | Paws & Company</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet" />
+  <link href="stylesheets/main.css" rel="stylesheet" />
+  
+  <style>
+    :root {
+      --accent-color: #2a7ae2;
+      --card-radius: 1rem;
+      --card-border: 1px solid #e6e6e6;
+      --card-shadow: 0 4px 14px rgba(0,0,0,.06);
+      --card-bg: #fff;
+    }
+
+    .account-shell {
+      max-width: 1200px;
+      margin: 2rem auto;
+      padding: 0 1rem;
+    }
+
+    .account-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 2rem;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .account-header h1 {
+      font-size: 2rem;
+      color: #222;
+      margin: 0;
+    }
+
+    .btn-logout {
+      background: #dc2626;
+      color: #fff;
+      padding: 0.75rem 1.5rem;
+      border-radius: 8px;
+      text-decoration: none;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .btn-logout:hover {
+      background: #b91c1c;
+    }
+
+    .account-tabs {
+      display: flex;
+      gap: 1rem;
+      margin-bottom: 2rem;
+      border-bottom: 2px solid #e5e7eb;
+      flex-wrap: wrap;
+    }
+
+    .account-tabs button {
+      background: none;
+      border: none;
+      padding: 1rem 1.5rem;
+      font-size: 1rem;
+      font-weight: 600;
+      color: #666;
+      cursor: pointer;
+      border-bottom: 3px solid transparent;
+      transition: all 0.2s;
+    }
+
+    .account-tabs button.active {
+      color: var(--accent-color);
+      border-bottom-color: var(--accent-color);
+    }
+
+    .tab-content {
+      display: none;
+    }
+
+    .tab-content.active {
+      display: block;
+    }
+
+    .account-card {
+      background: var(--card-bg);
+      border: var(--card-border);
+      border-radius: var(--card-radius);
+      box-shadow: var(--card-shadow);
+      padding: 2rem;
+      margin-bottom: 2rem;
+    }
+
+    .account-card h2 {
+      margin-top: 0;
+      color: #111827;
+      font-size: 1.5rem;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1rem;
+    }
+
+    @media (max-width: 720px) {
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .form-group label {
+      font-weight: 600;
+      color: #111827;
+    }
+
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+      width: 100%;
+      padding: 0.75rem;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      font-family: 'Poppins', sans-serif;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus {
+      outline: none;
+      border-color: var(--accent-color);
+      box-shadow: 0 0 0 3px rgba(42, 122, 226, 0.1);
+    }
+
+    .btn-primary {
+      background: var(--accent-color);
+      color: #fff;
+      padding: 0.75rem 1.5rem;
+      border: none;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .btn-primary:hover {
+      background: #1f5fc1;
+    }
+
+    .message {
+      padding: 1rem;
+      border-radius: 8px;
+      margin-bottom: 1rem;
+      display: none;
+    }
+
+    .message.show {
+      display: block;
+    }
+
+    .message.success {
+      background: #10b98122;
+      color: #065f46;
+      border: 1px solid #10b98155;
+    }
+
+    .message.error {
+      background: #fecaca44;
+      color: #7f1d1d;
+      border: 1px solid #fecaca77;
+    }
+
+    .pet-card {
+      background: #f9fafb;
+      padding: 1rem;
+      border-radius: 8px;
+      margin-bottom: 1rem;
+      border: 1px solid #e5e7eb;
+    }
+
+    .pet-card h3 {
+      margin-top: 0;
+      color: #111827;
+    }
+
+    .pet-info {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 0.5rem;
+      font-size: 0.95rem;
+    }
+
+    .pet-info div {
+      padding: 0.5rem;
+    }
+
+    .pet-info strong {
+      display: block;
+      color: #666;
+      font-size: 0.85rem;
+      margin-bottom: 0.25rem;
+    }
+  </style>
+</head>
+<body>
+  <main class="account-shell">
+    <div class="account-header">
+      <h1><i class="fa-solid fa-user-circle"></i> My Account</h1>
+      <a href="/auth/logout" class="btn-logout">
+        <i class="fa-solid fa-sign-out-alt"></i> Log Out
+      </a>
+    </div>
+
+    <div class="account-tabs">
+      <button class="active" data-tab="profile">Profile</button>
+      <button data-tab="pets">My Pets</button>
+      <button data-tab="emergency">Emergency Contacts</button>
+      <button data-tab="bookings">My Bookings</button>
+    </div>
+
+    <!-- PROFILE TAB -->
+    <div id="profile-tab" class="tab-content active">
+      <div class="account-card">
+        <h2>Profile Information</h2>
+        <div id="profileMessage" class="message"></div>
+        <form id="profileForm">
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="firstName">First Name</label>
+              <input type="text" id="firstName" name="firstName" required />
+            </div>
+            <div class="form-group">
+              <label for="lastName">Last Name</label>
+              <input type="text" id="lastName" name="lastName" required />
+            </div>
+            <div class="form-group">
+              <label for="email">Email</label>
+              <input type="email" id="email" name="email" required disabled />
+            </div>
+            <div class="form-group">
+              <label for="phone">Phone</label>
+              <input type="tel" id="phone" name="phone" />
+            </div>
+            <div class="form-group">
+              <label for="streetAddress">Street Address</label>
+              <input type="text" id="streetAddress" name="streetAddress" />
+            </div>
+            <div class="form-group">
+              <label for="city">City</label>
+              <input type="text" id="city" name="city" />
+            </div>
+            <div class="form-group">
+              <label for="state">State</label>
+              <input type="text" id="state" name="state" maxlength="2" />
+            </div>
+            <div class="form-group">
+              <label for="zipCode">ZIP Code</label>
+              <input type="text" id="zipCode" name="zipCode" />
+            </div>
+          </div>
+          <button type="submit" class="btn-primary" style="margin-top: 1rem;">
+            <i class="fa-solid fa-save"></i> Save Changes
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- PETS TAB -->
+    <div id="pets-tab" class="tab-content">
+      <div class="account-card">
+        <h2>My Pets</h2>
+        <div id="petsMessage" class="message"></div>
+        <div id="petsList"></div>
+        
+        <hr style="margin: 2rem 0; border: 0; border-top: 1px solid #e5e7eb;" />
+        
+        <h3>Add New Pet</h3>
+        <form id="addPetForm">
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="petName">Pet Name *</label>
+              <input type="text" id="petName" name="petName" required />
+            </div>
+            <div class="form-group">
+              <label for="species">Species *</label>
+              <select id="species" name="species" required>
+                <option value="">Select...</option>
+                <option value="Dog">Dog</option>
+                <option value="Cat">Cat</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="breed">Breed</label>
+              <input type="text" id="breed" name="breed" />
+            </div>
+            <div class="form-group">
+              <label for="age">Age (years)</label>
+              <input type="number" id="age" name="age" step="0.5" min="0" />
+            </div>
+            <div class="form-group">
+              <label for="weight">Weight (lbs)</label>
+              <input type="number" id="weight" name="weight" step="0.1" min="0" />
+            </div>
+            <div class="form-group">
+              <label for="vaccinated">Vaccinated?</label>
+              <select id="vaccinated" name="vaccinated">
+                <option value="yes">Yes</option>
+                <option value="no">No</option>
+              </select>
+            </div>
+          </div>
+          <button type="submit" class="btn-primary" style="margin-top: 1rem;">
+            <i class="fa-solid fa-plus"></i> Add Pet
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- EMERGENCY CONTACTS TAB -->
+    <div id="emergency-tab" class="tab-content">
+      <div class="account-card">
+        <h2>Emergency Contacts</h2>
+        <div id="emergencyMessage" class="message"></div>
+        <div id="emergencyList"></div>
+        
+        <hr style="margin: 2rem 0; border: 0; border-top: 1px solid #e5e7eb;" />
+        
+        <h3>Add Emergency Contact</h3>
+        <form id="addEmergencyForm">
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="emergencyName">Contact Name *</label>
+              <input type="text" id="emergencyName" name="name" required />
+            </div>
+            <div class="form-group">
+              <label for="emergencyPhone">Contact Phone *</label>
+              <input type="tel" id="emergencyPhone" name="phone" required />
+            </div>
+            <div class="form-group">
+              <label for="emergencyEmail">Contact Email</label>
+              <input type="email" id="emergencyEmail" name="email" />
+            </div>
+            <div class="form-group">
+              <label for="emergencyRelationship">Relationship</label>
+              <input type="text" id="emergencyRelationship" name="relationship" />
+            </div>
+          </div>
+          <button type="submit" class="btn-primary" style="margin-top: 1rem;">
+            <i class="fa-solid fa-plus"></i> Add Contact
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- BOOKINGS TAB -->
+    <div id="bookings-tab" class="tab-content">
+      <div class="account-card">
+        <h2>My Bookings</h2>
+        <div id="bookingsMessage" class="message"></div>
+        <div id="bookingsList">Loading...</div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    // Tab switching
+    document.querySelectorAll('.account-tabs button').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.account-tabs button').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.tab-content').forEach(tc => tc.classList.remove('active'));
+        
+        btn.classList.add('active');
+        document.getElementById(btn.dataset.tab + '-tab').classList.add('active');
+        
+        // Load data when tab is opened
+        if (btn.dataset.tab === 'pets') loadPets();
+        if (btn.dataset.tab === 'emergency') loadEmergencyContacts();
+        if (btn.dataset.tab === 'bookings') loadBookings();
+      });
+    });
+
+    // Load user profile
+    async function loadProfile() {
+      try {
+        const res = await fetch('/api/user/profile');
+        const data = await res.json();
+        if (data.ok) {
+          document.getElementById('firstName').value = data.user.first_name || '';
+          document.getElementById('lastName').value = data.user.last_name || '';
+          document.getElementById('email').value = data.user.email || '';
+          document.getElementById('phone').value = data.user.phone || '';
+          document.getElementById('streetAddress').value = data.user.street_address || '';
+          document.getElementById('city').value = data.user.city || '';
+          document.getElementById('state').value = data.user.state || '';
+          document.getElementById('zipCode').value = data.user.zip_code || '';
+        }
+      } catch (err) {
+        console.error('Error loading profile:', err);
+      }
+    }
+
+    // Save profile
+    document.getElementById('profileForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const formData = new FormData(e.target);
+      const data = Object.fromEntries(formData);
+      
+      try {
+        const res = await fetch('/api/user/profile', {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(data)
+        });
+        
+        const result = await res.json();
+        showMessage('profile', result.ok ? 'Profile updated!' : result.error, result.ok ? 'success' : 'error');
+      } catch (err) {
+        showMessage('profile', 'Error updating profile', 'error');
+      }
+    });
+
+    // Load pets
+    async function loadPets() {
+      try {
+        const res = await fetch('/api/user/pets');
+        const data = await res.json();
+        const list = document.getElementById('petsList');
+        
+        if (data.ok && data.pets.length > 0) {
+          list.innerHTML = data.pets.map(pet => `
+            <div class="pet-card">
+              <h3>${pet.name} ${pet.is_primary ? '⭐' : ''}</h3>
+              <div class="pet-info">
+                <div><strong>Species</strong>${pet.species || 'N/A'}</div>
+                <div><strong>Breed</strong>${pet.breed || 'N/A'}</div>
+                <div><strong>Age</strong>${pet.age || 'N/A'} years</div>
+                <div><strong>Weight</strong>${pet.weight || 'N/A'} lbs</div>
+                <div><strong>Vaccinated</strong>${pet.vaccinated ? 'Yes' : 'No'}</div>
+              </div>
+            </div>
+          `).join('');
+        } else {
+          list.innerHTML = '<p>No pets registered yet.</p>';
+        }
+      } catch (err) {
+        document.getElementById('petsList').innerHTML = '<p>Error loading pets.</p>';
+      }
+    }
+
+    // Add pet
+    document.getElementById('addPetForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const formData = new FormData(e.target);
+      const data = Object.fromEntries(formData);
+      
+      try {
+        const res = await fetch('/api/user/pets', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(data)
+        });
+        
+        const result = await res.json();
+        showMessage('pets', result.ok ? 'Pet added!' : result.error, result.ok ? 'success' : 'error');
+        if (result.ok) {
+          e.target.reset();
+          loadPets();
+        }
+      } catch (err) {
+        showMessage('pets', 'Error adding pet', 'error');
+      }
+    });
+
+    // Load emergency contacts
+    async function loadEmergencyContacts() {
+      try {
+        const res = await fetch('/api/user/emergency-contacts');
+        const data = await res.json();
+        const list = document.getElementById('emergencyList');
+        
+        if (data.ok && data.contacts.length > 0) {
+          list.innerHTML = data.contacts.map(contact => `
+            <div class="pet-card">
+              <h3>${contact.name} ${contact.is_primary ? '⭐' : ''}</h3>
+              <div class="pet-info">
+                <div><strong>Relationship</strong>${contact.relationship || 'N/A'}</div>
+                <div><strong>Phone</strong>${contact.phone}</div>
+                <div><strong>Email</strong>${contact.email || 'N/A'}</div>
+              </div>
+            </div>
+          `).join('');
+        } else {
+          list.innerHTML = '<p>No emergency contacts yet.</p>';
+        }
+      } catch (err) {
+        document.getElementById('emergencyList').innerHTML = '<p>Error loading contacts.</p>';
+      }
+    }
+
+    // Add emergency contact
+    document.getElementById('addEmergencyForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const formData = new FormData(e.target);
+      const data = Object.fromEntries(formData);
+      
+      try {
+        const res = await fetch('/api/user/emergency-contacts', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(data)
+        });
+        
+        const result = await res.json();
+        showMessage('emergency', result.ok ? 'Contact added!' : result.error, result.ok ? 'success' : 'error');
+        if (result.ok) {
+          e.target.reset();
+          loadEmergencyContacts();
+        }
+      } catch (err) {
+        showMessage('emergency', 'Error adding contact', 'error');
+      }
+    });
+
+    // Load bookings
+    async function loadBookings() {
+      try {
+        const res = await fetch('/api/user/bookings');
+        const data = await res.json();
+        const list = document.getElementById('bookingsList');
+        
+        if (data.ok && data.bookings.length > 0) {
+          list.innerHTML = data.bookings.map(booking => `
+            <div class="pet-card">
+              <h3>Booking #${booking.id}</h3>
+              <div class="pet-info">
+                <div><strong>Service</strong>${booking.service_name || 'N/A'}</div>
+                <div><strong>Date</strong>${booking.booking_date}</div>
+                <div><strong>Time</strong>${booking.booking_time}</div>
+                <div><strong>Pet</strong>${booking.pet_name}</div>
+                <div><strong>Status</strong><span class="badge ${booking.status}">${booking.status}</span></div>
+                <div><strong>Total</strong>$${booking.total}</div>
+              </div>
+            </div>
+          `).join('');
+        } else {
+          list.innerHTML = '<p>No bookings yet.</p>';
+        }
+      } catch (err) {
+        document.getElementById('bookingsList').innerHTML = '<p>Error loading bookings.</p>';
+      }
+    }
+
+    function showMessage(tab, text, type) {
+      const msg = document.getElementById(tab + 'Message');
+      msg.textContent = text;
+      msg.className = `message show ${type}`;
+      setTimeout(() => msg.classList.remove('show'), 4000);
+    }
+
+    // Init
+    loadProfile();
+    loadPets();
+  </script>
+</body>
+</html>

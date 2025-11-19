@@ -63,10 +63,11 @@
   </header> -->
 
   <main aria-labelledby="signin-title" class="paws-auth-shell">
-    <div aria-describedby="signin-help" class="paws-auth-card" role="form">
-      <!-- ✅ Removed the brand mini block here -->
-
+    <div class="paws-auth-card" role="form" aria-describedby="signin-help">
       <h1 id="signin-title">Sign in</h1>
+
+      <!-- ADD MESSAGE DISPLAY -->
+      <div id="signinMessage" class="message"></div>
 
       <form id="signinForm" novalidate>
         <div class="paws-form-group">
@@ -95,12 +96,15 @@
           <a aria-label="Forgot password" class="paws-forgot-link" href="resetpassword.html">Forgot password?</a>
         </div>
 
-        <button class="paws-btn-primary" type="submit">
+        <!-- <button class="paws-btn-primary" type="submit">
+          <i class="fa fa-lock"></i>Continue
+        </button> -->
+        <button class="paws-btn-primary" type="submit" id="signinBtn">
           <i class="fa fa-lock"></i>Continue
         </button>
 
         <p class="paws-note-legal" id="signin-help">
-          By continuing, you agree to Paws &amp; Company’s
+          By continuing, you agree to Paws &amp; Company's
           <a class="paws-link" href="terms.html">Terms</a> and
           <a class="paws-link" href="privacy.html">Privacy Notice</a>.
         </p>
@@ -136,6 +140,129 @@
           : '<i class="fa-regular fa-eye"></i>';
       });
     })();
+
+    // SIGN-IN FORM SUBMISSION WITH FULL VALIDATION
+    const signinForm = document.getElementById('signinForm');
+    const signinBtn = document.getElementById('signinBtn');
+    const signinMessage = document.getElementById('signinMessage');
+
+    signinForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const email = document.getElementById('email').value.trim();
+      const password = document.getElementById('password').value;
+
+      // Client-side validation
+      if (!email || !password) {
+        showMessage('❌ Please enter both email and password', 'error');
+        return;
+      }
+
+      if (!email.includes('@')) {
+        showMessage('❌ Please enter a valid email address', 'error');
+        return;
+      }
+
+      if (password.length < 6) {
+        showMessage('❌ Password must be at least 6 characters', 'error');
+        return;
+      }
+
+      // Disable button during request
+      signinBtn.disabled = true;
+      signinBtn.innerHTML = '<span class="loading-spinner"></span> Signing in...';
+      signinMessage.textContent = '';
+      signinMessage.classList.remove('show');
+
+      try {
+        const res = await fetch('/auth/signin', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, password })
+        });
+
+        const data = await res.json();
+
+        // if (res.ok) {
+        //   showMessage('✅ Login successful! Redirecting...', 'success');
+          
+        //   // Store user info in sessionStorage for navigation update
+        //   sessionStorage.setItem('userLoggedIn', 'true');
+        //   sessionStorage.setItem('userEmail', data.user.email);
+        //   sessionStorage.setItem('userName', data.user.firstName || 'User');
+          
+        //   // Redirect based on role
+        //   setTimeout(() => {
+        //     window.location.href = data.redirect || '/account.html';
+        //   }, 1500);
+        // }
+        if (res.ok) {
+          showMessage('✅ Login successful! Redirecting...', 'success');
+          
+          // ✅ STORE ALL USER INFO
+          sessionStorage.setItem('userLoggedIn', 'true');
+          sessionStorage.setItem('userId', data.user.id);
+          sessionStorage.setItem('userEmail', data.user.email);
+          sessionStorage.setItem('userName', data.user.firstName || 'User');
+          sessionStorage.setItem('userRole', data.user.role);
+          
+          // ✅ TRIGGER HEADER UPDATE
+          window.dispatchEvent(new Event('user-login'));
+          
+          // Redirect based on role
+          setTimeout(() => {
+            window.location.href = data.redirect || '/index.html';
+          }, 1500);
+        }
+        else {
+          showMessage('❌ ' + (data.error || 'Invalid email or password'), 'error');
+          signinBtn.disabled = false;
+          signinBtn.innerHTML = '<i class="fa fa-lock"></i>Continue';
+        }
+      } catch (err) {
+        showMessage('❌ Network error: ' + err.message, 'error');
+        signinBtn.disabled = false;
+        signinBtn.innerHTML = '<i class="fa fa-lock"></i>Continue';
+      }
+    });
+
+    function showMessage(text, type) {
+      signinMessage.textContent = text;
+      signinMessage.className = 'message show ' + type;
+      setTimeout(() => signinMessage.classList.remove('show'), 5000);
+    }
+
+    // Add CSS for message and spinner
+    const style = document.createElement('style');
+    style.textContent = `
+      .loading-spinner {
+        display: inline-block;
+        width: 1em;
+        height: 1em;
+        border: 2px solid rgba(255,255,255,.3);
+        border-radius: 50%;
+        border-top-color: #fff;
+        animation: spin 0.8s linear infinite;
+      }
+      @keyframes spin { to { transform: rotate(360deg); } }
+      
+      .message {
+        padding: 1rem;
+        border-radius: 8px;
+        margin-bottom: 1rem;
+        display: none;
+        animation: slideIn 0.3s ease;
+      }
+      .message.show { display: block; }
+      .message.success { background: #10b98122; color: #065f46; border: 1px solid #10b98155; }
+      .message.error { background: #fecaca44; color: #7f1d1d; border: 1px solid #fecaca77; }
+      
+      @keyframes slideIn {
+        from { opacity: 0; transform: translateY(-10px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+    `;
+    document.head.appendChild(style);
   </script>
 
   <script src="scripts/auth.js"></script>

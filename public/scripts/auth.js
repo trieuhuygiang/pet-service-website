@@ -31,8 +31,66 @@
       if (!ok) return;
 
       // Simulated sign-in flow (no backend)
-      alert('Signed in successfully (demo). Replace with real backend).');
+      alert('Submitted successfully (demo).');
       window.location.href = 'index.html';
     });
   }
 })();
+
+/* POST /auth/signin - Sign in existing user */
+router.post('/signin', async (req, res) => {
+  try {
+    const { email, password } = req.body;
+
+    if (!email || !password) {
+      return res.status(400).json({ ok: false, error: 'Email and password required' });
+    }
+
+    // 1. QUERY USER BY EMAIL
+    const result = await pool.query(
+      'SELECT id, email, password_hash, first_name, last_name, role FROM users WHERE email = $1',
+      [email]
+    );
+
+    if (result.rows.length === 0) {
+      console.log(`❌ User not found: ${email}`);
+      return res.status(401).json({ ok: false, error: 'Invalid credentials' });
+    }
+
+    const user = result.rows[0];
+
+    // 2. COMPARE PASSWORD WITH BCRYPT
+    console.log(`🔐 Comparing password for: ${email}`);
+    const match = await bcrypt.compare(password, user.password_hash);
+
+    if (!match) {
+      console.log(`❌ Invalid password for: ${email}`);
+      return res.status(401).json({ ok: false, error: 'Invalid credentials' });
+    }
+
+    // 3. SET SESSION
+    req.session.userId = user.id;
+    req.session.userEmail = user.email;
+    req.session.userName = `${user.first_name} ${user.last_name}`;
+    req.session.userRole = user.role;
+
+    console.log(`✅ Sign-in successful: ${email} (ID: ${user.id})`);
+
+    res.json({
+      ok: true,
+      message: 'Login successful',
+      redirect: user.role === 'admin' ? '/admin' : '/index.html', // ✅ Redirect to index after login
+      user: {
+        id: user.id,
+        email: user.email,
+        firstName: user.first_name,
+        lastName: user.last_name,
+        role: user.role
+      }
+    });
+
+  } catch (err) {
+    console.error('❌ Sign-in error:', err);
+    res.status(500).json({ ok: false, error: 'Server error' });
+  }
+});

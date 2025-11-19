@@ -11,7 +11,14 @@
       <li><a href="/meetAndgreet">Meet &amp; Greet</a></li>
       <li><a href="/faq">FAQ</a></li>
       <li><a href="/contact">Contact</a></li>
-      <li><a href="/signIn">Sign In</a></li>
+      
+      
+      <!-- ✅ ADD THIS: Dynamic auth link that navigation.js can target -->
+      <li id="auth-link">
+        <a href="/signIn" id="auth-link-text">Sign In</a>
+      </li>
     </ul>
   </nav>
 </header>
+
+<script src="/scripts/navigation.js"></script>

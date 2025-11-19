@@ -1,0 +1,180 @@
+var express = require('express');
+var router = express.Router();
+var pool = require('../db/pool');
+var bcrypt = require('bcrypt');
+
+// Middleware to check if admin is logged in
+function requireAdminAuth(req, res, next) {
+  if (!req.session || !req.session.adminId) {
+    return res.redirect('/admin/login');
+  }
+  next();
+}
+
+/* GET admin login page */
+router.get('/login', (req, res) => {
+  if (req.session && req.session.adminId) {
+    return res.redirect('/admin');
+  }
+  
+  // ✅ DISABLE LAYOUT FOR LOGIN PAGE
+  res.render('admin-login', { 
+    layout: false, // This prevents header/footer
+    title: 'Admin Login',
+    error: req.query.error || null
+  });
+});
+
+/* POST admin login (handled in app.js now) */
+// No need for this route anymore, it's in app.js
+
+/* GET admin logout */
+router.get('/logout', (req, res) => {
+  req.session.destroy();
+  res.redirect('/admin/login');
+});
+
+/* GET admin dashboard (protected) */
+router.get('/', requireAdminAuth, async (req, res) => {
+  res.render('admin', { 
+    layout: false, // ✅ Also disable layout for admin dashboard
+    title: 'Admin Dashboard',
+    adminName: req.session.adminName || 'Admin'
+  });
+});
+
+/* GET services */
+router.get('/services', requireAdminAuth, async (req, res) => {
+  try {
+    const result = await pool.query('SELECT * FROM services;');
+    res.json({ ok: true, count: result.rows.length, services: result.rows });
+  } catch (err) {
+    res.status(500).json({ ok: false, error: err.message });
+  }
+});
+
+/* GET pets */
+router.get('/pets', requireAdminAuth, async (req, res) => {
+  try {
+    const result = await pool.query(`
+      SELECT p.*, u.email AS owner_email
+      FROM pets p
+      JOIN users u ON p.user_id = u.id
+      ORDER BY p.created_at DESC;
+    `);
+    res.json({ ok: true, count: result.rows.length, pets: result.rows });
+  } catch (err) {
+    res.status(500).json({ ok: false, error: err.message });
+  }
+});
+
+/* ADD THIS: PUT update pet */
+router.put('/pets/:id', requireAdminAuth, async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { name, species, breed, age, weight, vaccinated, is_primary } = req.body;
+    
+    const result = await pool.query(
+      `UPDATE pets 
+       SET name = COALESCE($1, name),
+           species = COALESCE($2, species),
+           breed = COALESCE($3, breed),
+           age = COALESCE($4, age),
+           weight = COALESCE($5, weight),
+           vaccinated = COALESCE($6, vaccinated),
+           is_primary = COALESCE($7, is_primary)
+       WHERE id = $8
+       RETURNING *;`,
+      [name, species, breed, age, weight, vaccinated, is_primary, id]
+    );
+    
+    if (result.rows.length === 0) {
+      return res.status(404).json({ ok: false, error: 'Pet not found' });
+    }
+    
+    res.json({ ok: true, message: 'Pet updated', pet: result.rows[0] });
+  } catch (err) {
+    res.status(500).json({ ok: false, error: err.message });
+  }
+});
+
+/* ADD THIS: DELETE pet */
+router.delete('/pets/:id', requireAdminAuth, async (req, res) => {
+  try {
+    const { id } = req.params;
+    const result = await pool.query('DELETE FROM pets WHERE id = $1 RETURNING id;', [id]);
+    
+    if (result.rows.length === 0) {
+      return res.status(404).json({ ok: false, error: 'Pet not found' });
+    }
+    
+    res.json({ ok: true, message: 'Pet deleted' });
+  } catch (err) {
+    res.status(500).json({ ok: false, error: err.message });
+  }
+});
+
+/* GET emergency contacts (admin) */
+router.get('/emergency-contacts', requireAdminAuth, async (req, res) => {
+  try {
+    const result = await pool.query(`
+      SELECT e.*, u.email AS user_email
+      FROM emergency_contacts e
+      JOIN users u ON e.user_id = u.id
+      ORDER BY e.created_at DESC;
+    `);
+    res.json({ ok: true, count: result.rows.length, contacts: result.rows });
+  } catch (err) {
+    res.status(500).json({ ok: false, error: err.message });
+  }
+});
+
+/* DELETE emergency contact */
+router.delete('/emergency-contacts/:id', requireAdminAuth, async (req, res) => {
+  try {
+    const { id } = req.params;
+    const result = await pool.query('DELETE FROM emergency_contacts WHERE id = $1 RETURNING id;', [id]);
+    
+    if (result.rows.length === 0) {
+      return res.status(404).json({ ok: false, error: 'Contact not found' });
+    }
+    
+    res.json({ ok: true, message: 'Emergency contact deleted' });
+  } catch (err) {
+    res.status(500).json({ ok: false, error: err.message });
+  }
+});
+
+/* GET health records (admin) */
+router.get('/health-records', requireAdminAuth, async (req, res) => {
+  try {
+    const result = await pool.query(`
+      SELECT h.*, p.name AS pet_name, u.email AS owner_email
+      FROM health_records h
+      JOIN pets p ON h.pet_id = p.id
+      JOIN users u ON p.user_id = u.id
+      ORDER BY h.created_at DESC;
+    `);
+    res.json({ ok: true, count: result.rows.length, records: result.rows });
+  } catch (err) {
+    res.status(500).json({ ok: false, error: err.message });
+  }
+});
+
+/* DELETE health record */
+router.delete('/health-records/:id', requireAdminAuth, async (req, res) => {
+  try {
+    const { id } = req.params;
+    const result = await pool.query('DELETE FROM health_records WHERE id = $1 RETURNING id;', [id]);
+    
+    if (result.rows.length === 0) {
+      return res.status(404).json({ ok: false, error: 'Record not found' });
+    }
+    
+    res.json({ ok: true, message: 'Health record deleted' });
+  } catch (err) {
+    res.status(500).json({ ok: false, error: err.message });
+  }
+});
+
+module.exports = router;

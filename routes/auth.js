@@ -90,24 +90,52 @@ router.post('/signup', async (req, res) => {
     //   );
     //   console.log(`✅ Pet created for user ${user.id}: ${petName} (ID: ${petResult.rows[0].id})`);
     // }
-    if (petName) {
+    if (petName && petName.trim()) {  // ✅ Add trim() check
+        console.log(`🐾 Attempting to create pet for user ${user.id}:`);
+        console.log(`   Name:      ${petName}`);
+        console.log(`   Species:   ${species}`);
+        console.log(`   Breed:     ${breed}`);
+        console.log(`   Age:       ${age}`);
+        console.log(`   Weight:    ${weight}`);
+        console.log(`   Vaccinated: ${vaccinated}`);
+
         const petResult = await client.query(
-            `INSERT INTO pets (user_id, name, species, breed, age, weight, vaccinated, is_primary)  -- ✅ ADD is_primary
-            VALUES ($1, $2, $3, $4, $5, $6, $7, TRUE)  -- ✅ ADD TRUE
+            `INSERT INTO pets (user_id, name, species, breed, age, weight, vaccinated, is_primary)
+            VALUES ($1, $2, $3, $4, $5, $6, $7, TRUE)
             RETURNING id;`,
             [user.id, petName, species, breed, age || null, weight || null, vaccinated === 'yes']
         );
-        console.log(`✅ Pet created for user ${user.id}: ${petName} (ID: ${petResult.rows[0].id})`);
+        
+        console.log(`✅ Pet created successfully! Pet ID: ${petResult.rows[0].id}`);
+    } else {
+    console.log(`⚠️  No pet name provided, skipping pet creation`);
     }
 
     // 6. INSERT EMERGENCY CONTACT (if provided)
-    if (emergencyName && emergencyPhone) {
-        await client.query(
-            `INSERT INTO emergency_contacts (user_id, name, relationship, phone, email, is_primary)
-            VALUES ($1, $2, $3, $4, $5, TRUE)`,
-            [user.id, emergencyName, emergencyRelationship, emergencyPhone, emergencyEmail]
-        );
-        console.log(`✅ Emergency contact created for user ${user.id}`);
+    // if (emergencyName && emergencyPhone) {
+    //     await client.query(
+    //         `INSERT INTO emergency_contacts (user_id, name, relationship, phone, email, is_primary)
+    //         VALUES ($1, $2, $3, $4, $5, TRUE)`,
+    //         [user.id, emergencyName, emergencyRelationship, emergencyPhone, emergencyEmail]
+    //     );
+    //     console.log(`✅ Emergency contact created for user ${user.id}`);
+    // }
+    if (emergencyName && emergencyName.trim() && emergencyPhone && emergencyPhone.trim()) {
+    console.log(`📞 Attempting to create emergency contact for user ${user.id}:`);
+    console.log(`   Name:         ${emergencyName}`);
+    console.log(`   Phone:        ${emergencyPhone}`);
+    console.log(`   Email:        ${emergencyEmail}`);
+    console.log(`   Relationship: ${emergencyRelationship}`);
+        
+    await client.query(
+      `INSERT INTO emergency_contacts (user_id, name, relationship, phone, email, is_primary)
+       VALUES ($1, $2, $3, $4, $5, TRUE)`,
+      [user.id, emergencyName, emergencyRelationship || null, emergencyPhone, emergencyEmail || null]
+    );
+    
+    console.log(`✅ Emergency contact created successfully!`);
+    } else {
+    console.log(`⚠️  Incomplete emergency contact info, skipping`);
     }
 
     // 7. COMMIT TRANSACTION

@@ -63,4 +63,67 @@ router.get('/pets', requireAdminAuth, async (req, res) => {
   }
 });
 
+/* GET emergency contacts (admin) */
+router.get('/emergency-contacts', requireAdminAuth, async (req, res) => {
+  try {
+    const result = await pool.query(`
+      SELECT e.*, u.email AS user_email
+      FROM emergency_contacts e
+      JOIN users u ON e.user_id = u.id
+      ORDER BY e.created_at DESC;
+    `);
+    res.json({ ok: true, count: result.rows.length, contacts: result.rows });
+  } catch (err) {
+    res.status(500).json({ ok: false, error: err.message });
+  }
+});
+
+/* DELETE emergency contact */
+router.delete('/emergency-contacts/:id', requireAdminAuth, async (req, res) => {
+  try {
+    const { id } = req.params;
+    const result = await pool.query('DELETE FROM emergency_contacts WHERE id = $1 RETURNING id;', [id]);
+    
+    if (result.rows.length === 0) {
+      return res.status(404).json({ ok: false, error: 'Contact not found' });
+    }
+    
+    res.json({ ok: true, message: 'Emergency contact deleted' });
+  } catch (err) {
+    res.status(500).json({ ok: false, error: err.message });
+  }
+});
+
+/* GET health records (admin) */
+router.get('/health-records', requireAdminAuth, async (req, res) => {
+  try {
+    const result = await pool.query(`
+      SELECT h.*, p.name AS pet_name, u.email AS owner_email
+      FROM health_records h
+      JOIN pets p ON h.pet_id = p.id
+      JOIN users u ON p.user_id = u.id
+      ORDER BY h.created_at DESC;
+    `);
+    res.json({ ok: true, count: result.rows.length, records: result.rows });
+  } catch (err) {
+    res.status(500).json({ ok: false, error: err.message });
+  }
+});
+
+/* DELETE health record */
+router.delete('/health-records/:id', requireAdminAuth, async (req, res) => {
+  try {
+    const { id } = req.params;
+    const result = await pool.query('DELETE FROM health_records WHERE id = $1 RETURNING id;', [id]);
+    
+    if (result.rows.length === 0) {
+      return res.status(404).json({ ok: false, error: 'Record not found' });
+    }
+    
+    res.json({ ok: true, message: 'Health record deleted' });
+  } catch (err) {
+    res.status(500).json({ ok: false, error: err.message });
+  }
+});
+
 module.exports = router;

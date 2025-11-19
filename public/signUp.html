@@ -138,8 +138,8 @@
         <a href="#your-pet">Your Pet</a>
         <a href="#emergency">Emergency & Prefs</a>
         <!-- <a href="#health">Health & Care</a>
-        <a href="#additional">Additional Pets</a>
-        <a href="#consents">Consents</a> -->
+        <a href="#additional">Additional Pets</a> -->
+        <a href="#consents">Consents</a>
       </nav>
 
       <!-- 1) Intro -->
@@ -244,7 +244,7 @@
               <label for="petName">Pet Name</label>
               <input type="text" id="petName" name="petName" class="paws-input" placeholder="Luna">
             </div>
-
+          
             <div class="paws-form-group">
               <label for="species">Species</label>
               <select id="species" name="species" class="paws-input">
@@ -254,22 +254,22 @@
                 <option value="Other">Other</option>
               </select>
             </div>
-
+          
             <div class="paws-form-group">
               <label for="breed">Breed</label>
               <input type="text" id="breed" name="breed" class="paws-input" placeholder="Golden Retriever">
             </div>
-
+          
             <div class="paws-form-group">
               <label for="age">Age (years)</label>
               <input type="number" id="age" name="age" class="paws-input" placeholder="3.5" step="0.5" min="0">
             </div>
-
+          
             <div class="paws-form-group">
               <label for="weight">Weight (lbs)</label>
               <input type="number" id="weight" name="weight" class="paws-input" placeholder="65" step="0.1" min="0">
             </div>
-
+          
             <div class="paws-form-group">
               <label for="vaccinated">Vaccinated?</label>
               <select id="vaccinated" name="vaccinated" class="paws-input">
@@ -282,23 +282,29 @@
 
         <section id="emergency" class="paws-auth-card" aria-labelledby="emergency-title">
           <h2 id="emergency-title">Emergency Contact</h2>
-          <div class="grid grid-2">
-            <div class="paws-form-group">
-              <label for="emergencyName">Contact Name</label>
-              <input type="text" id="emergencyName" name="emergencyName" class="paws-input" placeholder="Full name">
-            </div>
-            <div class="paws-form-group">
-              <label for="emergencyPhone">Contact Phone *</label>
-              <input type="tel" id="emergencyPhone" name="emergencyPhone" class="paws-input" placeholder="(555) 123-4567">
-            </div>
-            <div class="paws-form-group">
-              <label for="emergencyEmail">Contact Email</label>
-              <input type="email" id="emergencyEmail" name="emergencyEmail" class="paws-input" placeholder="contact@example.com">
-            </div>
-            <div class="paws-form-group">
-              <label for="emergencyRelationship">Relationship</label>
-              <input type="text" id="emergencyRelationship" name="emergencyRelationship" class="paws-input" placeholder="Spouse, Friend, etc.">
-            </div>
+            <p class="paws-note-legal">Who should we contact in case of emergency?</p>
+
+            <div class="grid grid-2">
+              <div class="paws-form-group">
+                <label for="emergencyName">Contact Name</label>
+                <input type="text" id="emergencyName" name="emergencyName" class="paws-input" placeholder="Full name">
+              </div>
+            
+              <div class="paws-form-group">
+                <label for="emergencyPhone">Contact Phone *</label>
+                <input type="tel" id="emergencyPhone" name="emergencyPhone" class="paws-input" placeholder="(555) 123-4567">
+              </div>
+            
+              <div class="paws-form-group">
+                <label for="emergencyEmail">Contact Email</label>
+                <input type="email" id="emergencyEmail" name="emergencyEmail" class="paws-input" placeholder="contact@example.com">
+              </div>
+            
+              <div class="paws-form-group">
+                <label for="emergencyRelationship">Relationship</label>
+                <input type="text" id="emergencyRelationship" name="emergencyRelationship" class="paws-input" placeholder="Spouse, Friend, etc.">
+              </div>
+
           </div>
         </section>
 
@@ -389,6 +395,8 @@
           const formData = new FormData(form);
           const data = Object.fromEntries(formData);
 
+          console.log('📤 Sending signup data:', data); // ✅ ADD DEBUG LOG
+
           const res = await fetch('/auth/signup', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
@@ -400,7 +408,18 @@
           if (res.ok) {
             submitMessage.textContent = result.message || '✅ Account created! Redirecting...';
             submitMessage.className = 'message show success';
-            setTimeout(() => window.location.href = result.redirect || '/', 2000);
+            
+            // ✅ STORE USER INFO AFTER SIGNUP (auto-login)
+            sessionStorage.setItem('userLoggedIn', 'true');
+            sessionStorage.setItem('userId', result.user.id);
+            sessionStorage.setItem('userEmail', result.user.email);
+            sessionStorage.setItem('userName', result.user.firstName || 'User');
+            sessionStorage.setItem('userRole', 'user');
+            
+            // ✅ TRIGGER HEADER UPDATE EVENT
+            window.dispatchEvent(new Event('user-login'));
+            
+            setTimeout(() => window.location.href = result.redirect || '/index.html', 2000);
           } else {
             submitMessage.textContent = '❌ ' + (result.error || 'Signup failed');
             submitMessage.className = 'message show error';

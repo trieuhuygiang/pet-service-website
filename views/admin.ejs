@@ -192,8 +192,8 @@
       <button class="tab-btn" data-tab="pets">🐾 Pets</button>
       <button class="tab-btn" data-tab="bookings">📅 Bookings</button>
       <button class="tab-btn" data-tab="services">🛍️ Services</button>
-      <button class="tab-btn" data-tab="emergency">🚨 Emergency Contacts</button>  <!-- ✅ ADD -->
-      <button class="tab-btn" data-tab="health">🏥 Health Records</button>  <!-- ✅ ADD -->
+      <button class="tab-btn" data-tab="emergency">🚨 Emergency Contacts</button>
+      <button class="tab-btn" data-tab="health">🏥 Health Records</button>
     </div>
     <!-- USERS TAB -->
     <div id="users-tab" class="tab-content active">
@@ -329,6 +329,60 @@
         </table>
       </div>
     </div>
+
+    <!-- EMERGENCY CONTACTS TAB -->
+    <div id="emergency-tab" class="tab-content">
+      <div class="card">
+        <h2><i class="fa-solid fa-phone"></i> Emergency Contacts</h2>
+        <div id="emergencyMessage" class="message"></div>
+        
+        <table class="table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>User Email</th>
+              <th>Contact Name</th>
+              <th>Relationship</th>
+              <th>Phone</th>
+              <th>Email</th>
+              <th>Primary</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="emergencyList">
+            <tr><td colspan="8" style="text-align: center;">Loading...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- HEALTH RECORDS TAB -->
+    <div id="health-tab" class="tab-content">
+      <div class="card">
+        <h2><i class="fa-solid fa-heart-pulse"></i> Health Records</h2>
+        <div id="healthMessage" class="message"></div>
+        
+        <table class="table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Pet Name</th>
+              <th>Owner Email</th>
+              <th>Vet Name</th>
+              <th>Vet Clinic</th>
+              <th>Vet Phone</th>
+              <th>Allergies</th>
+              <th>Medications</th>
+              <th>Last Checkup</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="healthList">
+            <tr><td colspan="10" style="text-align: center;">Loading...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
   </div>
 
   <script>
@@ -376,6 +430,8 @@
       else if (tab === 'pets') loadPets();
       else if (tab === 'bookings') loadBookings();
       else if (tab === 'services') loadServices();
+      else if (tab === 'emergency') loadEmergencyContacts(); 
+      else if (tab === 'health') loadHealthRecords(); 
     }
 
     async function loadUsers() {
@@ -472,6 +528,120 @@
           });
         }
       } catch (e) { console.error('Error:', e); }
+    }
+
+    // ✅ NEW FUNCTION: Load Emergency Contacts
+    async function loadEmergencyContacts() {
+      try {
+        const res = await fetch('/api/admin/emergency-contacts');
+        const data = await res.json();
+        const tbody = document.getElementById('emergencyList');
+        tbody.innerHTML = '';
+        
+        if (data.ok && data.contacts && data.contacts.length > 0) {
+          data.contacts.forEach(contact => {
+            tbody.innerHTML += `
+              <tr>
+                <td>${contact.id}</td>
+                <td>${contact.user_email || 'N/A'}</td>
+                <td><strong>${contact.name}</strong></td>
+                <td>${contact.relationship || 'N/A'}</td>
+                <td>${contact.phone}</td>
+                <td>${contact.email || 'N/A'}</td>
+                <td><span class="badge ${contact.is_primary ? 'success' : 'warning'}">
+                  ${contact.is_primary ? 'Primary' : 'Secondary'}
+                </span></td>
+                <td>
+                  <button class="btn btn-danger" onclick="deleteEmergencyContact(${contact.id})">
+                    <i class="fa-solid fa-trash"></i>
+                  </button>
+                </td>
+              </tr>
+            `;
+          });
+        } else {
+          tbody.innerHTML = '<tr><td colspan="8" style="text-align: center; color: #666;">No emergency contacts found</td></tr>';
+        }
+      } catch (e) {
+        console.error('Error loading emergency contacts:', e);
+        document.getElementById('emergencyList').innerHTML = '<tr><td colspan="8" style="text-align: center; color: red;">Error loading data</td></tr>';
+      }
+    }
+  
+    // ✅ NEW FUNCTION: Load Health Records
+    async function loadHealthRecords() {
+      try {
+        const res = await fetch('/api/admin/health-records');
+        const data = await res.json();
+        const tbody = document.getElementById('healthList');
+        tbody.innerHTML = '';
+        
+        if (data.ok && data.records && data.records.length > 0) {
+          data.records.forEach(record => {
+            tbody.innerHTML += `
+              <tr>
+                <td>${record.id}</td>
+                <td><strong>${record.pet_name || 'N/A'}</strong></td>
+                <td>${record.owner_email || 'N/A'}</td>
+                <td>${record.vet_name || 'N/A'}</td>
+                <td>${record.vet_clinic || 'N/A'}</td>
+                <td>${record.vet_phone || 'N/A'}</td>
+                <td>${record.allergies || 'None'}</td>
+                <td>${record.medications || 'None'}</td>
+                <td>${record.last_checkup_date || 'N/A'}</td>
+                <td>
+                  <button class="btn btn-danger" onclick="deleteHealthRecord(${record.id})">
+                    <i class="fa-solid fa-trash"></i>
+                  </button>
+                </td>
+              </tr>
+            `;
+          });
+        } else {
+          tbody.innerHTML = '<tr><td colspan="10" style="text-align: center; color: #666;">No health records found</td></tr>';
+        }
+      } catch (e) {
+        console.error('Error loading health records:', e);
+        document.getElementById('healthList').innerHTML = '<tr><td colspan="10" style="text-align: center; color: red;">Error loading data</td></tr>';
+      }
+    }
+  
+    // ✅ NEW FUNCTION: Delete Emergency Contact
+    async function deleteEmergencyContact(id) {
+      if (!confirm('Delete this emergency contact?')) return;
+      
+      try {
+        const res = await fetch(`/api/admin/emergency-contacts/${id}`, { method: 'DELETE' });
+        const data = await res.json();
+        
+        if (data.ok) {
+          showMessage('emergency', '✅ Emergency contact deleted', 'success');
+          loadEmergencyContacts();
+        } else {
+          showMessage('emergency', '❌ ' + data.error, 'error');
+        }
+      } catch (e) {
+        showMessage('emergency', '❌ Error: ' + e.message, 'error');
+      }
+    }
+  
+    // ✅ NEW FUNCTION: Delete Health Record
+    async function deleteHealthRecord(id) {
+      if (!confirm('Delete this health record?')) return;
+      
+      try {
+        const res = await fetch(`/api/admin/health-records/${id}`, { method: 'DELETE' });
+        const data = await res.json();
+        
+        if (data.ok) {
+          showMessage('health', '✅ Health record deleted', 'success');
+          loadHealthRecords();
+        } else {
+          showMessage('health', '❌ ' + data.error, 'error');
+        }
+      } catch (e) {
+        showMessage('health', '❌ Error: ' + e.message, 'error');
+      }
     }
 
     // Create user form

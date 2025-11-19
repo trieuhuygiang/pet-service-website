@@ -267,24 +267,33 @@
 
     <!-- PETS TAB -->
     <div id="pets-tab" class="tab-content">
-      <div class="card">
-        <h2><i class="fa-solid fa-paw"></i> Pet Overview</h2>
-        <p>Total pets registered: <strong id="totalPets">0</strong></p>
+    <div class="card">
+      <h2><i class="fa-solid fa-paw"></i> Pet Overview</h2>
+      <p>Total pets registered: <strong id="totalPets">0</strong></p>
+      
+      <!-- ✅ ADD MESSAGE DIV -->
+      <div id="petsMessage" class="message"></div>
+      
         <table class="table">
           <thead>
             <tr>
               <th>ID</th>
               <th>Name</th>
               <th>Species</th>
-              <th>Owner</th>
+              <th>Breed</th>
+              <th>Age</th>
+              <th>Weight</th>
               <th>Vaccinated</th>
+              <th>Type</th>
+              <th>Actions</th>
             </tr>
           </thead>
           <tbody id="petsList">
-            <tr><td colspan="5" style="text-align: center; color: #999;">Loading...</td></tr>
+            <tr><td colspan="9" style="text-align: center;">Loading...</td></tr>
           </tbody>
         </table>
       </div>
+      
     </div>
 
     <!-- BOOKINGS TAB -->
@@ -462,27 +471,99 @@
       }
     }
 
-    async function loadPets() {
+   async function loadPets() {
       try {
-        const res = await fetch('/api/pets');
+        const res = await fetch('/admin/pets');  // ✅ CORRECT ENDPOINT
         const data = await res.json();
         const tbody = document.getElementById('petsList');
         tbody.innerHTML = '';
-        if (data.pets && data.pets.length > 0) {
-          data.pets.forEach(p => {
-            const row = `<tr>
-              <td>${p.id}</td>
-              <td>${p.name}</td>
-              <td>${p.species}</td>
-              <td>User ${p.user_id}</td>
-              <td><span class="badge ${p.vaccinated ? 'success' : 'danger'}">${p.vaccinated ? 'Yes' : 'No'}</span></td>
-            </tr>`;
-            tbody.innerHTML += row;
+        
+        if (data.ok && data.pets && data.pets.length > 0) {
+          document.getElementById('totalPets').textContent = data.pets.length;
+          
+          data.pets.forEach(pet => {
+            tbody.innerHTML += `
+              <tr>
+                <td>${pet.id}</td>
+                <td><strong>${pet.name}</strong></td>
+                <td>${pet.species || 'N/A'}</td>
+                <td>${pet.breed || 'N/A'}</td>
+                <td>${pet.age || 'N/A'}</td>
+                <td>${pet.weight ? pet.weight + ' lbs' : 'N/A'}</td>
+                <td><span class="badge ${pet.vaccinated ? 'success' : 'warning'}">
+                  ${pet.vaccinated ? 'Yes' : 'No'}
+                </span></td>
+                <td><span class="badge ${pet.is_primary ? 'success' : 'warning'}">
+                  ${pet.is_primary ? 'Primary' : 'Additional'}
+                </span></td>
+                <td>
+                  <button class="btn btn-secondary" onclick="editPet(${pet.id})">
+                    <i class="fa-solid fa-edit"></i>
+                  </button>
+                  <button class="btn btn-danger" onclick="deletePet(${pet.id})">
+                    <i class="fa-solid fa-trash"></i>
+                  </button>
+                </td>
+              </tr>
+            `;
           });
         } else {
-          tbody.innerHTML = '<tr><td colspan="5" style="text-align: center;">No pets found</td></tr>';
+          tbody.innerHTML = '<tr><td colspan="9" style="text-align: center; color: #666;">No pets found</td></tr>';
         }
-      } catch (e) { console.error('Error:', e); }
+      } catch (e) {
+        console.error('Error loading pets:', e);
+        document.getElementById('petsList').innerHTML = '<tr><td colspan="9" style="text-align: center; color: red;">Error loading pets</td></tr>';
+      }
+    }
+
+    // Edit Pet
+    async function editPet(id) {
+      const petName = prompt('Enter new pet name:');
+      if (!petName || !petName.trim()) {
+        alert('Pet name is required');
+        return;
+      }
+      
+      try {
+        const res = await fetch(`/admin/pets/${id}`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name: petName })
+        });
+        
+        const data = await res.json();
+        
+        if (data.ok) {
+          showMessage('pets', '✅ Pet updated successfully', 'success');
+          loadPets();
+        } else {
+          showMessage('pets', '❌ ' + data.error, 'error');
+        }
+      } catch (e) {
+        showMessage('pets', '❌ Error: ' + e.message, 'error');
+      }
+    }
+
+    // Delete Pet
+    async function deletePet(id) {
+      if (!confirm('Are you sure you want to delete this pet?')) return;
+      
+      try {
+        const res = await fetch(`/admin/pets/${id}`, {
+          method: 'DELETE'
+        });
+        
+        const data = await res.json();
+        
+        if (data.ok) {
+          showMessage('pets', '✅ Pet deleted successfully', 'success');
+          loadPets();
+        } else {
+          showMessage('pets', '❌ ' + data.error, 'error');
+        }
+      } catch (e) {
+        showMessage('pets', '❌ Error: ' + e.message, 'error');
+      }
     }
 
     async function loadBookings() {

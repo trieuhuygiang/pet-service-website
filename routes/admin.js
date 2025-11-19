@@ -56,8 +56,59 @@ router.get('/services', requireAdminAuth, async (req, res) => {
 /* GET pets */
 router.get('/pets', requireAdminAuth, async (req, res) => {
   try {
-    const result = await pool.query('SELECT * FROM pets;');
+    const result = await pool.query(`
+      SELECT p.*, u.email AS owner_email
+      FROM pets p
+      JOIN users u ON p.user_id = u.id
+      ORDER BY p.created_at DESC;
+    `);
     res.json({ ok: true, count: result.rows.length, pets: result.rows });
+  } catch (err) {
+    res.status(500).json({ ok: false, error: err.message });
+  }
+});
+
+/* ADD THIS: PUT update pet */
+router.put('/pets/:id', requireAdminAuth, async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { name, species, breed, age, weight, vaccinated, is_primary } = req.body;
+    
+    const result = await pool.query(
+      `UPDATE pets 
+       SET name = COALESCE($1, name),
+           species = COALESCE($2, species),
+           breed = COALESCE($3, breed),
+           age = COALESCE($4, age),
+           weight = COALESCE($5, weight),
+           vaccinated = COALESCE($6, vaccinated),
+           is_primary = COALESCE($7, is_primary)
+       WHERE id = $8
+       RETURNING *;`,
+      [name, species, breed, age, weight, vaccinated, is_primary, id]
+    );
+    
+    if (result.rows.length === 0) {
+      return res.status(404).json({ ok: false, error: 'Pet not found' });
+    }
+    
+    res.json({ ok: true, message: 'Pet updated', pet: result.rows[0] });
+  } catch (err) {
+    res.status(500).json({ ok: false, error: err.message });
+  }
+});
+
+/* ADD THIS: DELETE pet */
+router.delete('/pets/:id', requireAdminAuth, async (req, res) => {
+  try {
+    const { id } = req.params;
+    const result = await pool.query('DELETE FROM pets WHERE id = $1 RETURNING id;', [id]);
+    
+    if (result.rows.length === 0) {
+      return res.status(404).json({ ok: false, error: 'Pet not found' });
+    }
+    
+    res.json({ ok: true, message: 'Pet deleted' });
   } catch (err) {
     res.status(500).json({ ok: false, error: err.message });
   }

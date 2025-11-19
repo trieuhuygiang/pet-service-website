@@ -31,7 +31,7 @@
       if (!ok) return;
 
       // Simulated sign-in flow (no backend)
-      alert('Signed in successfully (demo). Replace with real backend).');
+      alert('Signed in successfully (demo).');
       window.location.href = 'index.html';
     });
   }

@@ -90,25 +90,39 @@ router.post('/signup', async (req, res) => {
     //   );
     //   console.log(`✅ Pet created for user ${user.id}: ${petName} (ID: ${petResult.rows[0].id})`);
     // }
-    if (petName && petName.trim()) {  // ✅ Add trim() check
-        console.log(`🐾 Attempting to create pet for user ${user.id}:`);
-        console.log(`   Name:      ${petName}`);
-        console.log(`   Species:   ${species}`);
-        console.log(`   Breed:     ${breed}`);
-        console.log(`   Age:       ${age}`);
-        console.log(`   Weight:    ${weight}`);
-        console.log(`   Vaccinated: ${vaccinated}`);
+    if (petName && petName.trim()) {
+      console.log(`🐾 Attempting to create pet for user ${user.id}:`);
+      console.log(`   Name:      ${petName}`);
+      console.log(`   Species:   ${species}`);
+      console.log(`   Breed:     ${breed}`);
+      console.log(`   Age:       ${age}`);
+      console.log(`   Weight:    ${weight}`);
+      console.log(`   Vaccinated: ${vaccinated}`);
 
+      try {
         const petResult = await client.query(
-            `INSERT INTO pets (user_id, name, species, breed, age, weight, vaccinated, is_primary)
-            VALUES ($1, $2, $3, $4, $5, $6, $7, TRUE)
-            RETURNING id;`,
-            [user.id, petName, species, breed, age || null, weight || null, vaccinated === 'yes']
+          `INSERT INTO pets (user_id, name, species, breed, age, weight, vaccinated, is_primary)
+          VALUES ($1, $2, $3, $4, $5, $6, $7, TRUE)
+          RETURNING id;`,
+          [
+            user.id, 
+            petName, 
+            species || null, 
+            breed || null, 
+            age ? parseFloat(age) : null, 
+            weight ? parseFloat(weight) : null, 
+            vaccinated === 'yes'
+          ]
         );
         
         console.log(`✅ Pet created successfully! Pet ID: ${petResult.rows[0].id}`);
+      } catch (petErr) {
+        console.error(`❌ Pet creation failed:`, petErr);
+        // Don't rollback entire transaction for pet failure
+        console.log(`⚠️ Continuing without pet...`);
+      }
     } else {
-    console.log(`⚠️  No pet name provided, skipping pet creation`);
+      console.log(`⚠️ No pet name provided, skipping pet creation`);
     }
 
     // 6. INSERT EMERGENCY CONTACT (if provided)

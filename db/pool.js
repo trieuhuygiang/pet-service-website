@@ -94,8 +94,16 @@ pool.on('error', (err) => {
   process.exit(-1);
 });
 
-pool.on('remove', () => {
-  console.log('⚠️  Client removed from pool');
+// pool.on('remove', () => {
+//   console.log('⚠️  Client removed from pool');
+// });
+pool.on('connect', () => {
+  console.log('✅ Connected to database pool');
+});
+
+pool.on('error', (err) => {
+  console.error('❌ Unexpected error on idle client:', err);
+  process.exit(-1);
 });
 
 module.exports = pool;

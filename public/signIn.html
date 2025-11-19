@@ -95,7 +95,10 @@
           <a aria-label="Forgot password" class="paws-forgot-link" href="resetpassword.html">Forgot password?</a>
         </div>
 
-        <button class="paws-btn-primary" type="submit">
+        <!-- <button class="paws-btn-primary" type="submit">
+          <i class="fa fa-lock"></i>Continue
+        </button> -->
+        <button class="paws-btn-primary" type="submit" id="signinBtn">
           <i class="fa fa-lock"></i>Continue
         </button>
 
@@ -121,6 +124,77 @@
 
   <!-- Password toggle script -->
   <script>
+    const signinForm = document.getElementById('signinForm');
+    const signinBtn = document.getElementById('signinBtn');
+    const signinMessage = document.getElementById('signinMessage');
+
+    signinForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+
+        const email = document.getElementById('email').value.trim();
+        const password = document.getElementById('password').value;
+
+        if (!email || !password) {
+          signinMessage.textContent = '❌ Please enter both email and password';
+          signinMessage.className = 'message show error';
+          return;
+        }
+
+        signinBtn.disabled = true;
+        signinBtn.innerHTML = '<span class="loading-spinner"></span> Signing in...';
+
+        try {
+          const res = await fetch('/auth/signin', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email, password })
+          });
+
+          const data = await res.json();
+
+          if (res.ok) {
+            signinMessage.textContent = '✅ ' + (data.message || 'Login successful!');
+            signinMessage.className = 'message show success';
+            setTimeout(() => window.location.href = data.redirect || '/', 1500);  // ✅ Uses backend redirect
+          } else {
+            signinMessage.textContent = '❌ ' + (data.error || 'Invalid credentials');
+            signinMessage.className = 'message show error';
+            signinBtn.disabled = false;
+            signinBtn.innerHTML = '<i class="fa fa-lock"></i>Continue';
+          }
+        } catch (err) {
+          signinMessage.textContent = '❌ Network error: ' + err.message;
+          signinMessage.className = 'message show error';
+          signinBtn.disabled = false;
+          signinBtn.innerHTML = '<i class="fa fa-lock"></i>Continue';
+        }
+    });
+
+    const style = document.createElement('style');
+    style.textContent = `
+      .loading-spinner {
+        display: inline-block;
+        width: 1em;
+        height: 1em;
+        border: 2px solid rgba(255,255,255,.3);
+        border-radius: 50%;
+        border-top-color: #fff;
+        animation: spin 0.8s linear infinite;
+      }
+      @keyframes spin { to { transform: rotate(360deg); } }
+      
+      .message {
+        padding: 1resm;
+        border-radius: 8px;
+        margin-bottom: 1rem;
+        display: none;
+      }
+      .message.show { display: block; }
+      .message.success { background: #10b98122; color: #065f46; border: 1px solid #10b98155; }
+      .message.error { background: #fecaca44; color: #7f1d1d; border: 1px solid #fecaca77; }
+    `;
+    document.head.appendChild(style);
+
     (function () {
       const toggle = document.querySelector('.paws-pw-toggle');
       const input = document.getElementById('password');

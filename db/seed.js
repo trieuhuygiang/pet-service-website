@@ -105,7 +105,7 @@ async function seed() {
 
     console.log('\n🌱 Seeding database...\n');
 
-    // ✅ READ AND EXECUTE SCHEMA.SQL
+    // READ AND EXECUTE SCHEMA.SQL
     console.log('📄 Reading schema.sql...');
     const schemaPath = path.join(__dirname, 'schema.sql');
     const schema = fs.readFileSync(schemaPath, 'utf8');
@@ -114,11 +114,11 @@ async function seed() {
     await pool.query(schema);
     console.log('✓ Schema created');
 
-    // ✅ READ ADMIN CREDENTIALS FROM .env
+    // * READ ADMIN CREDENTIALS FROM .env *
     const adminEmail = process.env.ADMIN_EMAIL || 'admin@pawsco.com';
     const adminPassword = process.env.ADMIN_PASSWORD || 'password123';
 
-    // ✅ HASH PASSWORD WITH BCRYPT (10 ROUNDS)
+    // *** IMPORTANT: HASH PASSWORD WITH BCRYPT (10 ROUNDS) *** 
     console.log('🔐 Hashing admin password with bcrypt (10 rounds)...');
     const hashedPassword = await bcrypt.hash(adminPassword, 10);
     
@@ -167,9 +167,10 @@ async function seed() {
 
     // Seed pets
     const petResult = await pool.query(
-      `INSERT INTO pets (user_id, name, species, breed, age, weight, vaccinated)
-       VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING id;`,
-      [adminId, 'Luna', 'Dog', 'Golden Retriever', 3.5, 65.0, true]
+      `INSERT INTO pets (user_id, name, species, breed, age, weight, vaccinated, is_primary)  -- ✅ ADD is_primary
+      VALUES ($1, $2, $3, $4, $5, $6, $7, TRUE)  -- ✅ ADD TRUE parameter
+      RETURNING id;`,
+      [adminId, 'Luna', 'Dog', 'Golden Retriever', 3.5, 65.0, true]  // No change here
     );
     console.log(`✓ Sample pet created`);
 

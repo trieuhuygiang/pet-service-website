@@ -1,0 +1,134 @@
+var express = require('express');
+var router = express.Router();
+var pool = require('../db/pool');
+
+// Middleware to check if user is logged in
+function requireAuth(req, res, next) {
+  if (!req.session || !req.session.userId) {
+    return res.status(401).json({ ok: false, error: 'Unauthorized' });
+  }
+  next();
+}
+
+/* GET user profile */
+router.get('/profile', requireAuth, async (req, res) => {
+  try {
+    const result = await pool.query(
+      'SELECT id, email, first_name, last_name, phone, street_address, city, state, zip_code, role FROM users WHERE id = $1',
+      [req.session.userId]
+    );
+    
+    if (result.rows.length === 0) {
+      return res.status(404).json({ ok: false, error: 'User not found' });
+    }
+    
+    res.json({ ok: true, user: result.rows[0] });
+  } catch (err) {
+    res.status(500).json({ ok: false, error: err.message });
+  }
+});
+
+/* PUT update profile */
+router.put('/profile', requireAuth, async (req, res) => {
+  try {
+    const { firstName, lastName, phone, streetAddress, city, state, zipCode } = req.body;
+    
+    const result = await pool.query(
+      `UPDATE users 
+       SET first_name = $1, last_name = $2, phone = $3, street_address = $4, 
+           city = $5, state = $6, zip_code = $7, updated_at = CURRENT_TIMESTAMP
+       WHERE id = $8
+       RETURNING *;`,
+      [firstName, lastName, phone, streetAddress, city, state, zipCode, req.session.userId]
+    );
+    
+    res.json({ ok: true, user: result.rows[0] });
+  } catch (err) {
+    res.status(500).json({ ok: false, error: err.message });
+  }
+});
+
+/* GET user's pets */
+router.get('/pets', requireAuth, async (req, res) => {
+  try {
+    const result = await pool.query(
+      'SELECT * FROM pets WHERE user_id = $1 ORDER BY is_primary DESC, created_at ASC',
+      [req.session.userId]
+    );
+    
+    res.json({ ok: true, pets: result.rows });
+  } catch (err) {
+    res.status(500).json({ ok: false, error: err.message });
+  }
+});
+
+/* POST add new pet */
+router.post('/pets', requireAuth, async (req, res) => {
+  try {
+    const { petName, species, breed, age, weight, vaccinated } = req.body;
+    
+    const result = await pool.query(
+      `INSERT INTO pets (user_id, name, species, breed, age, weight, vaccinated, is_primary)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, FALSE)
+       RETURNING *;`,
+      [req.session.userId, petName, species, breed, age, weight, vaccinated === 'yes']
+    );
+    
+    res.json({ ok: true, pet: result.rows[0] });
+  } catch (err) {
+    res.status(500).json({ ok: false, error: err.message });
+  }
+});
+
+/* GET emergency contacts */
+router.get('/emergency-contacts', requireAuth, async (req, res) => {
+  try {
+    const result = await pool.query(
+      'SELECT * FROM emergency_contacts WHERE user_id = $1 ORDER BY is_primary DESC, created_at ASC',
+      [req.session.userId]
+    );
+    
+    res.json({ ok: true, contacts: result.rows });
+  } catch (err) {
+    res.status(500).json({ ok: false, error: err.message });
+  }
+});
+
+/* POST add emergency contact */
+router.post('/emergency-contacts', requireAuth, async (req, res) => {
+  try {
+    const { name, phone, email, relationship } = req.body;
+    
+    const result = await pool.query(
+      `INSERT INTO emergency_contacts (user_id, name, phone, email, relationship, is_primary)
+       VALUES ($1, $2, $3, $4, $5, FALSE)
+       RETURNING *;`,
+      [req.session.userId, name, phone, email, relationship]
+    );
+    
+    res.json({ ok: true, contact: result.rows[0] });
+  } catch (err) {
+    res.status(500).json({ ok: false, error: err.message });
+  }
+});
+
+/* GET user's bookings */
+router.get('/bookings', requireAuth, async (req, res) => {
+  try {
+    const result = await pool.query(
+      `SELECT b.*, s.name as service_name, p.name as pet_name
+       FROM bookings b
+       JOIN services s ON b.service_id = s.id
+       JOIN pets p ON b.pet_id = p.id
+       WHERE b.user_id = $1
+       ORDER BY b.booking_date DESC;`,
+      [req.session.userId]
+    );
+    
+    res.json({ ok: true, bookings: result.rows });
+  } catch (err) {
+    res.status(500).json({ ok: false, error: err.message });
+  }
+});
+
+module.exports = router;

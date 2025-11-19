@@ -16,6 +16,14 @@ var usersRouter = require('./routes/users');
 var bookingsRouter = require('./routes/bookings');
 var adminRouter = require('./routes/admin');
 
+
+
+// ADD AUTH ROUTES
+var authRouter = require('./routes/auth');
+
+// account page routes
+var accountRouter = require('./routes/account');
+
 var app = express();
 
 // Add this line to include express-ejs-layouts
@@ -65,6 +73,12 @@ app.use('/admin', adminRouter);
 app.use('/api/admin', adminRouter);
 app.use('/api/services', adminRouter);
 app.use('/api/pets', adminRouter);
+
+// REGISTER AUTH ROUTES (BEFORE /auth/login in app.js)
+app.use('/auth', authRouter);
+
+//
+app.use('/api/user', accountRouter);
 
 //-------------------------------------------------//
 // ADD AUTH LOGIN ROUTE HERE (BEFORE everything)

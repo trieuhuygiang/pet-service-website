@@ -1,4 +1,7 @@
 -- Drop existing tables
+DROP TABLE IF EXISTS additional_pets CASCADE;
+DROP TABLE IF EXISTS health_records CASCADE;
+DROP TABLE IF EXISTS emergency_contacts CASCADE;
 DROP TABLE IF EXISTS booking_addons CASCADE;
 DROP TABLE IF EXISTS bookings CASCADE;
 DROP TABLE IF EXISTS pets CASCADE;
@@ -32,6 +35,7 @@ CREATE TABLE pets (
   age DECIMAL(4,2),
   weight DECIMAL(6,2),
   vaccinated BOOLEAN DEFAULT FALSE,
+  is_primary BOOLEAN DEFAULT TRUE,  -- ✅ ADD THIS LINE
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
@@ -71,6 +75,35 @@ CREATE TABLE booking_addons (
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
+-- Emergency Contacts table
+CREATE TABLE emergency_contacts (
+  id SERIAL PRIMARY KEY,
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  name VARCHAR(100) NOT NULL,
+  relationship VARCHAR(50),
+  phone VARCHAR(20) NOT NULL,
+  email VARCHAR(255),
+  is_primary BOOLEAN DEFAULT FALSE,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Health Records table
+CREATE TABLE health_records (
+  id SERIAL PRIMARY KEY,
+  pet_id INTEGER NOT NULL REFERENCES pets(id) ON DELETE CASCADE,
+  vet_name VARCHAR(100),
+  vet_phone VARCHAR(20),
+  vet_clinic VARCHAR(100),
+  allergies TEXT,
+  medications TEXT,
+  medical_conditions TEXT,
+  special_care_instructions TEXT,
+  last_checkup_date DATE,
+  next_checkup_date DATE,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
 -- Indexes for performance
 CREATE INDEX idx_users_email ON users(email);
 CREATE INDEX idx_users_role ON users(role);
@@ -78,3 +111,5 @@ CREATE INDEX idx_pets_user_id ON pets(user_id);
 CREATE INDEX idx_bookings_user_id ON bookings(user_id);
 CREATE INDEX idx_bookings_pet_id ON bookings(pet_id);
 CREATE INDEX idx_bookings_date ON bookings(booking_date);
+CREATE INDEX idx_emergency_contacts_user_id ON emergency_contacts(user_id);
+CREATE INDEX idx_health_records_pet_id ON health_records(pet_id);

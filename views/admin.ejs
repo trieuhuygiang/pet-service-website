@@ -172,7 +172,7 @@
       <div class="stat-card">
         <div class="icon"><i class="fa-solid fa-paw"></i></div>
         <h3>Total Pets</h3>
-        <div class="value" id="statsPets">0</div>
+        <div class="value" id="statsPets"><strong>0</strong></div>
       </div>
       <div class="stat-card">
         <div class="icon"><i class="fa-solid fa-calendar-check"></i></div>
@@ -473,13 +473,18 @@
 
    async function loadPets() {
       try {
-        const res = await fetch('/admin/pets');  // ✅ CORRECT ENDPOINT
+        const res = await fetch('/admin/pets');  //  CORRECT ENDPOINT
         const data = await res.json();
         const tbody = document.getElementById('petsList');
         tbody.innerHTML = '';
         
         if (data.ok && data.pets && data.pets.length > 0) {
-          document.getElementById('totalPets').textContent = data.pets.length;
+          const petCount = data.pets.length;
+
+          document.getElementById('totalPets').textContent = petCount;  // Pets tab counter
+          document.getElementById('statsPets').textContent = petCount;  // Stat card counter
+
+          // document.getElementById('totalPets').textContent = data.pets.length;
           
           data.pets.forEach(pet => {
             tbody.innerHTML += `
@@ -508,6 +513,8 @@
             `;
           });
         } else {
+          document.getElementById('totalPets').textContent = '0';
+          document.getElementById('statsPets').textContent = '0';
           tbody.innerHTML = '<tr><td colspan="9" style="text-align: center; color: #666;">No pets found</td></tr>';
         }
       } catch (e) {

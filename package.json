@@ -17,6 +17,7 @@
     "db:migrate": "node db/seed.js",
     "db:clean": "rm -rf db/postgres_data",
     "db:seed": "node db/seed.js",
+    "db:check-mode": "grep DATA_STORAGE_MODE .env || echo 'Using default: docker'",
     "db:health": "curl http://localhost:3001/health/db || echo '❌ Server not running'",
     "db:diagnose": "bash scripts/diagnose.sh"
   },

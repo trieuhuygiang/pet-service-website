@@ -16,6 +16,23 @@ try {
     composeCmd = 'docker-compose';
   }
 
+  // ADD: Load DATA_STORAGE_MODE from .env
+  require('dotenv').config();
+  const storageMode = process.env.DATA_STORAGE_MODE || 'docker';
+  
+  console.log(`\n📁 Storage Mode: ${storageMode.toUpperCase()}`);
+  
+  // If using local storage, ensure directory exists
+  if (storageMode === 'local') {
+    const fs = require('fs');
+    const path = require('path');
+    const localDataDir = path.join(__dirname, '..', 'db', 'postgres_data');
+    if (!fs.existsSync(localDataDir)) {
+      fs.mkdirSync(localDataDir, { recursive: true });
+      console.log(`✅ Created local data directory: ${localDataDir}`);
+    }
+  }
+
   // Start container
   execSync(`${composeCmd} up -d postgres`, { stdio: 'inherit' });
   

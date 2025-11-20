@@ -12,6 +12,9 @@ That's it! Your local PostgreSQL is running.
 ## Common Commands
 
 ```bash
+# Setup databse
+
+
 # Start database
 npm run db:start
 
@@ -32,6 +35,15 @@ npm run db:seed
 
 # Full reset (⚠️ deletes all data)
 npm run db:reset
+
+# Check if database is using Docker volume or local directory
+npm run db:check-mode
+
+# Check health of app and database
+npm run db:health
+
+# Run full diagnostic script
+npm run db:diagnose
 ```
 
 ## What's Happening?

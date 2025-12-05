@@ -28,7 +28,7 @@ var app = express();
 
 // Add this line to include express-ejs-layouts
 const expressLayouts = require('express-ejs-layouts');
-const pool = require('./db/pool');  
+const pool = require('./db/pool');
 
 
 // view engine setup
@@ -69,6 +69,7 @@ app.use('/users', usersRouter);
 
 // added for additional DB routers
 app.use('/bookings', bookingsRouter);
+app.use('/api/bookings', bookingsRouter);
 app.use('/admin', adminRouter);
 app.use('/api/admin', adminRouter);
 app.use('/api/services', adminRouter);
@@ -147,12 +148,12 @@ app.get('/health/db', async (_req, res) => {
 });
 
 // catch 404 and forward to error handler
-app.use(function(req, res, next) {
+app.use(function (req, res, next) {
   next(createError(404));
 });
 
 // error handler
-app.use(function(err, req, res, next) {
+app.use(function (err, req, res, next) {
   // set locals, only providing error in development
   res.locals.message = err.message;
   res.locals.error = req.app.get('env') === 'development' ? err : {};

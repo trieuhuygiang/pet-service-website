@@ -204,8 +204,8 @@
       addonsWrap.addEventListener("change", calc);
       calc();
 
-      // 3) Lightweight submit UX (no backend)
-      form.addEventListener("submit", (e) => {
+      // 3) Submit booking to backend
+      form.addEventListener("submit", async (e) => {
         e.preventDefault();
         if (!form.checkValidity()) {
           hint.textContent = "Please fill all required fields (marked) and agree to Terms.";
@@ -214,13 +214,91 @@
           form.reportValidity();
           return;
         }
-        hint.textContent = "Thanks! Your request has been received. We’ll confirm by email shortly.";
-        hint.classList.remove("warn");
-        hint.classList.add("ok");
-        form.reset();
-        calc();
-        window.scrollTo({ top: 0, behavior: "smooth" });
+
+        try {
+          // Show loading state
+          hint.textContent = "Creating your booking...";
+          hint.classList.remove("warn", "ok");
+
+          // Get form data
+          const formData = new FormData(form);
+          const serviceOption = service.selectedOptions[0];
+          const serviceId = getServiceId(formData.get('service'));
+          const serviceName = serviceOption?.textContent || 'Unknown Service';
+
+          // Get selected addons
+          const selectedAddons = Array.from(document.querySelectorAll('#addons input:checked')).map(addon => ({
+            id: addon.value,
+            price: parseFloat(addon.value),
+            name: addon.getAttribute('data-label') || addon.nextElementSibling?.textContent
+          }));
+
+          // Calculate totals
+          const subtotal = parseFloat(serviceOption?.dataset.price || 0) +
+            selectedAddons.reduce((sum, addon) => sum + addon.price, 0);
+          const tax = subtotal * 0.08; // 8% tax
+          const total = subtotal + tax;
+
+          // Create booking payload
+          const bookingData = {
+            service_name: serviceName,
+            service_id: serviceId,
+            pet_name: formData.get('petName'),
+            pet_species: formData.get('species'),
+            pet_breed: formData.get('breed'),
+            pet_age: parseFloat(formData.get('age')) || null,
+            pet_weight: parseFloat(formData.get('weight')) || null,
+            pet_vaccinated: formData.get('vaccinated') === 'Yes',
+            booking_date: formData.get('date'),
+            booking_time: formData.get('time'),
+            special_notes: formData.get('notes'),
+            owner_name: formData.get('ownerName'),
+            owner_email: formData.get('ownerEmail'),
+            owner_phone: formData.get('ownerPhone'),
+            zip_code: formData.get('zip'),
+            subtotal: subtotal,
+            tax: tax,
+            total: total,
+            addons: selectedAddons
+          };
+
+          // Submit booking
+          const response = await fetch('/api/bookings', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(bookingData)
+          });
+
+          const result = await response.json();
+
+          if (result.ok) {
+            hint.textContent = "✅ Booking confirmed! Check your email for details. You can view it in your account.";
+            hint.classList.add("ok");
+            form.reset();
+            calc();
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          } else {
+            throw new Error(result.error || 'Booking failed');
+          }
+        } catch (error) {
+          hint.textContent = "❌ " + error.message;
+          hint.classList.add("warn");
+        }
       });
+
+      // Helper function to map service names to IDs
+      function getServiceId(serviceName) {
+        const serviceMap = {
+          'grooming': 1,
+          'boarding': 2,
+          'daycare': 3,
+          'training': 4,
+          'walking': 5
+        };
+        return serviceMap[serviceName] || 1;
+      }
 
       // 4) Mobile nav toggle
       const burger = document.querySelector(".paws-nav-toggle");

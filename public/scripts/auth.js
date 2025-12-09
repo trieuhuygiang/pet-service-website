@@ -1,5 +1,5 @@
 
-(function(){
+(function () {
   var form = document.getElementById('signinForm');
   var email = document.getElementById('email');
   var pw = document.getElementById('password');
@@ -7,8 +7,8 @@
   var year = document.getElementById('year');
   if (year) { year.textContent = new Date().getFullYear(); }
 
-  if (toggle && pw){
-    toggle.addEventListener('click', function(){
+  if (toggle && pw) {
+    toggle.addEventListener('click', function () {
       var show = pw.getAttribute('type') === 'password';
       pw.setAttribute('type', show ? 'text' : 'password');
       toggle.textContent = show ? 'Hide' : 'Show';
@@ -16,13 +16,13 @@
     });
   }
 
-  if (form){
-    form.addEventListener('submit', function(e){
+  if (form) {
+    form.addEventListener('submit', function (e) {
       e.preventDefault();
       // Simple client-side validation
       var ok = true;
-      [email, pw].forEach(function(el){
-        if (!el.checkValidity()){
+      [email, pw].forEach(function (el) {
+        if (!el.checkValidity()) {
           el.classList.add('error'); ok = false;
         } else {
           el.classList.remove('error');
@@ -30,9 +30,31 @@
       });
       if (!ok) return;
 
-      // Simulated sign-in flow (no backend)
-      alert('Submitted successfully (demo).');
-      window.location.href = 'index.html';
+      // Send sign-in request to backend
+      fetch('/auth/signin', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          email: email.value,
+          password: pw.value
+        })
+      })
+        .then(function (response) {
+          return response.json();
+        })
+        .then(function (data) {
+          if (data.ok) {
+            window.location.href = data.redirect || '/index.html';
+          } else {
+            alert('Sign-in failed: ' + (data.error || 'Unknown error'));
+          }
+        })
+        .catch(function (error) {
+          console.error('Error:', error);
+          alert('Sign-in error: ' + error.message);
+        });
     });
   }
 })();

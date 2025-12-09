@@ -23,31 +23,200 @@ Milestone 2 focuses on front‑end structure and minimal interactivity; Mileston
 
 ## Setup Instructions
 
-1. **Accepting the Repository Invitation**
-   Only **one** team member should accept the GitHub Classroom assignment link.
-   That person will own the team repository and should **add all other teammates as collaborators** under **Settings → Collaborators**.
+### 1. **Repository Setup**
+Only **one** team member should accept the GitHub Classroom assignment link.
+That person will own the team repository and should **add all other teammates as collaborators** under **Settings → Collaborators**.
 
-2. **Running Your Site**
-   Your website must run through a **Node.js + Express** web server inside your **Ubuntu 24.04 virtual machine (VirtualBox guest)**.
-   You will serve your static files (HTML, CSS, and images) from this Express server. **Every teammate should be able to run this.**
+### 2. **System Prerequisites**
 
-   After cloning, run:
+Your website runs on a **Node.js + Express** server with a **PostgreSQL** database in your **Ubuntu 24.04 VM**.
 
-   ```
-   npm install
-   node server.js
-   ```
+**Check if PostgreSQL is installed:**
+```bash
+psql --version
+# Should output: psql (PostgreSQL) 16.x or higher
+```
 
-   To run the example `server.js`:
+**If not installed:**
+```bash
+sudo apt-get update
+sudo apt-get install postgresql postgresql-contrib postgresql-client
+```
 
-   ```js
-   const express = require('express');
-   const app = express();
-   app.use(express.static('public'));
-   app.listen(3000, () => console.log('Server running on port 3000'));
-   ```
+**Verify PostgreSQL is running:**
+```bash
+sudo systemctl status postgresql
+# Should show: Active: active (running)
+```
 
-You are free to use the code here or completely replace it with your own.
+### 3. **Project Setup (First Time Only)**
+
+```bash
+# Clone the repository
+git clone <your-repo-url>
+cd group-project-ApolloTheG0d
+
+# Install dependencies
+npm install
+
+# Create database user and database
+sudo -u postgres createuser -d pawsco_user
+sudo -u postgres psql -c "ALTER USER pawsco_user WITH PASSWORD 'password_123';"
+sudo -u postgres createdb -O pawsco_user pawsco_dev
+
+# Initialize database with schema
+npm run db:migrate
+```
+
+### 4. **Running the Server**
+
+```bash
+# Start the server
+npm start
+
+# Server will run on: http://localhost:3001
+```
+
+**Server output should show:**
+```
+🐾 Paws & Company - Server Started 🐾
+
+📍 Local Access:
+   🌐 http://localhost:3001
+   🌐 http://127.0.0.1:3001
+
+📊 Server Configuration:
+   Host:        localhost
+   Port:        3001
+   Environment: development
+```
+
+### 5. **Development with Auto-Reload**
+
+```bash
+# Run with nodemon (auto-reloads on file changes)
+npm run dev
+```
+
+### 6. **Database Commands**
+
+```bash
+# Access database shell
+npm run db:shell
+
+# Reset database to initial state
+npm run db:migrate
+
+# Check database health
+npm run db:diagnose
+```
+
+---
+
+## 📖 Docker Alternative
+
+This project **no longer uses Docker**. We switched to local PostgreSQL for simplicity and better team compatibility.
+
+**For details on the Docker removal and setup changes, see:** [`huyedit.md`](./huyedit.md)
+
+---
+
+## Database Credentials
+
+**Default Admin Account:**
+```
+Email:    admin@pawsco.com
+Password: password_123
+```
+
+**Database Connection:**
+```
+Host:     127.0.0.1 (localhost)
+Port:     5432
+Database: pawsco_dev
+User:     pawsco_user
+Password: password_123
+```
+
+> ⚠️ **Change these credentials in production!**
+
+---
+
+## Project Structure
+
+```
+group-project-ApolloTheG0d/
+├── bin/
+│   └── www                 # Server startup script
+├── db/
+│   ├── schema.sql          # Database schema
+│   ├── seed.js             # Database initialization
+│   ├── pool.js             # Database connection pool
+│   └── auth.js             # Authentication logic
+├── middleware/
+│   └── authMiddleware.js   # Auth verification
+├── public/                 # Static files (HTML, CSS, images, JS)
+│   ├── index.html
+│   ├── stylesheets/
+│   │   └── main.css
+│   ├── scripts/
+│   │   ├── main.js
+│   │   ├── auth.js
+│   │   └── navigation.js
+│   └── images/
+├── routes/                 # API routes
+│   ├── index.js
+│   ├── auth.js
+│   ├── users.js
+│   ├── bookings.js
+│   ├── account.js
+│   └── admin.js
+├── views/                  # EJS templates
+│   ├── layout.ejs
+│   ├── header.ejs
+│   └── ...other pages
+├── .env                    # Environment variables (create if missing)
+├── app.js                  # Express app setup
+├── package.json            # Dependencies & scripts
+└── README.md               # This file
+```
+
+---
+
+## Troubleshooting
+
+### "Cannot find module 'pg'"
+```bash
+npm install
+```
+
+### "Connection refused" / "Database unavailable"
+```bash
+# Check PostgreSQL status
+sudo systemctl status postgresql
+
+# Start PostgreSQL if needed
+sudo systemctl start postgresql
+```
+
+### "Role 'pawsco_user' does not exist"
+```bash
+# Create the role
+sudo -u postgres createuser -d pawsco_user
+sudo -u postgres psql -c "ALTER USER pawsco_user WITH PASSWORD 'password_123';"
+```
+
+### "Database 'pawsco_dev' does not exist"
+```bash
+# Create the database
+sudo -u postgres createdb -O pawsco_user pawsco_dev
+
+# Initialize it
+npm run db:migrate
+```
+
+### Port 3001 already in use
+The server will automatically find an available port. Check the console output for the actual port number.
 
 ---
 

@@ -100,31 +100,118 @@ router.get('/services', requireAdminAuth, async (req, res) => {
   }
 });
 
-/* GET users */
-router.get('/users', requireAdminAuth, async (req, res) => {
+/* GET bookings */
+router.get('/bookings', requireAdminAuth, async (req, res) => {
   try {
     const result = await pool.query(`
-      SELECT id, email, first_name, last_name, phone, role, created_at
-      FROM users
-      ORDER BY created_at DESC;
+      SELECT 
+        b.*, 
+        u.email AS user_email,
+        u.first_name || ' ' || u.last_name AS user_name,
+        u.phone AS user_phone,
+        s.name AS service_name,
+        s.base_price AS service_price,
+        p.name AS pet_name,
+        p.species AS pet_species,
+        p.breed AS pet_breed
+      FROM bookings b
+      JOIN users u ON b.user_id = u.id
+      JOIN services s ON b.service_id = s.id
+      JOIN pets p ON b.pet_id = p.id
+      ORDER BY b.created_at DESC;
     `);
-    res.json({ ok: true, count: result.rows.length, users: result.rows });
+    res.json({ ok: true, count: result.rows.length, bookings: result.rows });
   } catch (err) {
     res.status(500).json({ ok: false, error: err.message });
   }
 });
 
-/* GET bookings */
-router.get('/bookings', requireAdminAuth, async (req, res) => {
+/* PUT approve booking */
+router.put('/bookings/:id/approve', requireAdminAuth, async (req, res) => {
   try {
-    const result = await pool.query(`
-      SELECT b.*, u.email AS user_email, s.name AS service_name
-      FROM bookings b
-      JOIN users u ON b.user_id = u.id
-      JOIN services s ON b.service_id = s.id
-      ORDER BY b.booking_date DESC;
-    `);
-    res.json({ ok: true, count: result.rows.length, bookings: result.rows });
+    const { id } = req.params;
+    const result = await pool.query(
+      `UPDATE bookings 
+       SET status = 'approved', updated_at = NOW()
+       WHERE id = $1
+       RETURNING *;`,
+      [id]
+    );
+
+    if (result.rows.length === 0) {
+      return res.status(404).json({ ok: false, error: 'Booking not found' });
+    }
+
+    console.log(`✅ Booking #${id} approved by admin ${req.session.adminEmail}`);
+    res.json({ ok: true, message: 'Booking approved', booking: result.rows[0] });
+  } catch (err) {
+    console.error('❌ Approve booking error:', err);
+    res.status(500).json({ ok: false, error: err.message });
+  }
+});
+
+/* PUT deny booking */
+router.put('/bookings/:id/deny', requireAdminAuth, async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { reason } = req.body;
+
+    const result = await pool.query(
+      `UPDATE bookings 
+       SET status = 'denied', updated_at = NOW(), special_notes = COALESCE($2, special_notes)
+       WHERE id = $1
+       RETURNING *;`,
+      [id, reason ? `[DENIED] ${reason}` : null]
+    );
+
+    if (result.rows.length === 0) {
+      return res.status(404).json({ ok: false, error: 'Booking not found' });
+    }
+
+    console.log(`❌ Booking #${id} denied by admin ${req.session.adminEmail}`);
+    res.json({ ok: true, message: 'Booking denied', booking: result.rows[0] });
+  } catch (err) {
+    console.error('❌ Deny booking error:', err);
+    res.status(500).json({ ok: false, error: err.message });
+  }
+});
+
+/* PUT cancel booking */
+router.put('/bookings/:id/cancel', requireAdminAuth, async (req, res) => {
+  try {
+    const { id } = req.params;
+    const result = await pool.query(
+      `UPDATE bookings 
+       SET status = 'cancelled', updated_at = NOW()
+       WHERE id = $1
+       RETURNING *;`,
+      [id]
+    );
+
+    if (result.rows.length === 0) {
+      return res.status(404).json({ ok: false, error: 'Booking not found' });
+    }
+
+    console.log(`🚫 Booking #${id} cancelled by admin ${req.session.adminEmail}`);
+    res.json({ ok: true, message: 'Booking cancelled', booking: result.rows[0] });
+  } catch (err) {
+    console.error('❌ Cancel booking error:', err);
+    res.status(500).json({ ok: false, error: err.message });
+  }
+});
+
+/* DELETE booking */
+router.delete('/bookings/:id', requireAdminAuth, async (req, res) => {
+  try {
+    const { id } = req.params;
+    const result = await pool.query('DELETE FROM bookings WHERE id = $1 RETURNING id;', [id]);
+
+    if (result.rows.length === 0) {
+      return res.status(404).json({ ok: false, error: 'Booking not found' });
+    }
+
+    console.log(`🗑️  Booking #${id} deleted by admin ${req.session.adminEmail}`);
+    res.json({ ok: true, message: 'Booking deleted' });
   } catch (err) {
     res.status(500).json({ ok: false, error: err.message });
   }

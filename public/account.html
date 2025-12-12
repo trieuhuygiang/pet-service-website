@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -7,13 +8,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet" />
   <link href="stylesheets/main.css" rel="stylesheet" />
-  
+
   <style>
     :root {
       --accent-color: #2a7ae2;
       --card-radius: 1rem;
       --card-border: 1px solid #e6e6e6;
-      --card-shadow: 0 4px 14px rgba(0,0,0,.06);
+      --card-shadow: 0 4px 14px rgba(0, 0, 0, .06);
       --card-bg: #fff;
     }
 
@@ -213,8 +214,64 @@
       font-size: 0.85rem;
       margin-bottom: 0.25rem;
     }
+
+    .btn {
+      padding: 0.5rem 1rem;
+      border: none;
+      border-radius: 6px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      transition: all 0.2s ease;
+    }
+
+    .btn-danger {
+      background: #dc2626;
+      color: #fff;
+    }
+
+    .btn-danger:hover {
+      background: #b91c1c;
+    }
+
+    .btn-sm {
+      padding: 0.4rem 0.8rem;
+      font-size: 0.875rem;
+      margin-top: 0.5rem;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 0.25rem 0.75rem;
+      border-radius: 9999px;
+      font-size: 0.875rem;
+      font-weight: 600;
+    }
+
+    .badge.pending {
+      background: #fef3c7;
+      color: #92400e;
+    }
+
+    .badge.approved {
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .badge.denied {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    .badge.cancelled {
+      background: #f3f4f6;
+      color: #374151;
+    }
   </style>
 </head>
+
 <body>
   <main class="account-shell">
     <div class="account-header">
@@ -284,9 +341,9 @@
         <h2>My Pets</h2>
         <div id="petsMessage" class="message"></div>
         <div id="petsList"></div>
-        
+
         <hr style="margin: 2rem 0; border: 0; border-top: 1px solid #e5e7eb;" />
-        
+
         <h3>Add New Pet</h3>
         <form id="addPetForm">
           <div class="form-grid">
@@ -336,9 +393,9 @@
         <h2>Emergency Contacts</h2>
         <div id="emergencyMessage" class="message"></div>
         <div id="emergencyList"></div>
-        
+
         <hr style="margin: 2rem 0; border: 0; border-top: 1px solid #e5e7eb;" />
-        
+
         <h3>Add Emergency Contact</h3>
         <form id="addEmergencyForm">
           <div class="form-grid">
@@ -382,10 +439,10 @@
       btn.addEventListener('click', () => {
         document.querySelectorAll('.account-tabs button').forEach(b => b.classList.remove('active'));
         document.querySelectorAll('.tab-content').forEach(tc => tc.classList.remove('active'));
-        
+
         btn.classList.add('active');
         document.getElementById(btn.dataset.tab + '-tab').classList.add('active');
-        
+
         // Load data when tab is opened
         if (btn.dataset.tab === 'pets') loadPets();
         if (btn.dataset.tab === 'emergency') loadEmergencyContacts();
@@ -418,14 +475,14 @@
       e.preventDefault();
       const formData = new FormData(e.target);
       const data = Object.fromEntries(formData);
-      
+
       try {
         const res = await fetch('/api/user/profile', {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(data)
         });
-        
+
         const result = await res.json();
         showMessage('profile', result.ok ? 'Profile updated!' : result.error, result.ok ? 'success' : 'error');
       } catch (err) {
@@ -439,7 +496,7 @@
         const res = await fetch('/api/user/pets');
         const data = await res.json();
         const list = document.getElementById('petsList');
-        
+
         if (data.ok && data.pets.length > 0) {
           list.innerHTML = data.pets.map(pet => `
             <div class="pet-card">
@@ -466,14 +523,14 @@
       e.preventDefault();
       const formData = new FormData(e.target);
       const data = Object.fromEntries(formData);
-      
+
       try {
         const res = await fetch('/api/user/pets', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(data)
         });
-        
+
         const result = await res.json();
         showMessage('pets', result.ok ? 'Pet added!' : result.error, result.ok ? 'success' : 'error');
         if (result.ok) {
@@ -491,7 +548,7 @@
         const res = await fetch('/api/user/emergency-contacts');
         const data = await res.json();
         const list = document.getElementById('emergencyList');
-        
+
         if (data.ok && data.contacts.length > 0) {
           list.innerHTML = data.contacts.map(contact => `
             <div class="pet-card">
@@ -516,14 +573,14 @@
       e.preventDefault();
       const formData = new FormData(e.target);
       const data = Object.fromEntries(formData);
-      
+
       try {
         const res = await fetch('/api/user/emergency-contacts', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(data)
         });
-        
+
         const result = await res.json();
         showMessage('emergency', result.ok ? 'Contact added!' : result.error, result.ok ? 'success' : 'error');
         if (result.ok) {
@@ -535,13 +592,37 @@
       }
     });
 
+    // Delete booking
+    async function deleteBooking(bookingId) {
+      if (!confirm('Are you sure you want to cancel this booking? This action cannot be undone.')) {
+        return;
+      }
+
+      try {
+        const res = await fetch(`/api/user/bookings/${bookingId}`, {
+          method: 'DELETE'
+        });
+        const data = await res.json();
+
+        if (data.ok) {
+          showMessage('bookings', 'Booking cancelled successfully!', 'success');
+          loadBookings();
+        } else {
+          showMessage('bookings', `Error: ${data.error}`, 'error');
+        }
+      } catch (err) {
+        showMessage('bookings', 'Error deleting booking', 'error');
+        console.error(err);
+      }
+    }
+
     // Load bookings
     async function loadBookings() {
       try {
         const res = await fetch('/api/user/bookings');
         const data = await res.json();
         const list = document.getElementById('bookingsList');
-        
+
         if (data.ok && data.bookings.length > 0) {
           list.innerHTML = data.bookings.map(booking => `
             <div class="pet-card">
@@ -554,6 +635,7 @@
                 <div><strong>Status</strong><span class="badge ${booking.status}">${booking.status}</span></div>
                 <div><strong>Total</strong>$${booking.total}</div>
               </div>
+              ${(booking.status === 'pending' || booking.status === 'approved') ? `<button class="btn btn-danger btn-sm" onclick="deleteBooking(${booking.id})">Cancel Booking</button>` : ''}
             </div>
           `).join('');
         } else {
@@ -576,4 +658,5 @@
     loadPets();
   </script>
 </body>
+
 </html>

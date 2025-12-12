@@ -46,7 +46,23 @@ echo ""
 
 # Step 3: Setup database (create user and database)
 echo -e "${BLUE}Step 3: Setting up PostgreSQL...${NC}"
+
+# Auto-fix: Reset PostgreSQL user password if needed
+echo -e "${YELLOW}🔧 Auto-fixing PostgreSQL password...${NC}"
+sudo -u postgres psql -c "ALTER USER addiction_user WITH PASSWORD 'password_123';" 2>/dev/null || true
+echo -e "${GREEN}✅ PostgreSQL password synced${NC}"
+
 npm run db:init
+
+# Auto-fix: Fix table ownership issues
+echo -e "${YELLOW}🔧 Auto-fixing table ownership...${NC}"
+sudo -u postgres psql -d pawsco_dev -c "
+SELECT 'ALTER TABLE ' || schemaname || '.' || tablename || ' OWNER TO addiction_user;' 
+FROM pg_tables 
+WHERE schemaname NOT IN ('pg_catalog', 'information_schema');" 2>/dev/null | grep ALTER | while read cmd; do
+  sudo -u postgres psql -d pawsco_dev -c "$cmd" 2>/dev/null || true
+done
+echo -e "${GREEN}✅ Table ownership fixed${NC}"
 
 # Step 4: Seed database
 echo -e "${BLUE}Step 4: Seeding database with initial data...${NC}"

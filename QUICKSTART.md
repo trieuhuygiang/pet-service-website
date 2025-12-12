@@ -2,93 +2,114 @@
 
 ## Prerequisites
 
-- ✅ Node.js 16+ installed
-- ✅ npm 8+ installed
-- ✅ PostgreSQL installed locally
+- ✅ Node.js 18+ installed
+- ✅ npm 10+ installed
+- ✅ PostgreSQL installed and running locally
 
-## ⚡ Fast Setup (Recommended)
+## 📦 Installing Requirements
 
-Run one command to set up everything:
+### Linux (Ubuntu/Debian)
 
 ```bash
-npm run setup
+# Update package manager
+sudo apt update
+
+# Install Node.js and npm
+sudo apt install nodejs npm
+
+# Install PostgreSQL
+sudo apt install postgresql postgresql-contrib
+
+# Start PostgreSQL service
+sudo systemctl start postgresql
+
+# Verify installation
+node --version
+npm --version
+pg_isready
+```
+
+### macOS
+
+```bash
+# Install Node.js and npm (using Homebrew)
+brew install node
+
+# Install PostgreSQL
+brew install postgresql
+
+# Start PostgreSQL service
+brew services start postgresql
+
+# Verify installation
+node --version
+npm --version
+pg_isready
+```
+
+### Windows
+
+**Option 1: Download Installers**
+- Download Node.js from: https://nodejs.org (LTS version)
+- Download PostgreSQL from: https://www.postgresql.org/download/windows/
+- Run both installers and follow the setup wizard
+
+**Option 2: Using Chocolatey (if installed)**
+```bash
+choco install nodejs postgresql
+```
+
+**Verify Installation (in Command Prompt or PowerShell):**
+```bash
+node --version
+npm --version
+psql --version
+```
+
+---
+
+## ⚡ Fastest Setup (Recommended)
+
+Run one command to set up everything automatically:
+
+```bash
+npm run setup:quick
 ```
 
 This will:
-- Install all dependencies
-- Create `.env` file
-- Create and configure the database
-- Seed initial services
-- Create admin user
+- Install all dependencies (if needed)
+- Create PostgreSQL user (`addiction_user`) and database (`pawsco_dev`)
+- Initialize the database schema
+- Seed initial data (admin account, services, etc.)
 
 Then start the server:
 ```bash
 npm start
 ```
 
-**Admin Credentials:**
+Visit: **http://localhost:3001**
+
+**Default Admin Credentials:**
 - Email: `admin@pawsco.com`
 - Password: `password123`
 
 ---
 
-## 📝 Manual Setup (Alternative)
+## 📝 Alternative: Step-by-Step Setup
 
 If you prefer to set up step by step:
 
-### 1. Install Dependencies
 ```bash
+# 1. Install dependencies
 npm install
-```
 
-### 2. Set Up PostgreSQL Database
-```bash
-# Create the database
-sudo -u postgres psql -c "CREATE DATABASE pawsco_dev OWNER addiction_user;"
+# 2. Create database user and schema
+npm run db:init
 
-# Initialize the schema
-sudo -u postgres psql pawsco_dev < db/schema.sql
+# 3. Seed initial data
+npm run db:seed
 
-# Grant permissions to the user
-sudo -u postgres psql pawsco_dev -c "GRANT ALL PRIVILEGES ON ALL TABLES IN SCHEMA public TO addiction_user; GRANT ALL PRIVILEGES ON ALL SEQUENCES IN SCHEMA public TO addiction_user;"
-
-# Seed initial services
-sudo -u postgres psql pawsco_dev << 'EOF'
-INSERT INTO services (name, description, base_price, duration_minutes) VALUES 
-('Dog Walking', 'Professional dog walking service for your furry friend', 25.00, 30),
-('Pet Sitting', 'In-home pet sitting and care while you are away', 40.00, 60),
-('Pet Grooming', 'Complete grooming service including bath, trim, and nail care', 50.00, 90),
-('Veterinary Visit', 'Companion service for veterinary appointments', 35.00, 120),
-('Training Session', 'One-on-one training session for behavior and obedience', 60.00, 60),
-('Pet Photography', 'Professional photo session for your beloved pet', 75.00, 45);
-EOF
-```
-
-### 3. Create Admin User
-```bash
-# Create admin user
-sudo -u postgres psql pawsco_dev -c "INSERT INTO users (email, password_hash, first_name, last_name, phone, role, created_at, updated_at) VALUES ('admin@pawsco.com', '\$2b\$10\$/IXgi0RfOtHcfPStp2DPMeALXQxwQoa3y/UE65YuvwhtauYmchIHC', 'Admin', 'User', '555-0000', 'admin', NOW(), NOW());"
-```
-
-**Admin Credentials:**
-- Email: `admin@pawsco.com`
-- Password: `password123`
-
-### 4. Configure Environment
-Create a `.env` file in the root directory with:
-```bash
-DB_USER=addiction_user
-DB_PASS=password_123
-DB_NAME=pawsco_dev
-DB_HOST=127.0.0.1
-DB_PORT=5432
-NODE_ENV=development
-PORT=3001
-SESSION_SECRET=your_secret_key_here
-```
-
-### 5. Start the Server
-```bash
+# 4. Start the server
 npm start
 ```
 
@@ -109,16 +130,36 @@ Once the server is running, visit:
 
 | Command | Purpose |
 |---------|---------|
-| `npm run setup` | Complete automated setup (creates DB, seeds data, installs deps) |
-| `npm run db:setup` | Database setup only (creates DB, seeds data) |
+| `npm run setup:quick` | Complete automated setup (recommended) |
+| `npm run db:init` | Initialize database only |
+| `npm run db:seed` | Seed database with initial data |
 | `npm start` | Start the server on http://localhost:3001 |
-| `npm run db:logs` | View database logs |
 | `npm run db:shell` | Access PostgreSQL shell |
 | `npm run db:health` | Check database health |
+| `npm run db:reset` | Reset/reseed the database |
 
 ---
 
 ## Troubleshooting
+
+### Setup Fails - PostgreSQL Not Running
+
+Make sure PostgreSQL is installed and running:
+
+**Linux:**
+```bash
+sudo systemctl start postgresql
+```
+
+**macOS:**
+```bash
+brew services start postgresql
+```
+
+**Check Status:**
+```bash
+pg_isready -h 127.0.0.1 -p 5432
+```
 
 ### Port Already in Use
 ```bash
@@ -130,38 +171,45 @@ kill -9 <PID>
 ```
 
 ### Database Connection Issues
-If you see "permission denied" or "database does not exist" errors:
 
+If you see authentication errors, run the setup again:
 ```bash
-# Create the database (if it doesn't exist)
-sudo -u postgres psql -c "CREATE DATABASE pawsco_dev OWNER addiction_user;"
-
-# Initialize the schema
-sudo -u postgres psql pawsco_dev < db/schema.sql
-
-# Grant permissions
-sudo -u postgres psql pawsco_dev -c "GRANT ALL PRIVILEGES ON ALL TABLES IN SCHEMA public TO addiction_user;"
+npm run db:init
+npm run db:seed
 ```
 
-### Check Database Health
+Or manually create the database:
 ```bash
-curl http://localhost:3001/health/db
+sudo -u postgres psql -c "CREATE USER addiction_user WITH PASSWORD 'password_123';"
+sudo -u postgres psql -c "ALTER USER addiction_user CREATEDB;"
+sudo -u postgres psql -c "CREATE DATABASE pawsco_dev OWNER addiction_user;"
+```
+
+### Reset Everything
+
+Start fresh:
+```bash
+npm run db:reset
 ```
 
 ---
 
 ## Environment Variables
 
+The `.env` file is created automatically with these defaults:
+
 | Variable | Default | Purpose |
 |----------|---------|---------|
-| `NODE_ENV` | `development` | Environment mode |
-| `DB_HOST` | `127.0.0.1` | Database host |
-| `DB_PORT` | `5432` | Database port |
 | `DB_USER` | `addiction_user` | Database user |
 | `DB_PASS` | `password_123` | Database password |
 | `DB_NAME` | `pawsco_dev` | Database name |
+| `DB_HOST` | `127.0.0.1` | Database host |
+| `DB_PORT` | `5432` | Database port |
+| `NODE_ENV` | `development` | Environment mode |
 | `PORT` | `3001` | App server port |
-| `SESSION_SECRET` | required | Session encryption key |
+| `SESSION_SECRET` | auto-generated | Session encryption key |
+
+You can modify these in the `.env` file before running setup.
 
 ---
 
@@ -170,21 +218,31 @@ curl http://localhost:3001/health/db
 ✅ **Authentication**
 - User signup with validation
 - User signin with sessions
-- Password reset with email verification
+- Password management
 
 ✅ **Database**
-- PostgreSQL with proper user permissions
+- Automated PostgreSQL setup
+- Proper user permissions
 - Complete schema with users, pets, bookings, services
 - Emergency contacts and health records
 
 ✅ **Pages**
 - Home page
-- Services, Pricing, FAQ
+- Services & Pricing
 - Account management
 - Appointment booking
-- Payment processing
 - Admin dashboard
 
----
+✅ **Services**
+- Dog Walking
+- Pet Sitting
+- Pet Grooming
+- Veterinary Visits
+- Training Sessions
+- Pet Photography
 
-Happy coding! 🐾
+## Need Help?
+
+For detailed setup instructions, see [SETUP_GUIDE.md](SETUP_GUIDE.md)
+
+For changes made to support this setup, see [DATABASE_SETUP_CHANGES.md](DATABASE_SETUP_CHANGES.md)

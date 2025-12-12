@@ -105,30 +105,91 @@ fi
 $COMPOSE_CMD down 2>/dev/null || true
 echo -e "${GREEN}✅ Cleanup complete${NC}\n"
 
-# ===== 7. Start PostgreSQL container =====
-echo -e "${BLUE}Step 7: Starting PostgreSQL container...${NC}"
-$COMPOSE_CMD up -d postgres
-echo -e "${YELLOW}⏳ Waiting for database to be ready...${NC}"
+# ===== 7. Start PostgreSQL =====
+echo -e "${BLUE}Step 7: Starting PostgreSQL...${NC}"
 
-# Wait for database health check (max 60 seconds)
-MAX_ATTEMPTS=60
-ATTEMPT=0
-while [ $ATTEMPT -lt $MAX_ATTEMPTS ]; do
-    if $COMPOSE_CMD exec -T postgres pg_isready -U pawsco_user &> /dev/null; then
-        echo -e "${GREEN}✅ PostgreSQL is ready!${NC}\n"
-        break
+# Check if PostgreSQL is running locally (not in Docker)
+if pg_isready -h 127.0.0.1 &> /dev/null; then
+    echo -e "${GREEN}✅ PostgreSQL already running locally${NC}\n"
+else
+    # Try to start Docker PostgreSQL
+    echo -e "${YELLOW}PostgreSQL not running locally, starting Docker container...${NC}"
+    $COMPOSE_CMD up -d postgres
+    echo -e "${YELLOW}⏳ Waiting for database to be ready...${NC}"
+
+    # Wait for database health check (max 60 seconds)
+    MAX_ATTEMPTS=60
+    ATTEMPT=0
+    while [ $ATTEMPT -lt $MAX_ATTEMPTS ]; do
+        if $COMPOSE_CMD exec -T postgres pg_isready -U pawsco_user &> /dev/null; then
+            echo -e "${GREEN}✅ PostgreSQL is ready!${NC}\n"
+            break
+        fi
+        ATTEMPT=$((ATTEMPT + 1))
+        echo -n "."
+        sleep 1
+    done
+
+    if [ $ATTEMPT -eq $MAX_ATTEMPTS ]; then
+        echo -e "\n${RED}❌ PostgreSQL failed to start${NC}"
+        echo -e "${YELLOW}Troubleshooting:${NC}"
+        echo "1. Check Docker logs: $COMPOSE_CMD logs postgres"
+        echo "2. Ensure port 5432 is available: lsof -i :5432"
+        exit 1
     fi
-    ATTEMPT=$((ATTEMPT + 1))
-    echo -n "."
-    sleep 1
-done
+fi
 
-if [ $ATTEMPT -eq $MAX_ATTEMPTS ]; then
-    echo -e "\n${RED}❌ PostgreSQL failed to start${NC}"
-    echo -e "${YELLOW}Troubleshooting:${NC}"
-    echo "1. Check Docker logs: $COMPOSE_CMD logs postgres"
-    echo "2. Ensure port 5432 is available: lsof -i :5432"
-    exit 1
+# ===== 7b. Create PostgreSQL user and database (if using local PostgreSQL) =====
+echo -e "${BLUE}Step 7b: Setting up PostgreSQL user and database...${NC}"
+
+# Load .env file to get credentials
+DB_USER=$(grep "DB_USER=" .env | cut -d '=' -f2 | tr -d ' ')
+DB_PASS=$(grep "DB_PASS=" .env | cut -d '=' -f2 | tr -d ' ')
+DB_NAME=$(grep "DB_NAME=" .env | cut -d '=' -f2 | tr -d ' ')
+DB_HOST=$(grep "DB_HOST=" .env | cut -d '=' -f2 | tr -d ' ')
+
+# Default values if not found in .env
+DB_USER=${DB_USER:-addiction_user}
+DB_PASS=${DB_PASS:-password_123}
+DB_NAME=${DB_NAME:-pawsco_dev}
+DB_HOST=${DB_HOST:-127.0.0.1}
+
+# Check if using local PostgreSQL (not Docker)
+if ! docker ps | grep postgres &> /dev/null; then
+    # Using local PostgreSQL, create user and database if they don't exist
+    echo -e "${YELLOW}Using local PostgreSQL, creating user and database...${NC}"
+    
+    # Create user if it doesn't exist
+    sudo -u postgres psql -c "SELECT 1 FROM pg_roles WHERE rolname='$DB_USER';" | grep -q 1 2>/dev/null
+    if [ $? -ne 0 ]; then
+        echo "Creating user: $DB_USER"
+        sudo -u postgres psql -c "CREATE USER $DB_USER WITH PASSWORD '$DB_PASS';"
+        sudo -u postgres psql -c "ALTER USER $DB_USER CREATEDB;"
+        echo -e "${GREEN}✅ User created: $DB_USER${NC}"
+    else
+        echo -e "${GREEN}✅ User already exists: $DB_USER${NC}"
+    fi
+    
+    # Create database if it doesn't exist
+    sudo -u postgres psql -c "SELECT 1 FROM pg_database WHERE datname='$DB_NAME';" | grep -q 1 2>/dev/null
+    if [ $? -ne 0 ]; then
+        echo "Creating database: $DB_NAME"
+        sudo -u postgres psql -c "CREATE DATABASE $DB_NAME OWNER $DB_USER;"
+        echo -e "${GREEN}✅ Database created: $DB_NAME${NC}"
+    else
+        echo -e "${GREEN}✅ Database already exists: $DB_NAME${NC}"
+    fi
+    
+    # Initialize schema
+    echo "Initializing database schema..."
+    PGPASSWORD="$DB_PASS" psql -h "$DB_HOST" -U "$DB_USER" -d "$DB_NAME" -f db/schema.sql &> /dev/null
+    if [ $? -eq 0 ]; then
+        echo -e "${GREEN}✅ Schema initialized${NC}\n"
+    else
+        echo -e "${YELLOW}⚠️  Schema initialization skipped (may already exist)${NC}\n"
+    fi
+else
+    echo -e "${GREEN}✅ Using Docker PostgreSQL${NC}\n"
 fi
 
 # ===== 8. Run database schema and seeding =====

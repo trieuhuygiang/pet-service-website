@@ -51,16 +51,8 @@ router.post('/forgot-password', async (req, res) => {
             [resetTokenHash, expiryTime, user.id]
         );
 
-        // TODO: Send email with reset link
-        // For now, log the reset link (in production, send via email)
-        const resetLink = `${process.env.BASE_URL || 'http://localhost:3001'}/auth/reset-password/${user.id}/${resetToken}`;
-        console.log(`📧 Password reset link for ${email}:`, resetLink);
-        console.log(`⏱️  Link expires in 1 hour`);
-
-        res.render('forgotPassword', {
-            message: 'If an account exists with that email, you will receive a password reset link.',
-            error: null
-        });
+        // Redirect user directly to reset password page
+        res.redirect(`/auth/reset-password/${user.id}/${resetToken}`);
 
     } catch (err) {
         console.error('❌ Forgot password error:', err);
@@ -155,9 +147,9 @@ router.post('/reset-password/:userId/:token', async (req, res) => {
         });
     }
 
-    if (newPassword.length < 6) {
+    if (newPassword.length < 8) {
         return res.render('resetPassword', {
-            error: 'Password must be at least 6 characters',
+            error: 'Password must be at least 8 characters',
             userId: userId,
             token: token
         });

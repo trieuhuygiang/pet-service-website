@@ -80,6 +80,65 @@ router.post('/pets', requireAuth, async (req, res) => {
   }
 });
 
+/* PUT update pet */
+router.put('/pets/:id', requireAuth, async (req, res) => {
+  try {
+    const { petName, species, breed, age, weight, vaccinated } = req.body;
+    const { id } = req.params;
+    const userId = req.session.userId;
+
+    // Check if pet belongs to user
+    const petResult = await pool.query(
+      'SELECT * FROM pets WHERE id = $1 AND user_id = $2',
+      [id, userId]
+    );
+
+    if (petResult.rows.length === 0) {
+      return res.status(404).json({ ok: false, error: 'Pet not found or does not belong to you' });
+    }
+
+    const result = await pool.query(
+      `UPDATE pets 
+       SET name = $1, species = $2, breed = $3, age = $4, weight = $5, vaccinated = $6, updated_at = CURRENT_TIMESTAMP
+       WHERE id = $7 AND user_id = $8
+       RETURNING *;`,
+      [petName, species, breed, age, weight, vaccinated === 'yes', id, userId]
+    );
+
+    res.json({ ok: true, pet: result.rows[0] });
+  } catch (err) {
+    res.status(500).json({ ok: false, error: err.message });
+  }
+});
+
+/* DELETE pet */
+router.delete('/pets/:id', requireAuth, async (req, res) => {
+  try {
+    const { id } = req.params;
+    const userId = req.session.userId;
+
+    // Check if pet belongs to user
+    const petResult = await pool.query(
+      'SELECT * FROM pets WHERE id = $1 AND user_id = $2',
+      [id, userId]
+    );
+
+    if (petResult.rows.length === 0) {
+      return res.status(404).json({ ok: false, error: 'Pet not found or does not belong to you' });
+    }
+
+    await pool.query(
+      'DELETE FROM pets WHERE id = $1',
+      [id]
+    );
+
+    res.json({ ok: true, message: 'Pet deleted successfully' });
+  } catch (err) {
+    console.error('❌ Delete pet error:', err);
+    res.status(500).json({ ok: false, error: err.message });
+  }
+});
+
 /* GET emergency contacts */
 router.get('/emergency-contacts', requireAuth, async (req, res) => {
   try {

@@ -49,10 +49,18 @@
       display: inline-flex;
       align-items: center;
       gap: 0.5rem;
+      cursor: pointer;
+      border: none;
+      transition: background 0.2s ease;
     }
 
     .btn-logout:hover {
       background: #b91c1c;
+      text-decoration: none;
+    }
+
+    .btn-logout:active {
+      transform: scale(0.98);
     }
 
     .account-tabs {

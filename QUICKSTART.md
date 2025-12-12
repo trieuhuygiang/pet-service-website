@@ -73,10 +73,11 @@ psql --version
 Run one command to set up everything automatically:
 
 ```bash
-npm run setup:quick
+npm run setup
 ```
 
 This will:
+- Auto-create `.env` file with default configuration
 - Install all dependencies (if needed)
 - Create PostgreSQL user (`addiction_user`) and database (`pawsco_dev`)
 - Initialize the database schema
@@ -130,7 +131,8 @@ Once the server is running, visit:
 
 | Command | Purpose |
 |---------|---------|
-| `npm run setup:quick` | Complete automated setup (recommended) |
+| `npm run setup` | Complete automated setup (recommended) - creates `.env` and sets up everything |
+| `npm run setup:quick` | Database setup only (requires `.env` to exist) |
 | `npm run db:init` | Initialize database only |
 | `npm run db:seed` | Seed database with initial data |
 | `npm start` | Start the server on http://localhost:3001 |

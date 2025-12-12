@@ -21,6 +21,20 @@ Milestone 2 focuses on front‑end structure and minimal interactivity; Mileston
 
 ---
 
+## ⚡ Quick Start
+
+```bash
+# One-command setup (recommended)
+npm run setup
+
+# Then start the server
+npm start
+```
+
+For detailed setup instructions, see [QUICKSTART.md](QUICKSTART.md)
+
+---
+
 ## Setup Instructions
 
 ### 1. **Repository Setup**

@@ -5,8 +5,8 @@
   "scripts": {
     "start": "node ./bin/www",
     "dev": "nodemon ./bin/www",
-    "setup": "bash scripts/setup.sh",
-    "db:setup": "npm run db:migrate",
+    "setup": "bash scripts/quick-setup.sh",
+    "db:setup": "bash scripts/setup-db.sh",
     "db:start": "echo 'PostgreSQL is running locally - no action needed'",
     "db:stop": "echo 'PostgreSQL is running locally - no action needed'",
     "db:restart": "echo 'PostgreSQL is running locally - no action needed'",

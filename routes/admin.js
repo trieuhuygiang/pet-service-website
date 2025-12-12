@@ -16,17 +16,64 @@ router.get('/login', (req, res) => {
   if (req.session && req.session.adminId) {
     return res.redirect('/admin');
   }
-  
+
   // ✅ DISABLE LAYOUT FOR LOGIN PAGE
-  res.render('admin-login', { 
+  res.render('admin-login', {
     layout: false, // This prevents header/footer
     title: 'Admin Login',
     error: req.query.error || null
   });
 });
 
-/* POST admin login (handled in app.js now) */
-// No need for this route anymore, it's in app.js
+/* POST admin login */
+router.post('/login', async (req, res) => {
+  const { email, password } = req.body;
+
+  console.log(`🔐 Admin login attempt for: ${email}`);
+
+  try {
+    // Query user from database
+    const result = await pool.query(
+      'SELECT id, email, password_hash, first_name, last_name, role FROM users WHERE email = $1',
+      [email]
+    );
+
+    if (result.rows.length === 0) {
+      console.log(`❌ User not found: ${email}`);
+      return res.status(401).json({ ok: false, error: 'Invalid credentials' });
+    }
+
+    const user = result.rows[0];
+
+    // Check if user has admin role
+    if (user.role !== 'admin') {
+      console.log(`❌ User ${email} is not admin (role: ${user.role})`);
+      return res.status(403).json({ ok: false, error: 'Access denied: Not an admin' });
+    }
+
+    // Compare password with bcrypt
+    console.log(`🔐 Comparing password for: ${email}`);
+    const match = await bcrypt.compare(password, user.password_hash);
+
+    if (!match) {
+      console.log(`❌ Invalid password for: ${email}`);
+      return res.status(401).json({ ok: false, error: 'Invalid credentials' });
+    }
+
+    // Set session
+    req.session.adminId = user.id;
+    req.session.adminEmail = user.email;
+    req.session.adminName = `${user.first_name} ${user.last_name}`;
+    req.session.adminRole = user.role;
+
+    console.log(`✅ Admin login successful for: ${email} (ID: ${user.id})`);
+
+    res.json({ ok: true, message: 'Login successful', redirect: '/admin' });
+  } catch (err) {
+    console.error('❌ Admin login error:', err);
+    res.status(500).json({ ok: false, error: 'Server error' });
+  }
+});
 
 /* GET admin logout */
 router.get('/logout', (req, res) => {
@@ -36,7 +83,7 @@ router.get('/logout', (req, res) => {
 
 /* GET admin dashboard (protected) */
 router.get('/', requireAdminAuth, async (req, res) => {
-  res.render('admin', { 
+  res.render('admin', {
     layout: false, // ✅ Also disable layout for admin dashboard
     title: 'Admin Dashboard',
     adminName: req.session.adminName || 'Admin'
@@ -48,6 +95,36 @@ router.get('/services', requireAdminAuth, async (req, res) => {
   try {
     const result = await pool.query('SELECT * FROM services;');
     res.json({ ok: true, count: result.rows.length, services: result.rows });
+  } catch (err) {
+    res.status(500).json({ ok: false, error: err.message });
+  }
+});
+
+/* GET users */
+router.get('/users', requireAdminAuth, async (req, res) => {
+  try {
+    const result = await pool.query(`
+      SELECT id, email, first_name, last_name, phone, role, created_at
+      FROM users
+      ORDER BY created_at DESC;
+    `);
+    res.json({ ok: true, count: result.rows.length, users: result.rows });
+  } catch (err) {
+    res.status(500).json({ ok: false, error: err.message });
+  }
+});
+
+/* GET bookings */
+router.get('/bookings', requireAdminAuth, async (req, res) => {
+  try {
+    const result = await pool.query(`
+      SELECT b.*, u.email AS user_email, s.name AS service_name
+      FROM bookings b
+      JOIN users u ON b.user_id = u.id
+      JOIN services s ON b.service_id = s.id
+      ORDER BY b.booking_date DESC;
+    `);
+    res.json({ ok: true, count: result.rows.length, bookings: result.rows });
   } catch (err) {
     res.status(500).json({ ok: false, error: err.message });
   }
@@ -73,7 +150,7 @@ router.put('/pets/:id', requireAdminAuth, async (req, res) => {
   try {
     const { id } = req.params;
     const { name, species, breed, age, weight, vaccinated, is_primary } = req.body;
-    
+
     const result = await pool.query(
       `UPDATE pets 
        SET name = COALESCE($1, name),
@@ -87,11 +164,11 @@ router.put('/pets/:id', requireAdminAuth, async (req, res) => {
        RETURNING *;`,
       [name, species, breed, age, weight, vaccinated, is_primary, id]
     );
-    
+
     if (result.rows.length === 0) {
       return res.status(404).json({ ok: false, error: 'Pet not found' });
     }
-    
+
     res.json({ ok: true, message: 'Pet updated', pet: result.rows[0] });
   } catch (err) {
     res.status(500).json({ ok: false, error: err.message });
@@ -103,11 +180,11 @@ router.delete('/pets/:id', requireAdminAuth, async (req, res) => {
   try {
     const { id } = req.params;
     const result = await pool.query('DELETE FROM pets WHERE id = $1 RETURNING id;', [id]);
-    
+
     if (result.rows.length === 0) {
       return res.status(404).json({ ok: false, error: 'Pet not found' });
     }
-    
+
     res.json({ ok: true, message: 'Pet deleted' });
   } catch (err) {
     res.status(500).json({ ok: false, error: err.message });
@@ -134,11 +211,11 @@ router.delete('/emergency-contacts/:id', requireAdminAuth, async (req, res) => {
   try {
     const { id } = req.params;
     const result = await pool.query('DELETE FROM emergency_contacts WHERE id = $1 RETURNING id;', [id]);
-    
+
     if (result.rows.length === 0) {
       return res.status(404).json({ ok: false, error: 'Contact not found' });
     }
-    
+
     res.json({ ok: true, message: 'Emergency contact deleted' });
   } catch (err) {
     res.status(500).json({ ok: false, error: err.message });
@@ -166,11 +243,11 @@ router.delete('/health-records/:id', requireAdminAuth, async (req, res) => {
   try {
     const { id } = req.params;
     const result = await pool.query('DELETE FROM health_records WHERE id = $1 RETURNING id;', [id]);
-    
+
     if (result.rows.length === 0) {
       return res.status(404).json({ ok: false, error: 'Record not found' });
     }
-    
+
     res.json({ ok: true, message: 'Health record deleted' });
   } catch (err) {
     res.status(500).json({ ok: false, error: err.message });

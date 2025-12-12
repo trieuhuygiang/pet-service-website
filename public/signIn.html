@@ -1,46 +1,56 @@
 <!DOCTYPE html>
 <html lang="en">
 <!-- <head> -->
-  <meta charset="utf-8" />
-  <meta content="width=device-width, initial-scale=1.0" name="viewport" />
-  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600&family=Roboto+Mono&display=swap" rel="stylesheet" />
-  <link href="stylesheets/main.css" rel="stylesheet" />
-  <script defer src="scripts/main.js"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
-  <title>Sign In | Paws &amp; Company</title>
+<meta charset="utf-8" />
+<meta content="width=device-width, initial-scale=1.0" name="viewport" />
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600&family=Roboto+Mono&display=swap"
+  rel="stylesheet" />
+<link href="stylesheets/main.css" rel="stylesheet" />
+<script defer src="scripts/main.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+<title>Sign In | Paws &amp; Company</title>
 
-  <!-- Inline style for password toggle; move to main.css if desired -->
-  <style>
-    .paws-input-wrapper {
-      position: relative;
-      display: flex;
-      align-items: center;
-    }
-    .paws-input-wrapper .paws-input {
-      width: 100%;
-      padding-right: 2.5rem;
-      box-sizing: border-box;
-    }
-    .paws-pw-toggle {
-      position: absolute;
-      right: 0.75rem;
-      background: transparent;
-      border: none;
-      color: #777;
-      font-size: 1rem;
-      cursor: pointer;
-      padding: 0;
-      line-height: 1;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      height: 1.5rem;
-      width: 1.5rem;
-    }
-    .paws-pw-toggle:hover { color: #333; }
-    .paws-pw-toggle:focus { outline: none; color: var(--accent-color, #2a7ae2); }
-  </style>
+<!-- Inline style for password toggle; move to main.css if desired -->
+<style>
+  .paws-input-wrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+
+  .paws-input-wrapper .paws-input {
+    width: 100%;
+    padding-right: 2.5rem;
+    box-sizing: border-box;
+  }
+
+  .paws-pw-toggle {
+    position: absolute;
+    right: 0.75rem;
+    background: transparent;
+    border: none;
+    color: #777;
+    font-size: 1rem;
+    cursor: pointer;
+    padding: 0;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 1.5rem;
+    width: 1.5rem;
+  }
+
+  .paws-pw-toggle:hover {
+    color: #333;
+  }
+
+  .paws-pw-toggle:focus {
+    outline: none;
+    color: var(--accent-color, #2a7ae2);
+  }
+</style>
 <!-- </head> -->
 
 <body>
@@ -72,16 +82,17 @@
       <form id="signinForm" novalidate>
         <div class="paws-form-group">
           <label for="email">Email</label>
-          <input autocomplete="email" class="paws-input" id="email" name="email"
-                 placeholder="you@example.com" required type="email" />
+          <input autocomplete="email" class="paws-input" id="email" name="email" placeholder="you@example.com" required
+            type="email" />
         </div>
 
         <div class="paws-form-group paws-pw-wrap">
           <label for="password">Password</label>
           <div class="paws-input-wrapper">
-            <input autocomplete="current-password" class="paws-input" id="password" minlength="6"
-                   name="password" placeholder="Your password" required type="password" />
-            <button aria-controls="password" aria-pressed="false" class="paws-pw-toggle" type="button" aria-label="Show password">
+            <input autocomplete="current-password" class="paws-input" id="password" minlength="6" name="password"
+              placeholder="Your password" required type="password" />
+            <button aria-controls="password" aria-pressed="false" class="paws-pw-toggle" type="button"
+              aria-label="Show password">
               <i class="fa-regular fa-eye"></i>
             </button>
           </div>
@@ -93,7 +104,7 @@
             <span class="paws-toggle"></span><span>Keep me signed in</span>
           </label>
 
-          <a aria-label="Forgot password" class="paws-forgot-link" href="resetpassword.html">Forgot password?</a>
+          <a aria-label="Forgot password" class="paws-forgot-link" href="/auth/forgot-password">Forgot password?</a>
         </div>
 
         <!-- <button class="paws-btn-primary" type="submit">
@@ -185,12 +196,12 @@
 
         // if (res.ok) {
         //   showMessage('✅ Login successful! Redirecting...', 'success');
-          
+
         //   // Store user info in sessionStorage for navigation update
         //   sessionStorage.setItem('userLoggedIn', 'true');
         //   sessionStorage.setItem('userEmail', data.user.email);
         //   sessionStorage.setItem('userName', data.user.firstName || 'User');
-          
+
         //   // Redirect based on role
         //   setTimeout(() => {
         //     window.location.href = data.redirect || '/account.html';
@@ -198,17 +209,17 @@
         // }
         if (res.ok) {
           showMessage('✅ Login successful! Redirecting...', 'success');
-          
+
           // ✅ STORE ALL USER INFO
           sessionStorage.setItem('userLoggedIn', 'true');
           sessionStorage.setItem('userId', data.user.id);
           sessionStorage.setItem('userEmail', data.user.email);
           sessionStorage.setItem('userName', data.user.firstName || 'User');
           sessionStorage.setItem('userRole', data.user.role);
-          
+
           // ✅ TRIGGER HEADER UPDATE
           window.dispatchEvent(new Event('user-login'));
-          
+
           // Redirect based on role
           setTimeout(() => {
             window.location.href = data.redirect || '/index.html';
@@ -268,4 +279,5 @@
   <script src="scripts/auth.js"></script>
   <script src="scripts/main.js"></script>
 </body>
+
 </html>

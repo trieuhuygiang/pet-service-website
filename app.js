@@ -20,6 +20,7 @@ var adminRouter = require('./routes/admin');
 
 // ADD AUTH ROUTES
 var authRouter = require('./routes/auth');
+var passwordResetRouter = require('./routes/passwordReset');
 
 // account page routes
 var accountRouter = require('./routes/account');
@@ -77,61 +78,10 @@ app.use('/api/pets', adminRouter);
 
 // REGISTER AUTH ROUTES (BEFORE /auth/login in app.js)
 app.use('/auth', authRouter);
+app.use('/auth', passwordResetRouter);
 
 //
 app.use('/api/user', accountRouter);
-
-//-------------------------------------------------//
-// ADD AUTH LOGIN ROUTE HERE (BEFORE everything)
-app.post('/auth/login', async (req, res) => {
-  const { email, password } = req.body;
-
-  console.log(`🔐 Login attempt for: ${email}`); // Debug log
-
-  try {
-    // Query user from database
-    const result = await pool.query(
-      'SELECT id, email, password_hash, first_name, last_name, role FROM users WHERE email = $1',
-      [email]
-    );
-
-    if (result.rows.length === 0) {
-      console.log(`❌ User not found: ${email}`);
-      return res.status(401).json({ ok: false, error: 'Invalid credentials' });
-    }
-
-    const user = result.rows[0];
-
-    // ✅ CHECK IF USER HAS ADMIN ROLE
-    if (user.role !== 'admin') {
-      console.log(`❌ User ${email} is not admin (role: ${user.role})`);
-      return res.status(403).json({ ok: false, error: 'Access denied: Not an admin' });
-    }
-
-    // ✅ COMPARE PASSWORD WITH BCRYPT (10 rounds were used during hashing)
-    console.log(`🔐 Comparing password for: ${email}`);
-    const match = await bcrypt.compare(password, user.password_hash);
-
-    if (!match) {
-      console.log(`❌ Invalid password for: ${email}`);
-      return res.status(401).json({ ok: false, error: 'Invalid credentials' });
-    }
-
-    // ✅ SET SESSION
-    req.session.adminId = user.id;
-    req.session.adminEmail = user.email;
-    req.session.adminName = `${user.first_name} ${user.last_name}`;
-    req.session.adminRole = user.role;
-
-    console.log(`✅ Login successful for: ${email} (ID: ${user.id})`);
-
-    res.json({ ok: true, message: 'Login successful', redirect: '/admin' });
-  } catch (err) {
-    console.error('❌ Login error:', err);
-    res.status(500).json({ ok: false, error: 'Server error' });
-  }
-});
-//------------------------//
 
 app.use(express.static(path.join(__dirname, 'public')));
 

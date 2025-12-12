@@ -21,6 +21,8 @@ CREATE TABLE users (
   state VARCHAR(2),
   zip_code VARCHAR(10),
   role VARCHAR(50) DEFAULT 'user',
+  reset_token VARCHAR(255),
+  reset_token_expiry TIMESTAMP,
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );

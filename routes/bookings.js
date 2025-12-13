@@ -19,6 +19,24 @@ router.post('/', async (req, res, next) => {
       return res.status(400).json({ ok: false, error: 'Missing required fields' });
     }
 
+    // Validate service exists
+    const serviceCheck = await pool.query('SELECT id FROM services WHERE id = $1', [service_id]);
+    if (serviceCheck.rows.length === 0) {
+      return res.status(400).json({ ok: false, error: 'Invalid service ID' });
+    }
+
+    // Validate addon IDs if provided
+    if (addons && Array.isArray(addons) && addons.length > 0) {
+      const addonIds = addons.map(a => a.id);
+      const addonCheck = await pool.query(
+        `SELECT id FROM service_addons WHERE id = ANY($1)`,
+        [addonIds]
+      );
+      if (addonCheck.rows.length !== addonIds.length) {
+        return res.status(400).json({ ok: false, error: 'Invalid addon ID detected' });
+      }
+    }
+
     // Start transaction
     await pool.query('BEGIN');
 

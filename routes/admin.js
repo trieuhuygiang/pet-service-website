@@ -100,6 +100,26 @@ router.get('/services', requireAdminAuth, async (req, res) => {
   }
 });
 
+/* GET services (public - for booking form) */
+router.get('/public/services', async (req, res) => {
+  try {
+    const result = await pool.query('SELECT id, name, base_price as price FROM services ORDER BY id;');
+    res.json({ ok: true, services: result.rows });
+  } catch (err) {
+    res.status(500).json({ ok: false, error: err.message });
+  }
+});
+
+/* GET add-ons (public - for booking form) */
+router.get('/public/addons', async (req, res) => {
+  try {
+    const result = await pool.query('SELECT id, name, price FROM service_addons ORDER BY id;');
+    res.json({ ok: true, addons: result.rows });
+  } catch (err) {
+    res.status(500).json({ ok: false, error: err.message });
+  }
+});
+
 /* GET bookings */
 router.get('/bookings', requireAdminAuth, async (req, res) => {
   try {

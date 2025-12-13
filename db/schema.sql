@@ -4,6 +4,7 @@ DROP TABLE IF EXISTS health_records CASCADE;
 DROP TABLE IF EXISTS emergency_contacts CASCADE;
 DROP TABLE IF EXISTS booking_addons CASCADE;
 DROP TABLE IF EXISTS bookings CASCADE;
+DROP TABLE IF EXISTS service_addons CASCADE;
 DROP TABLE IF EXISTS pets CASCADE;
 DROP TABLE IF EXISTS services CASCADE;
 DROP TABLE IF EXISTS users CASCADE;
@@ -48,6 +49,15 @@ CREATE TABLE services (
   description TEXT,
   base_price DECIMAL(10,2) NOT NULL,
   duration_minutes INTEGER,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Service Add-ons table
+CREATE TABLE service_addons (
+  id SERIAL PRIMARY KEY,
+  name VARCHAR(100) NOT NULL,
+  price DECIMAL(10,2) NOT NULL,
+  description TEXT,
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 

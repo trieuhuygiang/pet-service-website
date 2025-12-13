@@ -165,6 +165,26 @@ async function seed() {
     }
     console.log(`✓ ${services.length} services created`);
 
+    // Seed service add-ons
+    const addons = [
+      ['De-shedding', 10.00, 'Professional de-shedding treatment'],
+      ['Nail Trim', 12.00, 'Professional nail trimming'],
+      ['Teeth Cleaning', 15.00, 'Professional teeth cleaning'],
+      ['Flea & Tick Treatment', 20.00, 'Flea and tick prevention treatment'],
+      ['Gland Expression', 8.00, 'Anal gland expression service']
+    ];
+
+    const addonIds = [];
+    for (const [name, price, desc] of addons) {
+      const res = await pool.query(
+        `INSERT INTO service_addons (name, price, description)
+         VALUES ($1, $2, $3) RETURNING id;`,
+        [name, price, desc]
+      );
+      addonIds.push(res.rows[0].id);
+    }
+    console.log(`✓ ${addons.length} add-ons created`);
+
     // Seed pets
     const petResult = await pool.query(
       `INSERT INTO pets (user_id, name, species, breed, age, weight, vaccinated, is_primary)  -- ✅ ADD is_primary
@@ -190,6 +210,7 @@ async function seed() {
     console.log('📊 Summary:');
     console.log(`   • Users: 1 (admin)`);
     console.log(`   • Services: ${services.length}`);
+    console.log(`   • Add-ons: ${addons.length}`);
     console.log(`   • Pets: 1`);
     console.log(`   • Bookings: 1\n`);
 

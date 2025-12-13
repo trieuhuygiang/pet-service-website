@@ -120,9 +120,7 @@
             <div class="paws-form-group">
               <label for="addons">Add‑ons</label>
               <div class="paws-checkbox-list" id="addons">
-                <label><input type="checkbox" value="10" data-label="De‑shedding (+$10)"> De‑shedding</label>
-                <label><input type="checkbox" value="12" data-label="Nail trim (+$12)"> Nail trim</label>
-                <label><input type="checkbox" value="15" data-label="Teeth cleaning (+$15)"> Teeth cleaning</label>
+                <!-- Addons will be loaded here dynamically -->
               </div>
             </div>
 
@@ -172,15 +170,80 @@
   </main>
 
   <script>
-    // === Small enhancements: min date, price estimate, and simple validation hints ===
-    (function () {
-      const $ = (s, r = document) => r.querySelector(s);
-      const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+    // === Global references and utilities ===
+    const $ = (s, r = document) => r.querySelector(s);
+    const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+
+    // Define calc function globally so it can be called from loadAddons
+    let calc;
+
+    // === Load services and addons from API ===
+    async function loadServices() {
+      try {
+        const response = await fetch('/api/admin/public/services');
+        const result = await response.json();
+        if (result.ok && result.services) {
+          const serviceSelect = document.getElementById('service');
+          serviceSelect.innerHTML = '<option value="" data-price="0" selected>(select)</option>';
+          
+          // Store service data globally for later use
+          window.servicesData = {};
+          result.services.forEach(service => {
+            const option = document.createElement('option');
+            option.value = service.id;
+            option.dataset.price = service.price;
+            option.textContent = `${service.name} — $${parseFloat(service.price).toFixed(2)}`;
+            serviceSelect.appendChild(option);
+            window.servicesData[service.id] = service;
+          });
+        }
+      } catch (error) {
+        console.error('Error loading services:', error);
+      }
+    }
+
+    async function loadAddons() {
+      try {
+        const response = await fetch('/api/admin/public/addons');
+        const result = await response.json();
+        if (result.ok && result.addons) {
+          const addonsWrap = document.getElementById('addons');
+          addonsWrap.innerHTML = '';
+          
+          // Store addon data globally
+          window.addonsData = {};
+          result.addons.forEach(addon => {
+            window.addonsData[addon.id] = addon;
+            
+            const label = document.createElement('label');
+            const checkbox = document.createElement('input');
+            checkbox.type = 'checkbox';
+            checkbox.value = addon.id;
+            checkbox.dataset.price = addon.price;
+            checkbox.dataset.addonId = addon.id;
+            
+            label.appendChild(checkbox);
+            label.appendChild(document.createTextNode(` ${addon.name} (+$${parseFloat(addon.price).toFixed(2)})`));
+            addonsWrap.appendChild(label);
+          });
+          
+          // Re-attach event listener now that addons are loaded
+          const addonsWrapEl = document.getElementById('addons');
+          addonsWrapEl.addEventListener('change', calc);
+          // Recalculate after loading
+          calc();
+        }
+      } catch (error) {
+        console.error('Error loading addons:', error);
+      }
+    }
+
+    // Initialize when page loads
+    document.addEventListener('DOMContentLoaded', () => {
       const service = $("#service");
       const estBase = $("#estBase");
       const estAdd = $("#estAddons");
       const estTotal = $("#estTotal");
-      const addonsWrap = $("#addons");
       const date = $("#date");
       const form = $("#bookingForm");
       const hint = $("#formHint");
@@ -191,17 +254,17 @@
       const min = today.getFullYear() + "-" + pad(today.getMonth() + 1) + "-" + pad(today.getDate());
       date.min = min;
 
-      // 2) Estimate calculator
-      function calc() {
+      // 2) Estimate calculator - define calc function here
+      calc = function() {
         const opt = service.selectedOptions[0];
         const base = (opt && opt.value) ? Number(opt.dataset.price || 0) : 0;
-        const add = $$("#addons input:checked").reduce((s, el) => s + Number(el.value || 0), 0);
-        estBase.textContent = "$" + base;
-        estAdd.textContent = "$" + add;
-        estTotal.textContent = "$" + (base + add);
-      }
+        const add = $$("#addons input:checked").reduce((s, el) => s + Number(el.dataset.price || 0), 0);
+        estBase.textContent = "$" + base.toFixed(2);
+        estAdd.textContent = "$" + add.toFixed(2);
+        estTotal.textContent = "$" + (base + add).toFixed(2);
+      };
+      
       service.addEventListener("change", calc);
-      addonsWrap.addEventListener("change", calc);
       calc();
 
       // 3) Submit booking to backend
@@ -222,20 +285,25 @@
 
           // Get form data
           const formData = new FormData(form);
+          const serviceId = parseInt(formData.get('service'));
           const serviceOption = service.selectedOptions[0];
-          const serviceId = getServiceId(formData.get('service'));
-          const serviceName = serviceOption?.textContent || 'Unknown Service';
+          const serviceName = serviceOption?.textContent?.split(' — ')[0] || 'Unknown Service';
 
-          // Get selected addons
-          const selectedAddons = Array.from(document.querySelectorAll('#addons input:checked')).map(addon => ({
-            id: addon.value,
-            price: parseFloat(addon.value),
-            name: addon.getAttribute('data-label') || addon.nextElementSibling?.textContent
-          }));
+          // Get selected addons with correct structure
+          const selectedAddons = Array.from(document.querySelectorAll('#addons input:checked')).map(addon => {
+            const addonId = parseInt(addon.value);
+            const addonData = window.addonsData[addonId];
+            return {
+              id: addonId,
+              name: addonData.name,
+              price: addonData.price
+            };
+          });
 
           // Calculate totals
-          const subtotal = parseFloat(serviceOption?.dataset.price || 0) +
-            selectedAddons.reduce((sum, addon) => sum + addon.price, 0);
+          const basePrice = parseFloat(serviceOption?.dataset.price || 0);
+          const addonTotal = selectedAddons.reduce((sum, addon) => sum + parseFloat(addon.price), 0);
+          const subtotal = basePrice + addonTotal;
           const tax = subtotal * 0.08; // 8% tax
           const total = subtotal + tax;
 
@@ -288,18 +356,6 @@
         }
       });
 
-      // Helper function to map service names to IDs
-      function getServiceId(serviceName) {
-        const serviceMap = {
-          'grooming': 1,
-          'boarding': 2,
-          'daycare': 3,
-          'training': 4,
-          'walking': 5
-        };
-        return serviceMap[serviceName] || 1;
-      }
-
       // 4) Mobile nav toggle
       const burger = document.querySelector(".paws-nav-toggle");
       const menu = document.getElementById("site-menu");
@@ -309,7 +365,11 @@
           burger.setAttribute("aria-expanded", String(open));
         });
       }
-    })();
+
+      // Load services and addons after everything is set up
+      loadServices();
+      loadAddons();
+    });
   </script>
 </body>
 

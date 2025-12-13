@@ -185,7 +185,7 @@
         if (result.ok && result.services) {
           const serviceSelect = document.getElementById('service');
           serviceSelect.innerHTML = '<option value="" data-price="0" selected>(select)</option>';
-          
+
           // Store service data globally for later use
           window.servicesData = {};
           result.services.forEach(service => {
@@ -209,24 +209,24 @@
         if (result.ok && result.addons) {
           const addonsWrap = document.getElementById('addons');
           addonsWrap.innerHTML = '';
-          
+
           // Store addon data globally
           window.addonsData = {};
           result.addons.forEach(addon => {
             window.addonsData[addon.id] = addon;
-            
+
             const label = document.createElement('label');
             const checkbox = document.createElement('input');
             checkbox.type = 'checkbox';
             checkbox.value = addon.id;
             checkbox.dataset.price = addon.price;
             checkbox.dataset.addonId = addon.id;
-            
+
             label.appendChild(checkbox);
             label.appendChild(document.createTextNode(` ${addon.name} (+$${parseFloat(addon.price).toFixed(2)})`));
             addonsWrap.appendChild(label);
           });
-          
+
           // Re-attach event listener now that addons are loaded
           const addonsWrapEl = document.getElementById('addons');
           addonsWrapEl.addEventListener('change', calc);
@@ -255,7 +255,7 @@
       date.min = min;
 
       // 2) Estimate calculator - define calc function here
-      calc = function() {
+      calc = function () {
         const opt = service.selectedOptions[0];
         const base = (opt && opt.value) ? Number(opt.dataset.price || 0) : 0;
         const add = $$("#addons input:checked").reduce((s, el) => s + Number(el.dataset.price || 0), 0);
@@ -263,7 +263,7 @@
         estAdd.textContent = "$" + add.toFixed(2);
         estTotal.textContent = "$" + (base + add).toFixed(2);
       };
-      
+
       service.addEventListener("change", calc);
       calc();
 

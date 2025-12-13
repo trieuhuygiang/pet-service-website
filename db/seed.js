@@ -109,7 +109,7 @@ async function seed() {
     console.log('📄 Reading schema.sql...');
     const schemaPath = path.join(__dirname, 'schema.sql');
     const schema = fs.readFileSync(schemaPath, 'utf8');
-    
+
     console.log('🔨 Creating database schema...');
     await pool.query(schema);
     console.log('✓ Schema created');
@@ -121,7 +121,7 @@ async function seed() {
     // *** IMPORTANT: HASH PASSWORD WITH BCRYPT (10 ROUNDS) *** 
     console.log('🔐 Hashing admin password with bcrypt (10 rounds)...');
     const hashedPassword = await bcrypt.hash(adminPassword, 10);
-    
+
     console.log(`✅ Password hashed successfully`);
     console.log(`   Plain text:  ${adminPassword}`);
     console.log(`   Bcrypt hash: ${hashedPassword.substring(0, 30)}...`);
@@ -134,9 +134,9 @@ async function seed() {
        RETURNING id, email, role;`,
       [adminEmail, hashedPassword, 'Admin', 'User', '(555) 123-4567', 'San Francisco', 'CA', 'admin']
     );
-    
+
     const adminId = adminResult.rows[0].id;
-    
+
     console.log('\n✅ Admin user created:');
     console.log(`   ID:       ${adminId}`);
     console.log(`   Email:    ${adminEmail}`);

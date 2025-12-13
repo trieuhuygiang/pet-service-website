@@ -174,8 +174,9 @@ router.post('/emergency-contacts', requireAuth, async (req, res) => {
 /* GET user's bookings */
 router.get('/bookings', requireAuth, async (req, res) => {
   try {
-    const result = await pool.query(
-      `SELECT b.*, s.name as service_name, p.name as pet_name
+    // Get bookings with service and pet details
+    const bookingsResult = await pool.query(
+      `SELECT b.*, s.name as service_name, s.base_price as service_price, p.name as pet_name
        FROM bookings b
        JOIN services s ON b.service_id = s.id
        JOIN pets p ON b.pet_id = p.id
@@ -184,7 +185,21 @@ router.get('/bookings', requireAuth, async (req, res) => {
       [req.session.userId]
     );
 
-    res.json({ ok: true, bookings: result.rows });
+    const bookings = bookingsResult.rows;
+
+    // For each booking, get the add-ons
+    for (let booking of bookings) {
+      const addonsResult = await pool.query(
+        `SELECT sa.id, sa.name, ba.price_at_purchase
+         FROM booking_addons ba
+         JOIN service_addons sa ON ba.addon_id = sa.id
+         WHERE ba.booking_id = $1;`,
+        [booking.id]
+      );
+      booking.addons = addonsResult.rows;
+    }
+
+    res.json({ ok: true, bookings: bookings });
   } catch (err) {
     res.status(500).json({ ok: false, error: err.message });
   }

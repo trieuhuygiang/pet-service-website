@@ -700,7 +700,17 @@
                 <div><strong>Time</strong>${booking.booking_time}</div>
                 <div><strong>Pet</strong>${booking.pet_name}</div>
                 <div><strong>Status</strong><span class="badge ${booking.status}">${booking.status}</span></div>
-                <div><strong>Total</strong>$${booking.total}</div>
+              </div>
+              ${booking.addons && booking.addons.length > 0 ? `
+                <div style="margin-top: 1rem; padding-top: 1rem; border-top: 1px solid #e5e7eb;">
+                  <strong style="display: block; margin-bottom: 0.5rem;">Add-ons:</strong>
+                  <ul style="margin: 0; padding-left: 1.5rem; font-size: 0.95rem;">
+                    ${booking.addons.map(addon => `<li>${addon.name} - $${parseFloat(addon.price_at_purchase).toFixed(2)}</li>`).join('')}
+                  </ul>
+                </div>
+              ` : ''}
+              <div style="margin-top: 1rem; padding-top: 1rem; border-top: 1px solid #e5e7eb;">
+                <strong>Total: $${parseFloat(booking.total).toFixed(2)}</strong>
               </div>
               ${(booking.status === 'pending' || booking.status === 'approved') ? `<button class="btn btn-danger btn-sm" onclick="deleteBooking(${booking.id})">Cancel Booking</button>` : ''}
             </div>

@@ -539,24 +539,27 @@
     // Edit pet
     async function editPet(petId) {
       const petName = prompt('Enter new pet name:');
-      if (!petName) return;
+      if (!petName || petName.trim() === '') return;
 
       try {
         const res = await fetch(`/api/user/pets/${petId}`, {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ petName })
+          body: JSON.stringify({ 
+            name: petName.trim(),
+            petName: petName.trim()
+          })
         });
         const data = await res.json();
 
         if (data.ok) {
-          showMessage('pets', 'Pet updated!', 'success');
+          showMessage('pets', '✅ Pet updated!', 'success');
           loadPets();
         } else {
-          showMessage('pets', `Error: ${data.error}`, 'error');
+          showMessage('pets', `❌ Error: ${data.error}`, 'error');
         }
       } catch (err) {
-        showMessage('pets', 'Error updating pet', 'error');
+        showMessage('pets', '❌ Error updating pet', 'error');
         console.error(err);
       }
     }

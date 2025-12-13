@@ -83,9 +83,12 @@ router.post('/pets', requireAuth, async (req, res) => {
 /* PUT update pet */
 router.put('/pets/:id', requireAuth, async (req, res) => {
   try {
-    const { petName, species, breed, age, weight, vaccinated } = req.body;
+    const { name, petName, species, breed, age, weight, vaccinated } = req.body;
     const { id } = req.params;
     const userId = req.session.userId;
+    
+    // Accept both 'name' and 'petName' for flexibility
+    const petNameValue = name || petName;
 
     // Check if pet belongs to user
     const petResult = await pool.query(
@@ -99,10 +102,10 @@ router.put('/pets/:id', requireAuth, async (req, res) => {
 
     const result = await pool.query(
       `UPDATE pets 
-       SET name = $1, species = $2, breed = $3, age = $4, weight = $5, vaccinated = $6, updated_at = CURRENT_TIMESTAMP
+       SET name = $1, species = $2, breed = $3, age = $4, weight = $5, vaccinated = $6
        WHERE id = $7 AND user_id = $8
        RETURNING *;`,
-      [petName, species, breed, age, weight, vaccinated === 'yes', id, userId]
+      [petNameValue, species, breed, age, weight, vaccinated === 'yes' || vaccinated === true, id, userId]
     );
 
     res.json({ ok: true, pet: result.rows[0] });

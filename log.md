@@ -436,3 +436,86 @@ bash /tmp/test_payment_simple.sh
 ```
 Add payment system: users can pay approved bookings, admins see payment status
 ```
+
+---
+
+## Authentication Requirement for Appointment Booking (December 13, 2025)
+
+### 🔐 Feature Overview
+Only authenticated (logged-in) users can access the appointment booking page. Unauthenticated users are automatically redirected to the sign-in page.
+
+**Behavior:**
+1. Unauthenticated user tries to access `/appointmentForbooking.html`
+2. JavaScript on page load fetches `/api/user/profile`
+3. If API returns 401 Unauthorized → Redirect to `/signIn.html?redirect=/appointmentForbooking.html`
+4. User logs in → Automatically redirected back to appointment booking page
+5. User can now access full booking form and create appointments
+
+### 🔧 Implementation
+
+**File Modified:** [public/appointmentForbooking.html](public/appointmentForbooking.html#L242-L256)
+
+**Authentication Check:**
+```javascript
+document.addEventListener('DOMContentLoaded', async () => {
+  // Check if user is authenticated
+  try {
+    const userResponse = await fetch('/api/user/profile');
+    if (!userResponse.ok) {
+      // User is not logged in, redirect to sign in page
+      window.location.href = '/signIn.html?redirect=/appointmentForbooking.html';
+      return;
+    }
+  } catch (error) {
+    // Error checking auth, redirect to sign in
+    window.location.href = '/signIn.html?redirect=/appointmentForbooking.html';
+    return;
+  }
+
+  // ... rest of appointment form code only loads if authenticated
+});
+```
+
+### ✔️ Verification Results
+
+**Test Command:**
+```bash
+bash /tmp/test_appointment_auth.sh
+```
+
+**Test Results:**
+```
+✅ Unauthenticated users cannot make appointments
+✅ Authentication check happens on page load
+✅ Redirects to login page if not authenticated
+✅ Authenticated users can access appointment form
+✅ Services and addons APIs work correctly
+```
+
+**Detailed Test Results:**
+1. ✅ Unauthenticated user accesses appointment page → Gets redirected to login
+2. ✅ User signs up with new account
+3. ✅ Authenticated user can now access appointment booking form
+4. ✅ Services API loads successfully for authenticated users
+5. ✅ Addons API loads successfully for authenticated users
+
+### 🔄 User Flow
+
+**Before:** Anyone could access the appointment page
+**After:** 
+- Unauthenticated → Redirect to Sign In
+- Sign In/Sign Up → Automatic redirect back to appointment booking
+- Authenticated → Full access to appointment form
+
+### 📋 Security Notes
+
+- Authentication check happens on page load (before form is usable)
+- Uses existing `/api/user/profile` endpoint which requires session auth
+- Graceful error handling for network issues (redirects to login)
+- Works with both user sign-in and sign-up flows
+- Preserves redirect parameter to return user after authentication
+
+### Commit
+```
+Require authentication for appointment booking - unauthenticated users redirected to login
+```

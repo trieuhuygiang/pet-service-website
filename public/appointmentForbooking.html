@@ -55,39 +55,54 @@
           <!-- Pet -->
           <fieldset class="paws-fieldset">
             <legend>Pet information</legend>
-            <div class="grid-3">
-              <div class="paws-form-group">
-                <label for="petName">Pet name</label>
-                <input id="petName" name="petName" type="text" class="paws-input" placeholder="Luna" required>
-              </div>
-              <div class="paws-form-group">
-                <label for="species">Species</label>
-                <select id="species" name="species" class="paws-input">
-                  <option>Dog</option>
-                  <option>Cat</option>
-                  <option>Other</option>
+            <div class="paws-form-group">
+              <label for="petSelect">Select pet</label>
+              <div style="display: flex; gap: 10px;">
+                <select id="petSelect" name="petSelect" class="paws-input" style="flex: 1;">
+                  <option value="">-- Choose from my pets --</option>
                 </select>
+                <button type="button" id="addNewPetBtn" class="paws-btn-outline"
+                  style="padding: 10px 16px; font-size: 13px;">+ New Pet</button>
               </div>
-              <div class="paws-form-group">
-                <label for="breed">Breed</label>
-                <input id="breed" name="breed" type="text" class="paws-input" placeholder="Golden Retriever">
-              </div>
+              <p id="petHint" style="font-size: 12px; color: #666; margin-top: 6px;"></p>
             </div>
-            <div class="grid-3">
-              <div class="paws-form-group">
-                <label for="age">Age</label>
-                <input id="age" name="age" type="number" min="0" step="0.5" class="paws-input" placeholder="3">
+
+            <!-- Pet Form Section (shown when no pet selected or adding new) -->
+            <div id="petFormSection" style="display: none;">
+              <div class="grid-3">
+                <div class="paws-form-group">
+                  <label for="petName">Pet name</label>
+                  <input id="petName" name="petName" type="text" class="paws-input" placeholder="Luna">
+                </div>
+                <div class="paws-form-group">
+                  <label for="species">Species</label>
+                  <select id="species" name="species" class="paws-input">
+                    <option>Dog</option>
+                    <option>Cat</option>
+                    <option>Other</option>
+                  </select>
+                </div>
+                <div class="paws-form-group">
+                  <label for="breed">Breed</label>
+                  <input id="breed" name="breed" type="text" class="paws-input" placeholder="Golden Retriever">
+                </div>
               </div>
-              <div class="paws-form-group">
-                <label for="weight">Weight (lb)</label>
-                <input id="weight" name="weight" type="number" min="0" step="0.1" class="paws-input" placeholder="28">
-              </div>
-              <div class="paws-form-group">
-                <label for="vaccinated">Vaccinated</label>
-                <select id="vaccinated" name="vaccinated" class="paws-input">
-                  <option>Yes</option>
-                  <option>No</option>
-                </select>
+              <div class="grid-3">
+                <div class="paws-form-group">
+                  <label for="age">Age</label>
+                  <input id="age" name="age" type="number" min="0" step="0.5" class="paws-input" placeholder="3">
+                </div>
+                <div class="paws-form-group">
+                  <label for="weight">Weight (lb)</label>
+                  <input id="weight" name="weight" type="number" min="0" step="0.1" class="paws-input" placeholder="28">
+                </div>
+                <div class="paws-form-group">
+                  <label for="vaccinated">Vaccinated</label>
+                  <select id="vaccinated" name="vaccinated" class="paws-input">
+                    <option>Yes</option>
+                    <option>No</option>
+                  </select>
+                </div>
               </div>
             </div>
           </fieldset>
@@ -240,13 +255,23 @@
 
     // Initialize when page loads
     document.addEventListener('DOMContentLoaded', async () => {
-      // Check if user is authenticated
+      // Check if user is authenticated and load profile
+      let userProfile = null;
       try {
         const userResponse = await fetch('/api/user/profile');
         if (!userResponse.ok) {
           // User is not logged in, redirect to sign in page
           window.location.href = '/signIn.html?redirect=/appointmentForbooking.html';
           return;
+        }
+        userProfile = await userResponse.json();
+
+        // Auto-fill owner information from profile
+        if (userProfile.ok) {
+          document.getElementById('ownerName').value = userProfile.name || '';
+          document.getElementById('ownerEmail').value = userProfile.email || '';
+          document.getElementById('ownerPhone').value = userProfile.phone || '';
+          document.getElementById('zip').value = userProfile.zip_code || '';
         }
       } catch (error) {
         // Error checking auth, redirect to sign in
@@ -281,9 +306,91 @@
       service.addEventListener("change", calc);
       calc();
 
+      // === Load user's pets and populate dropdown ===
+      async function loadUserPets() {
+        try {
+          const response = await fetch('/api/user/pets');
+          const result = await response.json();
+          const petSelect = document.getElementById('petSelect');
+          const petFormSection = document.getElementById('petFormSection');
+
+          if (result.ok && result.pets && result.pets.length > 0) {
+            // Clear and repopulate the select
+            petSelect.innerHTML = '<option value="">-- Choose from my pets --</option>';
+            result.pets.forEach(pet => {
+              const option = document.createElement('option');
+              option.value = JSON.stringify(pet);
+              option.textContent = `${pet.name} (${pet.species})`;
+              petSelect.appendChild(option);
+            });
+            // Show the select, hide the form by default
+            petSelect.parentElement.style.display = 'flex';
+            petFormSection.style.display = 'none';
+          } else {
+            // No pets found, show the pet form by default
+            petSelect.parentElement.style.display = 'none';
+            petFormSection.style.display = 'block';
+          }
+        } catch (error) {
+          console.error('Error loading pets:', error);
+          // Default to showing form if API fails
+          document.getElementById('petFormSection').style.display = 'block';
+        }
+      }
+
+      // Pet selection change handler
+      document.getElementById('petSelect').addEventListener('change', (e) => {
+        const petFormSection = document.getElementById('petFormSection');
+        if (e.target.value === '') {
+          // Show empty form for new pet
+          petFormSection.style.display = 'block';
+          document.getElementById('petName').value = '';
+          document.getElementById('species').value = 'Dog';
+          document.getElementById('breed').value = '';
+          document.getElementById('age').value = '';
+          document.getElementById('weight').value = '';
+          document.getElementById('vaccinated').value = 'Yes';
+          document.getElementById('petHint').textContent = 'Fill in new pet details below';
+        } else {
+          // Load selected pet into form
+          const pet = JSON.parse(e.target.value);
+          petFormSection.style.display = 'block';
+          document.getElementById('petName').value = pet.name || '';
+          document.getElementById('species').value = pet.species || 'Dog';
+          document.getElementById('breed').value = pet.breed || '';
+          document.getElementById('age').value = pet.age || '';
+          document.getElementById('weight').value = pet.weight || '';
+          document.getElementById('vaccinated').value = (pet.vaccinated ? 'Yes' : 'No') || 'Yes';
+          document.getElementById('petHint').textContent = `Selected: ${pet.name}`;
+        }
+      });
+
+      // Add new pet button
+      document.getElementById('addNewPetBtn').addEventListener('click', (e) => {
+        e.preventDefault();
+        document.getElementById('petSelect').value = '';
+        document.getElementById('petFormSection').style.display = 'block';
+        document.getElementById('petName').value = '';
+        document.getElementById('species').value = 'Dog';
+        document.getElementById('breed').value = '';
+        document.getElementById('age').value = '';
+        document.getElementById('weight').value = '';
+        document.getElementById('vaccinated').value = 'Yes';
+        document.getElementById('petHint').textContent = 'Enter new pet details below';
+        document.getElementById('petName').focus();
+      });
+
       // 3) Submit booking to backend
       form.addEventListener("submit", async (e) => {
         e.preventDefault();
+
+        // Validate pet fields are filled
+        if (!document.getElementById('petName').value.trim()) {
+          hint.textContent = "Please enter pet name.";
+          hint.classList.add("warn");
+          return;
+        }
+
         if (!form.checkValidity()) {
           hint.textContent = "Please fill all required fields (marked) and agree to Terms.";
           hint.classList.remove("ok");
@@ -383,6 +490,7 @@
       // Load services and addons after everything is set up
       loadServices();
       loadAddons();
+      loadUserPets();
     });
   </script>
 </body>

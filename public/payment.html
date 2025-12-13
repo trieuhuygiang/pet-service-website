@@ -1,276 +1,475 @@
 <!DOCTYPE html>
 <html lang="en">
-<!-- <head> -->
-<meta charset="utf-8"/>
-<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-<title>Confirm Booking | Paws &amp; Company</title>
 
-<link href="stylesheets/main.css" rel="stylesheet"/>
-<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet"/>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Secure Payment</title>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet" />
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
 
-<style>
-  :root{
-    --border:#d0d0d0; --muted:#555; --text:#000; --radius:16px;
-    --input-border:#cfcfcf; --input-focus:#8ab4ff;
-    --btn:#123155; --btn-border:#274061; --btn-hover:#1a457a;
-    --card-bg:#ffffff;
-  }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
 
-  body{
-    margin:0;
-    font-family:Poppins,system-ui,Segoe UI,Roboto,Helvetica,Arial,sans-serif;
-    background:
-      radial-gradient(1000px 600px at 10% -10%, #f5f5dc 0%, transparent 60%),
-      linear-gradient(180deg, #f5f5dc 0%, #f5f5dc 100%);
-    color:var(--text);
-  }
+    .payment-header {
+      background: white;
+      padding: 20px 30px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    }
 
-  /* top nav from your existing header */
-  .paws-header{ background:#fff; border-bottom:1px solid #ddd; box-shadow:0 2px 4px rgba(0,0,0,.08); }
-  .paws-header h1{ margin:0; padding:14px 16px; font-size:22px; }
-  .paws-header a{ color:#000; text-decoration:none; }
-  .paws-nav ul{ list-style:none; margin:0; padding:0 16px 14px; display:flex; gap:28px; flex-wrap:wrap; }
-  .paws-nav a{ font-weight:600; }
-  .paws-nav a:hover{ color:#1a457a; }
+    .header-content {
+      max-width: 900px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
 
-  .paws-confirm{ max-width:980px; margin:32px auto; padding:0 16px; }
+    .logo {
+      font-size: 24px;
+      font-weight: 700;
+      color: #123155;
+    }
 
-  /* SEPARATE hero card */
-  .paws-confirm-hero.hero-box{
-    background:var(--card-bg);
-    border:1px solid var(--border);
-    border-radius:var(--radius);
-    box-shadow:0 10px 30px rgba(0,0,0,.25);
-    padding:24px;
-    margin-bottom:30px; /* <-- space between hero and summary */
-  }
-  .paws-confirm-hero.hero-box h1{ margin:0; color:#123155; font-size:26px; }
-  .paws-confirm-hero.hero-box p{ color:#333; margin-top:8px; font-size:16px; }
+    .header-info {
+      text-align: right;
+      font-size: 13px;
+      color: #666;
+    }
 
-  /* Summary card */
-  .paws-confirm-card{
-    background:#ffffff;
-    border:1px solid var(--border);
-    border-radius:var(--radius);
-    box-shadow:0 10px 30px rgba(0,0,0,.25);
-    padding:24px;
-  }
+    .payment-main {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 40px 20px;
+    }
 
-  h2, h3{ color:#123155; margin-top:0; }
+    .payment-container {
+      background: white;
+      border-radius: 16px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+      width: 100%;
+      max-width: 900px;
+      overflow: hidden;
+    }
 
-  .paws-summary{ display:grid; gap:10px; }
-  .paws-line{ display:flex; justify-content:space-between; align-items:center; color:#000; }
-  .paws-line strong{ color:#000; }
-  .paws-hr{ height:1px; background:#ccc; margin:12px 0; }
-  .paws-total{ font-weight:700; font-size:18px; color:#000; }
+    .payment-header-gradient {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 50px 40px;
+      text-align: center;
+    }
 
-  .booking-details{
-    background:#fff; border:1px solid #ccc; border-radius:var(--radius);
-    padding:16px; margin-top:16px; box-shadow:0 2px 6px rgba(0,0,0,.08);
-  }
-  .booking-details h3{
-    color:#123155; font-size:18px; border-bottom:1px solid #ddd; padding-bottom:6px; margin-top:0;
-  }
-  .details-grid{
-    display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
-    gap:8px 20px; margin-top:10px; font-size:15px; color:#000;
-  }
+    .payment-header-gradient h1 {
+      font-size: 36px;
+      margin-bottom: 10px;
+      font-weight: 700;
+    }
 
-  /* forms */
-  .form-grid{ display:grid; gap:12px; grid-template-columns:1fr 1fr; }
-  @media (max-width:720px){ .form-grid{ grid-template-columns:1fr; } }
-  label{ display:block; margin:0 0 6px; color:#000; font-weight:600; }
-  input, select{
-    width:100%; padding:10px 12px; border:1px solid var(--input-border);
-    border-radius:var(--radius); outline:none; background:#fff; color:#000; font-size:15px;
-  }
-  input:focus, select:focus{ border-color:var(--input-focus); box-shadow:0 0 0 3px rgba(138,180,255,.25); }
+    .payment-header-gradient p {
+      font-size: 16px;
+      opacity: 0.9;
+    }
 
-  /* logos/buttons */
-  .card-logos, .xpay-row, .bnpl-row{
-    display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-top:12px;
-  }
-  .logo-badge, .xbtn, .bnpl-badge{
-    height:50px; min-width:120px; border:1px solid #ccc; border-radius:var(--radius);
-    background:#fff; display:flex; align-items:center; justify-content:center;
-    padding:6px 12px; box-shadow:0 2px 5px rgba(0,0,0,.08); cursor:pointer;
-  }
-  .logo-badge img, .xbtn img, .bnpl-badge img{ height:28px; width:auto; object-fit:contain; display:block; }
-  .xbtn{ gap:10px; font-weight:700; color:#000; justify-content:center; text-align:center; }
+    .payment-body {
+      padding: 50px 40px;
+    }
 
-  .paws-actions{ display:flex; gap:10px; flex-wrap:wrap; margin-top:16px; }
-  .paws-btn{
-    background:#123155; color:#fff; border:1px solid #274061; border-radius:var(--radius);
-    padding:10px 16px; font-weight:700; cursor:pointer; text-decoration:none;
-  }
-  .paws-btn.secondary{ background:#f5f5f5; color:#000; border:1px solid #ccc; }
-  .paws-btn:hover{ background:#1a457a; }
+    .payment-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 50px;
+      margin-bottom: 40px;
+    }
 
-  .help{ color:#666; font-size:13px; margin-top:6px; }
-</style>
-<!-- </head> -->
+    @media (max-width: 768px) {
+      .payment-grid {
+        grid-template-columns: 1fr;
+        gap: 40px;
+      }
+    }
 
-<body id="paws-services">
-<div aria-hidden="true" class="paws-background"></div>
+    .section-box {}
 
-<header class="paws-header">
-  <h1><a href="index.html">🐾 Paws &amp; Company</a></h1>
-  <nav class="paws-nav">
-    <ul id="site-menu">
-      <li><a href="index.html">Home</a></li>
-      <li><a href="about.html">About</a></li>
-      <li><a href="services.html">Services</a></li>
-      <li><a href="appointmentForbooking.html">Appointments</a></li>
-      <li><a href="meetAndgreet.html">Meet &amp; Greet</a></li>
-      <li><a href="faq.html">FAQ</a></li>
-      <li><a href="contact.html">Contact</a></li>
-      <li><a href="signIn.html">Sign In</a></li>
-    </ul>
-  </nav>
-</header>
+    .section-title {
+      font-size: 20px;
+      font-weight: 700;
+      color: #333;
+      margin-bottom: 25px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
 
-<main class="paws-confirm">
-  <!-- SEPARATE hero card (now has the hero-box class) -->
-  <section class="paws-confirm-hero hero-box">
-    <h1>Confirm your booking</h1>
-    <p>Review your details, then select a payment option.</p>
-  </section>
+    .order-details {
+      background: #f8f9fa;
+      border-radius: 12px;
+      padding: 25px;
+      border: 2px solid #e0e0e0;
+    }
 
-  <!-- Appointment Summary card -->
-  <section class="paws-confirm-card">
-    <h2>Appointment Summary</h2>
-    <div id="summary" class="paws-summary">
-      <div class="paws-line"><span>Service</span><strong>Boarding</strong></div>
-      <div class="paws-line"><span>Date</span><strong>2025-11-10</strong></div>
-      <div class="paws-line"><span>Subtotal</span><strong>$55.00</strong></div>
-      <div class="paws-line"><span>Tax (SF sales tax = 8.625%)</span><strong>$4.74</strong></div>
-      <div class="paws-hr"></div>
-      <div class="paws-line paws-total"><span>Total</span><span class="amount">$59.74</span></div>
+    .detail-item {
+      display: flex;
+      justify-content: space-between;
+      padding: 14px 0;
+      border-bottom: 1px solid #ddd;
+    }
+
+    .detail-item:last-child {
+      border-bottom: none;
+    }
+
+    .detail-label {
+      color: #666;
+      font-size: 14px;
+    }
+
+    .detail-value {
+      color: #333;
+      font-weight: 600;
+      font-size: 14px;
+    }
+
+    .amount-section {
+      margin-top: 25px;
+      padding-top: 25px;
+      border-top: 2px solid #ddd;
+    }
+
+    .amount-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 0;
+    }
+
+    .amount-total {
+      font-size: 32px;
+      font-weight: 700;
+      color: #667eea;
+    }
+
+    .payment-methods-container {}
+
+    .methods-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .method-card {
+      display: flex;
+      align-items: center;
+      padding: 16px;
+      border: 2px solid #ddd;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      background: white;
+    }
+
+    .method-card:hover {
+      border-color: #667eea;
+      background: linear-gradient(135deg, #667eea15 0%, #764ba215 100%);
+    }
+
+    .method-card.active {
+      border-color: #667eea;
+      background: linear-gradient(135deg, #667eea15 0%, #764ba215 100%);
+    }
+
+    .method-radio {
+      width: 20px;
+      height: 20px;
+      margin-right: 16px;
+      cursor: pointer;
+      accent-color: #667eea;
+    }
+
+    .method-icon {
+      font-size: 28px;
+      color: #667eea;
+      margin-right: 16px;
+      width: 40px;
+      text-align: center;
+    }
+
+    .method-info h4 {
+      font-size: 15px;
+      color: #333;
+      margin-bottom: 4px;
+      font-weight: 600;
+    }
+
+    .method-info p {
+      font-size: 12px;
+      color: #999;
+    }
+
+    .payment-footer {
+      padding: 30px 40px;
+      background: #f8f9fa;
+      border-top: 1px solid #e0e0e0;
+      display: flex;
+      gap: 15px;
+    }
+
+    .btn {
+      flex: 1;
+      padding: 16px 24px;
+      border: none;
+      border-radius: 12px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .btn-cancel {
+      background: white;
+      color: #333;
+      border: 2px solid #ddd;
+    }
+
+    .btn-cancel:hover {
+      border-color: #999;
+      background: #f5f5f5;
+    }
+
+    .btn-pay {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+    }
+
+    .btn-pay:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 15px 40px rgba(102, 126, 234, 0.4);
+    }
+
+    .btn-pay:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .security-badge {
+      text-align: center;
+      margin-top: 30px;
+      padding-top: 30px;
+      border-top: 1px solid #e0e0e0;
+      font-size: 13px;
+      color: #666;
+    }
+
+    .security-badge i {
+      color: #4caf50;
+      margin-right: 6px;
+    }
+  </style>
+</head>
+
+<body>
+  <!-- Top Header -->
+  <div class="payment-header">
+    <div class="header-content">
+      <div class="logo">🐾 Paws & Company</div>
+      <div class="header-info">Secure Checkout</div>
     </div>
+  </div>
 
-    <div class="booking-details">
-      <h3>Booking Details</h3>
-      <div class="details-grid">
-        <div><strong>Customer Name:</strong> Full name</div>
-        <div><strong>Pet Name:</strong> Pet name</div>
-        <div><strong>Email:</strong> Name@example.com</div>
-        <div><strong>Contact:</strong> +1 (xxx) xxx-xxxx</div>
+  <!-- Main Content -->
+  <div class="payment-main">
+    <div class="payment-container">
+      <!-- Gradient Header -->
+      <div class="payment-header-gradient">
+        <h1>💳 Complete Payment</h1>
+        <p>Secure transaction • Takes 30 seconds</p>
+      </div>
+
+      <!-- Body Content -->
+      <div class="payment-body">
+        <div class="payment-grid">
+          <!-- Left: Order Summary -->
+          <div class="section-box">
+            <h2 class="section-title"><i class="fas fa-list"></i> Order Summary</h2>
+            <div class="order-details">
+              <div class="detail-item">
+                <span class="detail-label">Service</span>
+                <span class="detail-value" id="serviceText">—</span>
+              </div>
+              <div class="detail-item">
+                <span class="detail-label">Booking Date</span>
+                <span class="detail-value" id="dateText">—</span>
+              </div>
+              <div class="detail-item">
+                <span class="detail-label">Pet Name</span>
+                <span class="detail-value" id="petText">—</span>
+              </div>
+              <div class="amount-section">
+                <div class="amount-row">
+                  <span class="detail-label">Total</span>
+                  <span class="amount-total" id="amountText">$0.00</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: Payment Methods -->
+          <div class="section-box">
+            <h2 class="section-title"><i class="fas fa-wallet"></i> Payment Method</h2>
+            <div class="payment-methods-container">
+              <div class="methods-list">
+                <label class="method-card active" onclick="selectMethod(this, 'credit_card')">
+                  <input type="radio" name="payment" value="credit_card" class="method-radio" checked>
+                  <div class="method-icon"><i class="fas fa-credit-card"></i></div>
+                  <div class="method-info">
+                    <h4>Credit/Debit Card</h4>
+                    <p>Visa, Mastercard, American Express</p>
+                  </div>
+                </label>
+
+                <label class="method-card" onclick="selectMethod(this, 'paypal')">
+                  <input type="radio" name="payment" value="paypal" class="method-radio">
+                  <div class="method-icon"><i class="fab fa-paypal"></i></div>
+                  <div class="method-info">
+                    <h4>PayPal</h4>
+                    <p>Fast and secure checkout</p>
+                  </div>
+                </label>
+
+                <label class="method-card" onclick="selectMethod(this, 'apple_pay')">
+                  <input type="radio" name="payment" value="apple_pay" class="method-radio">
+                  <div class="method-icon"><i class="fab fa-apple"></i></div>
+                  <div class="method-info">
+                    <h4>Apple Pay</h4>
+                    <p>Quick and secure</p>
+                  </div>
+                </label>
+
+                <label class="method-card" onclick="selectMethod(this, 'google_pay')">
+                  <input type="radio" name="payment" value="google_pay" class="method-radio">
+                  <div class="method-icon"><i class="fab fa-google"></i></div>
+                  <div class="method-info">
+                    <h4>Google Pay</h4>
+                    <p>One-tap checkout</p>
+                  </div>
+                </label>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Security Badge -->
+        <div class="security-badge">
+          <i class="fas fa-lock"></i> Your payment information is encrypted and secure
+        </div>
+      </div>
+
+      <!-- Footer with Actions -->
+      <div class="payment-footer">
+        <button class="btn btn-cancel" onclick="goBack()">Cancel</button>
+        <button class="btn btn-pay" id="payBtn" onclick="processPayment()">Complete Payment</button>
       </div>
     </div>
+  </div>
 
-    <!-- One form for card + billing + submit -->
-    <form action="checkout.html" method="get">
-      <!-- Card Payment -->
-      <h2 style="margin-top:20px">Card Payment</h2>
-      <div class="card-logos">
-        <span class="logo-badge"><img src="https://www.citypng.com/public/uploads/preview/hd-visa-payment-logo-png-7017516947777256ndfrewd52.png" alt="Visa"></span>
-        <span class="logo-badge"><img src="https://upload.wikimedia.org/wikipedia/commons/2/2a/Mastercard-logo.svg" alt="Mastercard"></span>
-        <span class="logo-badge"><img src="https://upload.wikimedia.org/wikipedia/commons/thumb/f/fa/American_Express_logo_%282018%29.svg/2052px-American_Express_logo_%282018%29.svg.png" alt="AmEx"></span>
-        <span class="logo-badge"><img src="https://1000logos.net/wp-content/uploads/2020/11/Discover-Logo.jpg" alt="Discover"></span>
-      </div>
+  <script>
+    function selectMethod(el, value) {
+      document.querySelectorAll('.method-card').forEach(card => card.classList.remove('active'));
+      el.classList.add('active');
+      el.querySelector('input[type="radio"]').checked = true;
+    }
 
-      <div class="form-grid" style="margin-top:8px">
-        <div>
-          <label>Card number</label>
-          <input type="text" placeholder="1234 1234 1234 1234" required>
-        </div>
-        <div>
-          <label>Name on card</label>
-          <input type="text" placeholder="Full name" required>
-        </div>
-        <div>
-          <label>Expiry (MM/YY)</label>
-          <input type="text" placeholder="MM/YY" required>
-        </div>
-        <div>
-          <label>CVC</label>
-          <input type="text" placeholder="123" required>
-        </div>
-      </div>
+    function goBack() {
+      window.history.back();
+    }
 
-      <!-- Express Payment (display only) -->
-      <h2 style="margin-top:22px">Express Payment</h2>
-      <div class="xpay-row">
-        <button class="xbtn" type="button"><img src="https://developer.apple.com/news/images/og/apple-pay-og-twitter.jpg" alt="Apple Pay"><span>Apple Pay</span></button>
-        <button class="xbtn" type="button"><img src="https://developers.google.com/static/pay/api/images/brand-guidelines/google-pay-mark.png" alt="Google Pay"><span>Google Pay</span></button>
-        <button class="xbtn" type="button"><img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSmUM6O8WTViA_U_eHkkl8ZQCiPKV7u8Xrsow&s" alt="Samsung Pay"><span>Samsung Pay</span></button>
-        <button class="xbtn" type="button"><img src="https://1000logos.net/wp-content/uploads/2017/05/Paypal-Logo-2022.png" alt="PayPal"><span>PayPal</span></button>
-      </div>
+    async function processPayment() {
+      const bookingId = new URLSearchParams(window.location.search).get('bookingId');
+      const method = document.querySelector('input[name="payment"]:checked').value;
 
-      <!-- Pay Later (display only) -->
-      <h2 style="margin-top:22px">Pay in 4 / Pay Later</h2>
-      <div class="bnpl-row">
-        <span class="bnpl-badge"><img src="https://upload.wikimedia.org/wikipedia/commons/thumb/4/40/Klarna_Payment_Badge.svg/1280px-Klarna_Payment_Badge.svg.png" alt="Klarna"></span>
-        <span class="bnpl-badge"><img src="https://mma.prnewswire.com/media/1224081/Afterpay_Mint_Logo.jpg?p=facebook" alt="Afterpay"></span>
-        <span class="bnpl-badge"><img src="https://upload.wikimedia.org/wikipedia/commons/thumb/f/ff/Affirm_logo.svg/1200px-Affirm_logo.svg.png" alt="Affirm"></span>
-        <span class="bnpl-badge"><img src="https://zip.co/nz/wp-content/uploads/2021/08/Badge_300-x-135_Main.svg" alt="Zip"></span>
-      </div>
+      if (!bookingId) {
+        alert('❌ Error: No booking ID provided');
+        return;
+      }
 
-      <!-- Billing Address -->
-      <h2 style="margin-top:22px">Billing Address</h2>
-      <div class="form-grid">
-        <div>
-          <label>First name</label>
-          <input type="text" placeholder="First name" required>
-        </div>
-        <div>
-          <label>Last name</label>
-          <input type="text" placeholder="Last name" required>
-        </div>
-        <div style="grid-column:1/-1">
-          <label>Address line 1</label>
-          <input type="text" placeholder="123 Market St" required>
-        </div>
-        <div style="grid-column:1/-1">
-          <label>Address line 2 <span class="help">(optional)</span></label>
-          <input type="text" placeholder="Apt, suite, etc.">
-        </div>
-        <div>
-          <label>City</label>
-          <input type="text" placeholder="San Francisco" required>
-        </div>
-        <div>
-          <label>State</label>
-          <select required>
-            <option value="">Select a state</option>
-            <option value="" selected disabled>Select…</option>
-                <option>AL</option><option>AK</option><option>AZ</option><option>AR</option><option>CA</option><option>CO</option>
-                <option>CT</option><option>DE</option><option>FL</option><option>GA</option><option>HI</option><option>IA</option>
-                <option>ID</option><option>IL</option><option>IN</option><option>KS</option><option>KY</option><option>LA</option>
-                <option>MA</option><option>MD</option><option>ME</option><option>MI</option><option>MN</option><option>MO</option>
-                <option>MS</option><option>MT</option><option>NC</option><option>ND</option><option>NE</option><option>NH</option>
-                <option>NJ</option><option>NM</option><option>NV</option><option>NY</option><option>OH</option><option>OK</option>
-                <option>OR</option><option>PA</option><option>RI</option><option>SC</option><option>SD</option><option>TN</option>
-                <option>TX</option><option>UT</option><option>VA</option><option>VT</option><option>WA</option><option>WI</option>
-                <option>WV</option><option>WY</option>
-              </select>
-          </select>
-        </div>
-        <div>
-          <label>ZIP code</label>
-          <input type="text" placeholder="94105" required>
-        </div>
-        <div>
-          <label>Country</label>
-          <input type="text" value="United States" readonly>
-        </div>
-      </div>
+      const btn = document.getElementById('payBtn');
+      btn.disabled = true;
 
-      <!-- Actions -->
-      <div class="paws-actions">
-        <a class="paws-btn secondary" href="appointmentForbooking.html">
-          <i class="fa-solid fa-arrow-left"></i> Back
-        </a>
-        <button class="paws-btn" type="submit">
-          Pay Now <i class="fa-solid fa-credit-card"></i>
-        </button>
-      </div>
-    </form>
-  </section>
-</main>
+      try {
+        const response = await fetch(`/api/user/bookings/${bookingId}/pay`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ payment_method: method })
+        });
 
-<!-- <footer>
-  <p>© 2025 Paws &amp; Company | <a href="privacy.html">Privacy</a> | <a href="terms.html">Terms</a></p>
-</footer> -->
+        const data = await response.json();
+
+        if (data.ok) {
+          alert('✅ Payment successful! Redirecting...');
+          window.location.href = '/account.html?tab=bookings';
+        } else {
+          alert('❌ Payment failed: ' + (data.error || 'Unknown error'));
+          btn.disabled = false;
+        }
+      } catch (error) {
+        alert('❌ Error: ' + error.message);
+        btn.disabled = false;
+      }
+    }
+
+    async function loadBookingDetails() {
+      const params = new URLSearchParams(window.location.search);
+      const bookingId = params.get('bookingId');
+      const amount = params.get('amount');
+
+      if (!bookingId) {
+        alert('❌ No booking ID provided');
+        window.location.href = '/account.html?tab=bookings';
+        return;
+      }
+
+      try {
+        // Fetch booking details from API
+        const response = await fetch(`/api/user/bookings/${bookingId}`);
+        const data = await response.json();
+
+        if (data.ok && data.booking) {
+          const booking = data.booking;
+          document.getElementById('serviceText').textContent = booking.service_name || 'Service';
+          document.getElementById('dateText').textContent = booking.booking_date || 'To be scheduled';
+          document.getElementById('petText').textContent = booking.pet_name || 'Pet';
+          document.getElementById('amountText').textContent = '$' + (parseFloat(booking.total) || parseFloat(amount) || 0).toFixed(2);
+        } else {
+          // Fallback to URL params
+          document.getElementById('serviceText').textContent = params.get('service') || 'Grooming Service';
+          document.getElementById('dateText').textContent = params.get('date') || 'To be scheduled';
+          document.getElementById('petText').textContent = params.get('pet') || 'Your pet';
+          document.getElementById('amountText').textContent = '$' + (parseFloat(amount) || 0).toFixed(2);
+        }
+      } catch (error) {
+        console.error('Error loading booking details:', error);
+        // Fallback to URL params if API fails
+        document.getElementById('serviceText').textContent = params.get('service') || 'Grooming Service';
+        document.getElementById('dateText').textContent = params.get('date') || 'To be scheduled';
+        document.getElementById('petText').textContent = params.get('pet') || 'Your pet';
+        document.getElementById('amountText').textContent = '$' + (parseFloat(amount) || 0).toFixed(2);
+      }
+    }
+
+    window.addEventListener('load', loadBookingDetails);
+  </script>
 </body>
+
 </html>

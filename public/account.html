@@ -727,31 +727,10 @@
       }
     }
 
-    // Process payment
-    async function processPayment(bookingId, amount) {
-      if (!confirm(`Confirm payment of $${amount.toFixed(2)} for booking #${bookingId}?`)) {
-        return;
-      }
-
-      try {
-        const res = await fetch(`/api/user/bookings/${bookingId}/pay`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ payment_method: 'credit_card' })
-        });
-
-        const data = await res.json();
-
-        if (data.ok) {
-          showMessage('bookings', '✅ Payment processed successfully!', 'success');
-          loadBookings();
-        } else {
-          showMessage('bookings', `Error: ${data.error}`, 'error');
-        }
-      } catch (err) {
-        showMessage('bookings', 'Error processing payment', 'error');
-        console.error(err);
-      }
+    // Process payment - redirect to payment page
+    function processPayment(bookingId, amount) {
+      // Redirect to payment.html with booking ID and amount
+      window.location.href = `/payment.html?bookingId=${bookingId}&amount=${amount}`;
     }
 
     function showMessage(tab, text, type) {

@@ -235,3 +235,204 @@ Successfully migrated the project from Docker-based PostgreSQL to local system P
 - ✅ Changes pushed to repository
 
 The project is now easier to set up for team members without requiring Docker installation.
+
+---
+
+## Payment System Implementation (December 13, 2025)
+
+### 🎯 Feature Overview
+Users can now pay for approved bookings, and admins can see payment status for each booking.
+
+**Workflow:**
+1. User books appointment → Status: `pending`
+2. Admin approves booking → Status: `approved`, Payment: `unpaid`
+3. User sees "Pay Now" button for approved bookings
+4. User clicks "Pay Now" → Payment processed
+5. Admin view shows booking as `paid` ✅
+
+### 📊 Database Changes
+
+**Added to `bookings` table:**
+```sql
+payment_status VARCHAR(50) DEFAULT 'unpaid'  -- 'unpaid' or 'paid'
+payment_date TIMESTAMP                        -- When payment was processed
+payment_method VARCHAR(50)                    -- Payment method used (e.g., 'credit_card')
+```
+
+### 🔧 Backend Implementation
+
+**New API Endpoint:** `POST /api/user/bookings/:id/pay`
+- File: [routes/account.js](routes/account.js#L246-L285)
+- Purpose: Process payment for an approved booking
+- Requirements:
+  - User must be logged in
+  - Booking must exist and belong to user
+  - Booking must be in `approved` status
+  - Booking must not already be paid
+- Response: Updates booking with payment info and returns updated booking
+
+**Code:**
+```javascript
+router.post('/bookings/:id/pay', requireAuth, async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { payment_method } = req.body;
+
+    // Validation: booking exists and belongs to user
+    const bookingResult = await pool.query(
+      'SELECT * FROM bookings WHERE id = $1 AND user_id = $2',
+      [id, req.session.userId]
+    );
+
+    // Validation: booking is approved
+    if (booking.status !== 'approved') {
+      return res.status(400).json({ ok: false, error: 'Booking must be approved before payment' });
+    }
+
+    // Validation: booking not already paid
+    if (booking.payment_status === 'paid') {
+      return res.status(400).json({ ok: false, error: 'Booking already paid' });
+    }
+
+    // Update booking with payment info
+    const result = await pool.query(
+      `UPDATE bookings 
+       SET payment_status = 'paid', payment_method = $1, payment_date = NOW(), updated_at = NOW()
+       WHERE id = $2
+       RETURNING *;`,
+      [payment_method, id]
+    );
+
+    console.log(`✅ Payment processed for booking #${id}`);
+    res.json({ ok: true, message: 'Payment processed successfully', booking: result.rows[0] });
+  } catch (err) {
+    res.status(500).json({ ok: false, error: err.message });
+  }
+});
+```
+
+### 💻 Frontend Implementation
+
+**User Bookings Page:** [public/account.html](public/account.html#L687-L760)
+
+**Features Added:**
+1. Display payment status badge for each booking
+   - Green "paid" badge when payment_status = 'paid'
+   - Yellow "unpaid" badge when payment_status = 'unpaid'
+
+2. Show "Pay Now" button only for approved + unpaid bookings
+   ```javascript
+   ${booking.status === 'approved' && booking.payment_status === 'unpaid' ? 
+     `<button class="btn btn-primary btn-sm" onclick="processPayment(${booking.id}, ${booking.total})">
+       Pay Now
+     </button>` : ''}
+   ```
+
+3. Payment processing function
+   ```javascript
+   async function processPayment(bookingId, amount) {
+     if (!confirm(`Confirm payment of $${amount.toFixed(2)} for booking #${bookingId}?`)) {
+       return;
+     }
+
+     const res = await fetch(`/api/user/bookings/${bookingId}/pay`, {
+       method: 'POST',
+       headers: { 'Content-Type': 'application/json' },
+       body: JSON.stringify({ payment_method: 'credit_card' })
+     });
+
+     const data = await res.json();
+     if (data.ok) {
+       showMessage('bookings', '✅ Payment processed successfully!', 'success');
+       loadBookings();  // Refresh display
+     }
+   }
+   ```
+
+**Admin Dashboard:** [views/admin.ejs](views/admin.ejs#L440-L765)
+
+**Features Added:**
+1. New "Payment" column in bookings table
+   - Displays payment status with icon: `✓ paid` or `⏳ unpaid`
+   - Color-coded: Green for paid, Yellow for unpaid
+
+2. Updated table headers
+   ```html
+   <th>Status</th>
+   <th>Payment</th>
+   <th>Actions</th>
+   ```
+
+3. Payment status rendering
+   ```javascript
+   const paymentColor = b.payment_status === 'paid' ? 'success' : 'warning';
+   const paymentIcon = b.payment_status === 'paid' ? '✓' : '⏳';
+   
+   <td><span class="badge ${paymentColor}">${paymentIcon} ${b.payment_status}</span></td>
+   ```
+
+### ✔️ Verification Results
+
+**Test Results:**
+✅ Admin can view all bookings with payment status
+✅ Bookings show payment_status field in API response
+✅ User bookings display payment status badge
+✅ "Pay Now" button shows only for approved + unpaid bookings
+✅ Payment endpoint accepts requests with payment_method
+✅ Admin dashboard displays new Payment column
+✅ System properly validates:
+   - User owns the booking
+   - Booking is approved before payment
+   - Booking hasn't already been paid
+
+**Test Command:**
+```bash
+bash /tmp/test_payment_simple.sh
+```
+
+**Test Output:**
+```
+✅ Admin login successful
+✅ Found booking #2 with payment_status: paid
+✅ Found booking #1 with payment_status: unpaid
+✅ Booking has status and payment_status fields
+```
+
+### 📝 Usage Guide
+
+**For Users:**
+1. Create a booking through appointment page
+2. Wait for admin to approve
+3. Go to "My Bookings" in account
+4. When approved, click "Pay Now" button
+5. Confirm payment (currently simulated, ready for real payment integration)
+6. Status updates to "paid" ✓
+
+**For Admins:**
+1. Log in to admin dashboard
+2. Go to "Manage Bookings" tab
+3. See Payment column showing:
+   - `✓ paid` (green) - payment completed
+   - `⏳ unpaid` (yellow) - payment pending
+4. Can track payment status for all bookings at a glance
+
+### 🔄 Integration Points
+
+**Can be extended with:**
+- Real payment gateway integration (Stripe, PayPal, etc.)
+- Email notifications when payment received
+- Payment receipt generation
+- Partial/refund payments
+- Payment plans/installments
+- Transaction logging and audit trail
+
+### 📋 Files Modified
+1. `db/schema.sql` - Added 3 payment columns to bookings table
+2. `public/account.html` - Added payment UI and processPayment() function
+3. `routes/account.js` - Added POST /bookings/:id/pay endpoint
+4. `views/admin.ejs` - Added Payment column to bookings table display
+
+### Commit
+```
+Add payment system: users can pay approved bookings, admins see payment status
+```

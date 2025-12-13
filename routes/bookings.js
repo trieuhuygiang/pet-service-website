@@ -1,6 +1,7 @@
 var express = require('express');
 var router = express.Router();
 var pool = require('../db/pool');
+var bcrypt = require('bcrypt');
 
 /* POST create new booking */
 router.post('/', async (req, res, next) => {
@@ -53,11 +54,14 @@ router.post('/', async (req, res, next) => {
       if (userResult.rows.length > 0) {
         user_id = userResult.rows[0].id;
       } else {
-        // Create new user
+        // Create new user with a temporary password
+        const tempPassword = Math.random().toString(36).slice(-12);
+        const passwordHash = await bcrypt.hash(tempPassword, 10);
+        
         const newUserResult = await pool.query(
-          `INSERT INTO users (email, first_name, phone, zip_code, role) 
-           VALUES ($1, $2, $3, $4, 'customer') RETURNING id`,
-          [owner_email, owner_name, owner_phone, zip_code]
+          `INSERT INTO users (email, password_hash, first_name, phone, zip_code, role) 
+           VALUES ($1, $2, $3, $4, $5, 'customer') RETURNING id`,
+          [owner_email, passwordHash, owner_name, owner_phone, zip_code]
         );
         user_id = newUserResult.rows[0].id;
         console.log('✅ User created:', owner_email, '(ID:', user_id, ')');

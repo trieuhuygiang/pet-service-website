@@ -403,6 +403,60 @@
       </div>
     </div>
 
+    <!-- Edit Pet Modal -->
+    <div id="editPetModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; align-items: center; justify-content: center;">
+      <div class="account-card" style="max-width: 600px; margin: 0 auto; max-height: 90vh; overflow-y: auto;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+          <h2 style="margin: 0;">Edit Pet</h2>
+          <button type="button" onclick="closeEditPetModal()" style="background: none; border: none; font-size: 24px; cursor: pointer; color: #999;">&times;</button>
+        </div>
+        <form id="editPetForm">
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="editPetName">Pet Name *</label>
+              <input type="text" id="editPetName" name="name" required />
+            </div>
+            <div class="form-group">
+              <label for="editSpecies">Species *</label>
+              <select id="editSpecies" name="species" required>
+                <option value="">Select...</option>
+                <option value="Dog">Dog</option>
+                <option value="Cat">Cat</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="editBreed">Breed</label>
+              <input type="text" id="editBreed" name="breed" />
+            </div>
+            <div class="form-group">
+              <label for="editAge">Age (years)</label>
+              <input type="number" id="editAge" name="age" step="0.5" min="0" />
+            </div>
+            <div class="form-group">
+              <label for="editWeight">Weight (lbs)</label>
+              <input type="number" id="editWeight" name="weight" step="0.1" min="0" />
+            </div>
+            <div class="form-group">
+              <label for="editVaccinated">Vaccinated?</label>
+              <select id="editVaccinated" name="vaccinated">
+                <option value="yes">Yes</option>
+                <option value="no">No</option>
+              </select>
+            </div>
+          </div>
+          <div style="display: flex; gap: 10px; margin-top: 1rem;">
+            <button type="submit" class="btn-primary" style="flex: 1;">
+              <i class="fa-solid fa-save"></i> Save Changes
+            </button>
+            <button type="button" class="btn-secondary" onclick="closeEditPetModal()" style="flex: 1;">
+              Cancel
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
     <!-- EMERGENCY CONTACTS TAB -->
     <div id="emergency-tab" class="tab-content">
       <div class="account-card">
@@ -524,7 +578,7 @@
                 <div><strong>Weight</strong>${pet.weight || 'N/A'} lbs</div>
                 <div><strong>Vaccinated</strong>${pet.vaccinated ? 'Yes' : 'No'}</div>
               </div>
-              <button class="btn btn-primary btn-sm" onclick="editPet(${pet.id})"><i class="fa-solid fa-edit"></i> Edit</button>
+              <button class="btn btn-primary btn-sm" onclick="openEditPetModal(${pet.id})"><i class="fa-solid fa-edit"></i> Edit</button>
               <button class="btn btn-danger btn-sm" onclick="deletePet(${pet.id})"><i class="fa-solid fa-trash"></i> Delete</button>
             </div>
           `).join('');
@@ -537,32 +591,79 @@
     }
 
     // Edit pet
-    async function editPet(petId) {
-      const petName = prompt('Enter new pet name:');
-      if (!petName || petName.trim() === '') return;
+    let currentEditingPetId = null;
+
+    // Open edit pet modal and populate with current data
+    async function openEditPetModal(petId) {
+      currentEditingPetId = petId;
+      
+      try {
+        const res = await fetch('/api/user/pets');
+        const data = await res.json();
+        
+        if (data.ok && data.pets) {
+          const pet = data.pets.find(p => p.id === petId);
+          if (pet) {
+            // Populate form fields
+            document.getElementById('editPetName').value = pet.name || '';
+            document.getElementById('editSpecies').value = pet.species || '';
+            document.getElementById('editBreed').value = pet.breed || '';
+            document.getElementById('editAge').value = pet.age || '';
+            document.getElementById('editWeight').value = pet.weight || '';
+            document.getElementById('editVaccinated').value = pet.vaccinated ? 'yes' : 'no';
+            
+            // Show modal
+            document.getElementById('editPetModal').style.display = 'flex';
+          }
+        }
+      } catch (err) {
+        showMessage('pets', '❌ Error loading pet data', 'error');
+        console.error(err);
+      }
+    }
+
+    // Close edit pet modal
+    function closeEditPetModal() {
+      document.getElementById('editPetModal').style.display = 'none';
+      currentEditingPetId = null;
+      document.getElementById('editPetForm').reset();
+    }
+
+    // Handle edit pet form submission
+    document.getElementById('editPetForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      
+      if (!currentEditingPetId) {
+        showMessage('pets', '❌ Error: Pet ID not set', 'error');
+        return;
+      }
+
+      const formData = new FormData(e.target);
+      const data = Object.fromEntries(formData);
+      
+      // Convert vaccinated to boolean
+      data.vaccinated = data.vaccinated === 'yes';
 
       try {
-        const res = await fetch(`/api/user/pets/${petId}`, {
+        const res = await fetch(`/api/user/pets/${currentEditingPetId}`, {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ 
-            name: petName.trim(),
-            petName: petName.trim()
-          })
+          body: JSON.stringify(data)
         });
-        const data = await res.json();
+        const result = await res.json();
 
-        if (data.ok) {
+        if (result.ok) {
           showMessage('pets', '✅ Pet updated!', 'success');
+          closeEditPetModal();
           loadPets();
         } else {
-          showMessage('pets', `❌ Error: ${data.error}`, 'error');
+          showMessage('pets', `❌ Error: ${result.error}`, 'error');
         }
       } catch (err) {
         showMessage('pets', '❌ Error updating pet', 'error');
         console.error(err);
       }
-    }
+    });
 
     // Delete pet
     async function deletePet(petId) {

@@ -241,4 +241,49 @@ router.delete('/bookings/:id', requireAuth, async (req, res) => {
   }
 });
 
+/* POST process payment for booking */
+router.post('/bookings/:id/pay', requireAuth, async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { payment_method } = req.body;
+
+    // Check booking exists and belongs to user
+    const bookingResult = await pool.query(
+      'SELECT * FROM bookings WHERE id = $1 AND user_id = $2',
+      [id, req.session.userId]
+    );
+
+    if (bookingResult.rows.length === 0) {
+      return res.status(404).json({ ok: false, error: 'Booking not found' });
+    }
+
+    const booking = bookingResult.rows[0];
+
+    // Check booking is approved
+    if (booking.status !== 'approved') {
+      return res.status(400).json({ ok: false, error: 'Booking must be approved before payment' });
+    }
+
+    // Check booking is not already paid
+    if (booking.payment_status === 'paid') {
+      return res.status(400).json({ ok: false, error: 'Booking already paid' });
+    }
+
+    // Update booking with payment info
+    const result = await pool.query(
+      `UPDATE bookings 
+       SET payment_status = 'paid', payment_method = $1, payment_date = NOW(), updated_at = NOW()
+       WHERE id = $2
+       RETURNING *;`,
+      [payment_method, id]
+    );
+
+    console.log(`✅ Payment processed for booking #${id}, user ${req.session.userId}, amount: $${booking.total}`);
+    res.json({ ok: true, message: 'Payment processed successfully', booking: result.rows[0] });
+  } catch (err) {
+    console.error('❌ Payment processing error:', err);
+    res.status(500).json({ ok: false, error: err.message });
+  }
+});
+
 module.exports = router;

@@ -700,6 +700,7 @@
                 <div><strong>Time</strong>${booking.booking_time}</div>
                 <div><strong>Pet</strong>${booking.pet_name}</div>
                 <div><strong>Status</strong><span class="badge ${booking.status}">${booking.status}</span></div>
+                <div><strong>Payment</strong><span class="badge ${booking.payment_status === 'paid' ? 'success' : 'warning'}">${booking.payment_status}</span></div>
               </div>
               ${booking.addons && booking.addons.length > 0 ? `
                 <div style="margin-top: 1rem; padding-top: 1rem; border-top: 1px solid #e5e7eb;">
@@ -712,7 +713,10 @@
               <div style="margin-top: 1rem; padding-top: 1rem; border-top: 1px solid #e5e7eb;">
                 <strong>Total: $${parseFloat(booking.total).toFixed(2)}</strong>
               </div>
-              ${(booking.status === 'pending' || booking.status === 'approved') ? `<button class="btn btn-danger btn-sm" onclick="deleteBooking(${booking.id})">Cancel Booking</button>` : ''}
+              <div style="margin-top: 1rem; display: flex; gap: 0.5rem;">
+                ${booking.status === 'approved' && booking.payment_status === 'unpaid' ? `<button class="btn btn-primary btn-sm" onclick="processPayment(${booking.id}, ${booking.total})">Pay Now</button>` : ''}
+                ${(booking.status === 'pending' || booking.status === 'approved') && booking.payment_status === 'unpaid' ? `<button class="btn btn-danger btn-sm" onclick="deleteBooking(${booking.id})">Cancel Booking</button>` : ''}
+              </div>
             </div>
           `).join('');
         } else {
@@ -720,6 +724,33 @@
         }
       } catch (err) {
         document.getElementById('bookingsList').innerHTML = '<p>Error loading bookings.</p>';
+      }
+    }
+
+    // Process payment
+    async function processPayment(bookingId, amount) {
+      if (!confirm(`Confirm payment of $${amount.toFixed(2)} for booking #${bookingId}?`)) {
+        return;
+      }
+
+      try {
+        const res = await fetch(`/api/user/bookings/${bookingId}/pay`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ payment_method: 'credit_card' })
+        });
+
+        const data = await res.json();
+
+        if (data.ok) {
+          showMessage('bookings', '✅ Payment processed successfully!', 'success');
+          loadBookings();
+        } else {
+          showMessage('bookings', `Error: ${data.error}`, 'error');
+        }
+      } catch (err) {
+        showMessage('bookings', 'Error processing payment', 'error');
+        console.error(err);
       }
     }
 

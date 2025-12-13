@@ -74,6 +74,9 @@ CREATE TABLE bookings (
   tax DECIMAL(10,2),
   total DECIMAL(10,2),
   status VARCHAR(50) DEFAULT 'pending',
+  payment_status VARCHAR(50) DEFAULT 'unpaid',
+  payment_date TIMESTAMP,
+  payment_method VARCHAR(50),
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );

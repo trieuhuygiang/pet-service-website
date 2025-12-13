@@ -446,12 +446,14 @@
               <th>Customer</th>
               <th>Date</th>
               <th>Total</th>
+              <th>Status</th>
+              <th>Payment</th>
               <th>Actions</th>
             </tr>
           </thead>
           <tbody id="bookingsList">
             <tr>
-              <td colspan="7" style="text-align: center; color: #999;">Loading...</td>
+              <td colspan="9" style="text-align: center; color: #999;">Loading...</td>
             </tr>
           </tbody>
         </table>
@@ -734,6 +736,9 @@
               b.status === 'denied' ? '✗' :
                 b.status === 'cancelled' ? '🚫' : '⏳';
 
+            const paymentColor = b.payment_status === 'paid' ? 'success' : 'warning';
+            const paymentIcon = b.payment_status === 'paid' ? '✓' : '⏳';
+
             const showActions = b.status === 'pending';
             const actionsHtml = showActions ? `
               <button onclick="approveBooking(${b.id})" class="btn-sm btn-success" title="Approve">
@@ -742,7 +747,7 @@
               <button onclick="denyBooking(${b.id})" class="btn-sm btn-danger" title="Deny">
                 <i class="fa-solid fa-times"></i>
               </button>
-            ` : `<span class="badge ${statusColor}">${statusIcon} ${b.status}</span>`;
+            ` : `—`;
 
             const row = `<tr>
               <td>#${b.id}</td>
@@ -751,16 +756,18 @@
               <td>${b.user_name || b.user_email}</td>
               <td>${new Date(b.booking_date).toLocaleDateString()}</td>
               <td>$${parseFloat(b.total || 0).toFixed(2)}</td>
+              <td><span class="badge ${statusColor}">${statusIcon} ${b.status}</span></td>
+              <td><span class="badge ${paymentColor}">${paymentIcon} ${b.payment_status}</span></td>
               <td>${actionsHtml}</td>
             </tr>`;
             tbody.innerHTML += row;
           });
         } else {
-          tbody.innerHTML = '<tr><td colspan="7" style="text-align: center;">No bookings found</td></tr>';
+          tbody.innerHTML = '<tr><td colspan="9" style="text-align: center;">No bookings found</td></tr>';
         }
       } catch (e) {
         console.error('Error:', e);
-        document.getElementById('bookingsList').innerHTML = '<tr><td colspan="7" style="text-align: center; color: red;">Error loading bookings</td></tr>';
+        document.getElementById('bookingsList').innerHTML = '<tr><td colspan="9" style="text-align: center; color: red;">Error loading bookings</td></tr>';
       }
     }
 

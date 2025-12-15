@@ -1,4 +1,3 @@
-/* ===== Variables & Color Palette ===== */
 :root {
     --primary: #00e5ff;
     --secondary: #414141;
@@ -13,18 +12,12 @@
     --email-hover-color: #f70afb;
 }
 
-html {
-  font-size: 21px;
-}
-
-/* ===== Reset & Base Styles ===== */
 * {
     margin: 0;
     padding: 0;
     box-sizing: border-box;
 }
 
-/* ===== Layout & Body ===== */
 body {
     background-color: var(--background);
     color: var(--text-light);
@@ -32,7 +25,6 @@ body {
     line-height: 1.7;
 }
 
-/* ===== Layout: Background & Hero ===== */
 .paws-background {
     position: fixed;
     top: 0;
@@ -46,56 +38,51 @@ body {
 
 
 
-
-/* ===== Header & Branding ===== */
 header {
-  text-align: center;
-  padding: 48px 16px 32px;
+    text-align: center;
+    padding: 3em 1em 2em;
 }
 
-
 .paws-profile-image {
-  width: 160px;
-  height: 160px;
-  border-radius: 100%;
-  border: 2px solid var(--accent);
-  margin-bottom: 16px;
+    width: 160px;
+    height: 160px;
+    border-radius: 100%;
+    border: 2px solid var(--accent);
+    margin-bottom: 1em;
 }
 
 header h1 {
     font-family: var(--font-header);
-    font-size: 47px;
+    font-size: 2.2em;
     color: var(--primary);
 }
 
 header p {
     color: #6f6f6f;
-    font-size: 24px;
+    font-size: 1.1em;
 }
 
-
-/* ===== Navigation ===== */
 nav {
-  position: sticky;
-  top: 0;
-  z-index: 100;
-  background-color: #1a1a1a;
-  padding: 13px 0;
-  text-align: center;
-  display: flex;
-  justify-content: center;
-  gap: 24px;
-  flex-wrap: wrap;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background-color: #1a1a1a;
+    padding: 0.8em 0;
+    text-align: center;
+    display: flex;
+    justify-content: center;
+    gap: 1.5em;
+    flex-wrap: wrap;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
 }
 
 nav a {
     text-decoration: none;
     font-family: var(--font-header);
     color: var(--text-light);
-    padding: 6px 16px;
+    padding: 0.4em 1em;
     transition: all 0.3s ease;
-    font-size: 21px;
+    font-size: 1em;
 }
 
 nav a:hover {
@@ -104,24 +91,22 @@ nav a:hover {
     border-radius: 5px;
 }
 
-
-/* ===== Content Sections ===== */
 section {
-  max-width: 900px;
-  margin: 48px auto;
-  padding: 32px;
-  background-color: #1e1e1e;
-  border-radius: 8px;
-  box-shadow: 0 2px 6px rgba(0, 229, 255, 0.2);
+    max-width: 900px;
+    margin: 3em auto;
+    padding: 2em;
+    background-color: #1e1e1e;
+    border-radius: 0.5em;
+    box-shadow: 0 2px 6px rgba(0, 229, 255, 0.2);
 }
 
 section h2 {
     font-family: var(--font-body);
-    font-size: 39px;
-    margin-bottom: 16px;
+    font-size: 1.8em;
+    margin-bottom: 1em;
     color: var(--secondary);
     border-bottom: 2px solid var(--secondary);
-    padding-bottom: 5px;
+    padding-bottom: 0.3em;
     text-align: center;
     color: #2f2f2f !important;
 }
@@ -129,28 +114,30 @@ section h2 {
 .paws-project-grid {
     display: flex;
     flex-direction: column;
-    gap: 24px;
+    gap: 1.5em;
 }
-
-/* ===== Projects / Portfolio ===== */
 
 .paws-project-item {
     background: #222;
-    padding: 19px;
-    border-radius: 8px;
+    padding: 1.2em;
+    border-radius: 0.5em;
     transition: transform 0.3s ease, box-shadow 0.3s ease;
 }
 
 .paws-project-item:hover {
-    transform: translateY(-5px);
+    transform: translateY(-0.3em);
     box-shadow: 0 0 10px var(--primary);
 }
 
 .paws-project-item h3 {
     font-family: var(--font-body);
-    font-size: 25px;
+    font-size: 1.2em;
+    color: var(--primary);
+}
+
+.paws-project-item p {
     color: var(--text-light);
-    margin: 8px 0;
+    margin: 0.5em 0;
 }
 
 .paws-project-item a {
@@ -166,7 +153,7 @@ section h2 {
 .paws-project-content {
     display: flex;
     align-items: flex-start;
-    gap: 16px;
+    gap: 1em;
 }
 
 .paws-project-thumb {
@@ -184,10 +171,8 @@ section h2 {
     text-align: left;
 }
 
-/* ===== Contact ===== */
-
 .paws-contact-email {
-    font-size: 24px;
+    font-size: 1.1em;
     color: var(--text-light);
 }
 
@@ -204,9 +189,9 @@ section h2 {
 .paws-contact-icons {
     display: flex;
     justify-content: center;
-    gap: 32px;
-    font-size: 43px;
-    margin-top: 16px;
+    gap: 2em;
+    font-size: 2em;
+    margin-top: 1em;
 }
 
 .paws-contact-icons a {
@@ -219,12 +204,11 @@ section h2 {
     transform: scale(1.2);
 }
 
-/* ===== Footer ===== */
 footer {
     text-align: center;
-    padding: 32px;
+    padding: 2em;
     color: #888;
-    margin-top: 80px;
+    margin-top: 5em;
 }
 
 
@@ -300,7 +284,7 @@ footer{ color: #666; }
 
 /* Ensure horizontal nav & tidy spacing */
 nav{ background: transparent; box-shadow: none; }
-nav ul{ gap: 19px; }
+nav ul{ gap: 1.2em; }
 
 
 /* --- Navigation Bar --- */
@@ -356,10 +340,9 @@ body {
 
 /* Adjust section/content blocks for better spacing */
 main, section, article, .content, .container {
-  /* allow wider layouts for expanded grids */
-  max-width: 1800px;
-  margin: 0 auto;
-  padding: 20px 40px;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 20px 40px;
 }
 
 
@@ -377,40 +360,33 @@ main, section, article, .content, .container {
 }
 .paws-brand-mini{
   display:flex; align-items:center; gap:8px; margin-bottom:12px;
-  font-weight:700; font-size:24px; text-decoration:none; color:#000;
+  font-weight:700; font-size:18px; text-decoration:none; color:#000;
 }
-.paws-brand-mini .logo{font-size:29px}
+.paws-brand-mini .logo{font-size:22px}
 .paws-auth-card h1{
-  font-size:29px; margin:8px 0 16px; font-weight:700;
+  font-size:22px; margin:8px 0 16px; font-weight:700;
 }
-
 .paws-form-group{margin-bottom:12px}
 .paws-form-group label{
-  display:block; font-size:26px; margin-bottom:6px; color:#111;
+  display:block; font-size:13px; margin-bottom:6px; color:#111;
 }
-
 .paws-input{
   width:100%; padding:10px 12px; border:1px solid #aaa; border-radius:8px;
-  font-size:28px; outline:none; background:#fff; color:#111;
+  font-size:14px; outline:none; background:#fff; color:#111;
 }
-
 .paws-input:focus{border-color:#000; box-shadow:0 0 0 2px rgba(0,0,0,.06)}
 .paws-input.error{border-color:#d00}
-.helper{font-size:24px; color:#555; margin-top:6px}
+.helper{font-size:12px; color:#555; margin-top:6px}
 .paws-row-between{display:flex; justify-content:space-between; align-items:center; gap:12px}
-
 .paws-btn{
   display:inline-block; width:100%;
   padding:10px 14px; border-radius:8px; border:1px solid #111;
-  background:#111; color:#fff; font-weight:600; font-size:28px; cursor:pointer;
+  background:#111; color:#fff; font-weight:600; font-size:14px; cursor:pointer;
 }
-
 .paws-btn:disabled{opacity:.6; cursor:not-allowed}
-
 .paws-btn.secondary{
   background:#fff; color:#111; border-color:#bbb;
 }
-
 .paws-link{color:#0066c0; text-decoration:none}
 .paws-link:hover{text-decoration:underline}
 hr.divider{
@@ -420,16 +396,16 @@ hr.divider{
   border:1px solid #ddd; border-radius:12px; padding:16px; text-align:center; background:#fff;
 }
 .paws-panel .title{font-weight:600; margin-bottom:8px}
-.paws-note-legal{font-size:24px; color:#555; margin-top:10px; line-height:1.4}
+.paws-note-legal{font-size:12px; color:#555; margin-top:10px; line-height:1.4}
 .paws-auth-footer{
-  text-align:center; margin:18px auto 40px; color:#555; font-size:24px;
+  text-align:center; margin:18px auto 40px; color:#555; font-size:12px;
 }
 .paws-auth-footer a{color:#0066c0; text-decoration:none}
 .paws-auth-footer a:hover{text-decoration:underline}
 .paws-pw-wrap{position:relative}
 .paws-pw-toggle{
   position:absolute; right:10px; top:50%; transform:translateY(-50%);
-  border:none; background:transparent; cursor:pointer; font-size:24px; color:#0066c0;
+  border:none; background:transparent; cursor:pointer; font-size:12px; color:#0066c0;
 }
 .remember-wrap{display:flex; align-items:center; gap:8px}
 /* Ensure page content doesn’t go edge-to-edge on mobile */
@@ -450,7 +426,7 @@ hr.divider{
   padding: 12px 0;
   text-align: center;
   color: #555;
-  font-size: 24px;
+  font-size: 12px;
   z-index: 900;
 }
 .paws-auth-shell {
@@ -461,7 +437,7 @@ hr.divider{
 /* ===== Improved Buttons for Sign In (Pro) ===== */
 .paws-btn-primary {
   display:inline-block; width:100%;
-  padding:12px 14px; font-size:20px; font-weight:600;
+  padding:12px 14px; font-size:15px; font-weight:600;
   color:#fff; background:linear-gradient(to bottom,#f7b733,#fc4a1a);
   border:none; border-radius:8px; cursor:pointer;
   box-shadow:0 3px 6px rgba(0,0,0,0.15);
@@ -492,7 +468,7 @@ input[type="checkbox"].paws-toggle-input:checked + .paws-toggle{ background:#f7b
 input[type="checkbox"].paws-toggle-input:checked + .paws-toggle::before{ transform:translateX(16px); }
 
 /* Forgot Password link */
-.paws-forgot-link{ font-size:26px; color:#0066c0; text-decoration:none; transition:color .2s; }
+.paws-forgot-link{ font-size:13px; color:#0066c0; text-decoration:none; transition:color .2s; }
 .paws-forgot-link:hover{ color:#ff9900; text-decoration:underline; }
 
 
@@ -505,26 +481,22 @@ input[type="checkbox"].paws-toggle-input:checked + .paws-toggle::before{ transfo
   padding: 12px 0 0;
 }
 .paws-services-hero h1 {
-  font-size: 25px;
+  font-size: 28px;
   margin: 6px 0 6px;
   font-weight: 800;
   color: #111;
 }
 .paws-services-hero p {
   color: #444;
-  font-size: 20px;
+  font-size: 15px;
 }
 
 .paws-service-grid {
-  /* wider grid for larger service cards */
-  max-width: 1800px;
-  width: 100%;
-  margin: 18px auto 48px;
+  max-width: 1100px;
+  margin: 10px auto 40px;
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(480px, 1fr));
-  gap: 28px;
-  align-items: stretch;
-  justify-content: center;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 18px;
 }
 
 .paws-service-card {
@@ -532,16 +504,13 @@ input[type="checkbox"].paws-toggle-input:checked + .paws-toggle::before{ transfo
   border: 1px solid #e5e5e5;
   border-radius: 16px;
   overflow: hidden;
- background: #fff;
+  background: #fff;
   box-shadow: 0 2px 8px rgba(0,0,0,.06);
-  display: flex;
-  flex-direction: column;
-  height: 100%;
 }
 
 .paws-service-media {
   position: relative;
-  height: 280px; /* increased for larger cards */
+  height: 160px;
   overflow: hidden;
 }
 .paws-service-media::before {
@@ -562,9 +531,6 @@ input[type="checkbox"].paws-toggle-input:checked + .paws-toggle::before{ transfo
 
 .paws-service-body {
   padding: 14px 16px 16px;
-  display: flex;
-  flex-direction: column;
-  flex: 1 1 auto;
 }
 .paws-service-title {
   display: flex;
@@ -574,14 +540,14 @@ input[type="checkbox"].paws-toggle-input:checked + .paws-toggle::before{ transfo
   margin-bottom: 8px;
 }
 .paws-service-title h3 {
-  font-size: 36px;
+  font-size: 18px;
   margin: 0;
   color: #111;
   font-weight: 800;
 }
 .paws-price-tag {
   font-weight: 800;
-  font-size: 32px;
+  font-size: 16px;
   color: #111;
   background: #ffd580;
   padding: 4px 10px;
@@ -589,7 +555,7 @@ input[type="checkbox"].paws-toggle-input:checked + .paws-toggle::before{ transfo
   border: 1px solid rgba(0,0,0,.1);
 }
 .paws-service-desc {
-  font-size: 28px;
+  font-size: 14px;
   color: #444;
   line-height: 1.4;
   margin-bottom: 12px;
@@ -597,7 +563,6 @@ input[type="checkbox"].paws-toggle-input:checked + .paws-toggle::before{ transfo
 .paws-service-cta {
   display: flex;
   gap: 10px;
-  margin-top: auto;
 }
 .paws-btn-outline, .paws-btn-solid {
   flex: 1;
@@ -605,7 +570,7 @@ input[type="checkbox"].paws-toggle-input:checked + .paws-toggle::before{ transfo
   text-align: center;
   padding: 10px 12px;
   border-radius: 10px;
-  font-size: 28px;
+  font-size: 14px;
   font-weight: 600;
   cursor: pointer;
   text-decoration: none;
@@ -636,7 +601,7 @@ input[type="checkbox"].paws-toggle-input:checked + .paws-toggle::before{ transfo
   bottom: 10px;
   color: #fff;
   font-weight: 700;
-  font-size: 28px;
+  font-size: 14px;
   text-shadow: 0 1px 2px rgba(0,0,0,.45);
   background: rgba(0,0,0,.25);
   padding: 4px 8px;
@@ -655,17 +620,6 @@ input[type="checkbox"].paws-toggle-input:checked + .paws-toggle::before{ transfo
   filter:saturate(1.05);
 }
 
-/* Service heading links: make text black and remove underline by default; underline on hover */
-.service-text h3 a,
-.service h3 a {
-  color: #000;
-  text-decoration: none;
-}
-.service-text h3 a:hover,
-.service h3 a:hover {
-  text-decoration: underline;
-}
-
 
 /* === Background Image Overrides (replacing background video) === */
 html, body {
@@ -680,7 +634,7 @@ html, body {
   height: 100vh;
   z-index: -1;
   pointer-events: none;
-  background-image: url('../images/dog photos/20221101_MH_presidio_112_0087.webp');
+  background-image: url('../images/background.jpg');
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
@@ -693,14 +647,14 @@ html, body {
 /* ===== Mobile Navigation (Hamburger) ===== */
 nav.paws-nav { position: relative; }
 button.paws-nav-toggle{
-  display:none; background:transparent; border:none; font-size:35px; line-height:1;
-  padding:.80px .1200px; cursor:pointer;
+  display:none; background:transparent; border:none; font-size:1.6rem; line-height:1;
+  padding:.5rem .75rem; cursor:pointer;
 }
 nav.paws-nav ul#site-menu{
   display:flex; gap:14px; list-style:none; align-items:center;
 }
 @media (max-width: 768px){
-  html{ font-size:32px; }
+  html{ font-size:16px; }
   body{ line-height:1.7; padding: 0 12px; }
   .paws-header{ padding:10px 0; }
 
@@ -715,7 +669,7 @@ nav.paws-nav ul#site-menu{
     nav.paws-nav ul#site-menu{ background: rgba(20,20,20,.96); border-color:#333; }
   }
   nav.paws-nav ul#site-menu.open{ display:flex; }
-  nav.paws-nav ul#site-menu a{ display:block; padding:10px 6px; font-size:21px; }
+  nav.paws-nav ul#site-menu a{ display:block; padding:10px 6px; font-size:1rem; }
 
   .services-grid, .grid, .row{ display:grid; grid-template-columns: 1fr !important; gap:14px; }
   .paws-panel, .paws-service-card, .card, form, .container{ padding: clamp(12px, 3vw, 18px); }
@@ -736,7 +690,7 @@ nav.paws-nav ul#site-menu{
     border:1px solid #ccc;
     border-radius:6px;
     padding:6px 10px;
-    font-size:32px;
+    font-size:1.5rem;
   }
   nav.paws-nav ul#site-menu{
     background:#fff !important;
@@ -778,7 +732,7 @@ button.paws-nav-toggle{ display:none; } /* hidden by default (desktop) */
     background: transparent !important;
     border: 0 !important;
     box-shadow: none !important;
-    gap: 24px;
+    gap: 1.5em;
     align-items: center;
   }
   button.paws-nav-toggle{ display: none !important; }
@@ -824,10 +778,10 @@ button.paws-nav-toggle{ display:none; } /* hidden by default (desktop) */
   max-width: 1100px; margin: 10px auto 6px; text-align: center;
   padding-top: 6px;
 }
-.paws-apt-hero h1{ font-size: 32px; font-weight: 800; margin: 4px 0; color:#111; }
-.paws-apt-hero .sub{ color:#444; font-size: 20px; }
+.paws-apt-hero h1{ font-size: clamp(24px, 3.2vw, 36px); font-weight: 800; margin: 4px 0; color:#111; }
+.paws-apt-hero .sub{ color:#444; font-size: 15px; }
 .paws-apt-hero .badges{ display:flex; gap:10px; justify-content:center; margin-top:10px; list-style:none; padding:0; }
-.paws-apt-hero .badges li{ background:#f6f8ff; border:1px solid #e5eaf5; padding:6px 10px; border-radius:999px; font-weight:600; font-size:26px; color:#0b5ed7; }
+.paws-apt-hero .badges li{ background:#f6f8ff; border:1px solid #e5eaf5; padding:6px 10px; border-radius:999px; font-weight:600; font-size:13px; color:#0b5ed7; }
 
 .paws-apt-shell{ padding: 0 12px; }
 .paws-apt-grid{
@@ -839,11 +793,11 @@ button.paws-nav-toggle{ display:none; } /* hidden by default (desktop) */
   box-shadow: 0 2px 8px rgba(0,0,0,.06);
   padding: clamp(14px, 2.4vw, 20px);
 }
-.card-title{ font-size:24px; font-weight:800; margin: 2px 0 10px; color:#111; }
+.card-title{ font-size:18px; font-weight:800; margin: 2px 0 10px; color:#111; }
 
 /* Form controls */
 .paws-fieldset{ border:1px solid #eee; border-radius:12px; padding:12px; margin: 12px 0; }
-.paws-fieldset legend{ font-weight:700; font-size:28px; padding:0 6px; color:#111; }
+.paws-fieldset legend{ font-weight:700; font-size:14px; padding:0 6px; color:#111; }
 
 .grid-2{ display:grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
 .grid-3{ display:grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
@@ -853,26 +807,26 @@ button.paws-nav-toggle{ display:none; } /* hidden by default (desktop) */
 }
 .paws-input{
   width:100%; padding:10px 12px; border:1px solid #bbb; border-radius:10px;
-  font-size:28px; background:#fff; color:#111; outline:none;
+  font-size:14px; background:#fff; color:#111; outline:none;
 }
 .paws-input:focus{ border-color:#0d6efd; box-shadow: 0 0 0 3px rgba(13,110,253,.12); }
 
 .paws-checkbox-list{ display:flex; flex-wrap:wrap; gap:12px; }
-.paws-checkbox-list label{ display:flex; align-items:center; gap:8px; padding:8px 10px; border:1px solid #ddd; border-radius:10px; cursor:pointer; font-size:28px; background:#fff; }
+.paws-checkbox-list label{ display:flex; align-items:center; gap:8px; padding:8px 10px; border:1px solid #ddd; border-radius:10px; cursor:pointer; font-size:14px; background:#fff; }
 
 .paws-consent{ margin: 10px 0 14px; }
-.paws-check{ display:flex; align-items:flex-start; gap:10px; font-size:28px; }
+.paws-check{ display:flex; align-items:flex-start; gap:10px; font-size:14px; }
 .paws-check input{ margin-top:3px; }
 
-.paws-form-hint{ font-size:26px; margin-top:10px; }
+.paws-form-hint{ font-size:13px; margin-top:10px; }
 .paws-form-hint.warn{ color:#b33; }
 .paws-form-hint.ok{ color:#0a7a3d; }
 
 /* Summary */
-.paws-summary .subhead{ font-size:28px; font-weight:800; margin:12px 0 6px; color:#111; }
-.paws-summary .small{ color:#444; font-size:26px; line-height:1.5; padding-left: 18px; }
-.est-line, .est-total{ display:flex; justify-content:space-between; align-items:center; font-size:28px; }
-.est-total{ font-weight:800; font-size:32px; margin-top:4px; }
+.paws-summary .subhead{ font-size:14px; font-weight:800; margin:12px 0 6px; color:#111; }
+.paws-summary .small{ color:#444; font-size:13px; line-height:1.5; padding-left: 18px; }
+.est-line, .est-total{ display:flex; justify-content:space-between; align-items:center; font-size:14px; }
+.est-total{ font-weight:800; font-size:16px; margin-top:4px; }
 .paws-summary .paws-btn-outline{ display:inline-block; margin-top:10px; }
 
 /* Divider (shared) */
@@ -895,8 +849,8 @@ hr.divider{ border:0; border-top:1px solid #e5e5e5; margin:10px 0; }
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 32px;
-  margin: 32px 0;
+  gap: 2rem;
+  margin: 2rem 0;
 }
 
 .service-text {
@@ -916,7 +870,7 @@ hr.divider{ border:0; border-top:1px solid #e5e5e5; margin:10px 0; }
   box-shadow: 0 4px 15px rgba(0,0,0,0.2);
 }
 
-.service-image-left, .service.image-left {
+.service.image-left {
   flex-direction: row-reverse;
 }
 
@@ -954,7 +908,7 @@ hr.divider{ border:0; border-top:1px solid #e5e5e5; margin:10px 0; }
   padding: 12px;
   box-shadow: 0 2px 8px rgba(0,0,0,.06);
 }
-.legal-toc h3{ margin: 4px 0 8px; font: 800 28px/1.2 var(--font-header); color:#111; }
+.legal-toc h3{ margin: 4px 0 8px; font: 800 14px/1.2 var(--font-header); color:#111; }
 .legal-toc ul{ list-style: none; margin: 0; padding: 0; }
 .legal-toc a{ display:block; padding:8px 10px; border-radius:8px; text-decoration:none; color:#111; }
 .legal-toc a:hover{ background:#f7f7f7; }
@@ -970,23 +924,23 @@ hr.divider{ border:0; border-top:1px solid #e5e5e5; margin:10px 0; }
 }
 
 .legal-content h1{
-  font: 800 clamp(22px, 3vw, 64px)/1.2 var(--font-header);
+  font: 800 clamp(22px, 3vw, 32px)/1.2 var(--font-header);
   color:#111;
   margin: 4px 0 10px;
 }
 .legal-content h2{
-  font: 800 36px/1.3 var(--font-header);
+  font: 800 18px/1.3 var(--font-header);
   margin: 16px 0 8px;
   color:#111;
   border-bottom:1px solid #e5e5e5;
   padding-bottom:6px;
 }
 .legal-content p, .legal-content li{
-  font: 400 30px/1.7 var(--font-body);
+  font: 400 15px/1.7 var(--font-body);
   color: var(--text-light);
 }
 .legal-meta{
-  font: 600 24px/1.4 var(--font-body);
+  font: 600 12px/1.4 var(--font-body);
   color:#666; margin-bottom: 12px;
 }
 
@@ -994,7 +948,7 @@ hr.divider{ border:0; border-top:1px solid #e5e5e5; margin:10px 0; }
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 8px;
+  gap: 0.5rem;
 }
 
 nav.paws-nav {
@@ -1002,7 +956,7 @@ nav.paws-nav {
   background: transparent !important;
   box-shadow: none !important;
   border: none !important;
-  margin-top: 8px;
+  margin-top: 0.5rem;
 }
 
 body {
@@ -1019,7 +973,7 @@ header {
 /* site title only*/
 .paws-header h1,
 .paws-header h1 a {
-  font-size: 43px;  /* bigger, responsive */
+  font-size: clamp(2rem, 4vw, 3rem);  /* bigger, responsive */
   font-weight: 800;
   text-decoration: none;
   color: inherit;
@@ -1027,6 +981,6 @@ header {
 
 /* === Nav menu only === */
 nav.paws-nav a {
-  font-size: 23px;  /* ~17–20px */
+  font-size: clamp(1.05rem, 1.1vw + 0.4rem, 1.25rem);  /* ~17–20px */
   line-height: 1.3;
 }

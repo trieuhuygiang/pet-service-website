@@ -14,7 +14,7 @@
 }
 
 html {
-  font-size: 32px;
+  font-size: 21px;
 }
 
 /* ===== Reset & Base Styles ===== */
@@ -64,13 +64,13 @@ header {
 
 header h1 {
     font-family: var(--font-header);
-    font-size: 70px;
+    font-size: 47px;
     color: var(--primary);
 }
 
 header p {
     color: #6f6f6f;
-    font-size: 36px;
+    font-size: 24px;
 }
 
 
@@ -95,7 +95,7 @@ nav a {
     color: var(--text-light);
     padding: 6px 16px;
     transition: all 0.3s ease;
-    font-size: 32px;
+    font-size: 21px;
 }
 
 nav a:hover {
@@ -117,7 +117,7 @@ section {
 
 section h2 {
     font-family: var(--font-body);
-    font-size: 58px;
+    font-size: 39px;
     margin-bottom: 16px;
     color: var(--secondary);
     border-bottom: 2px solid var(--secondary);
@@ -148,11 +148,7 @@ section h2 {
 
 .paws-project-item h3 {
     font-family: var(--font-body);
-    font-size: 38px;
-    color: var(--primary);
-}
-
-.paws-project-item p {
+    font-size: 25px;
     color: var(--text-light);
     margin: 8px 0;
 }
@@ -191,7 +187,7 @@ section h2 {
 /* ===== Contact ===== */
 
 .paws-contact-email {
-    font-size: 36px;
+    font-size: 24px;
     color: var(--text-light);
 }
 
@@ -209,7 +205,7 @@ section h2 {
     display: flex;
     justify-content: center;
     gap: 32px;
-    font-size: 64px;
+    font-size: 43px;
     margin-top: 16px;
 }
 
@@ -381,11 +377,11 @@ main, section, article, .content, .container {
 }
 .paws-brand-mini{
   display:flex; align-items:center; gap:8px; margin-bottom:12px;
-  font-weight:700; font-size:36px; text-decoration:none; color:#000;
+  font-weight:700; font-size:24px; text-decoration:none; color:#000;
 }
-.paws-brand-mini .logo{font-size:44px}
+.paws-brand-mini .logo{font-size:29px}
 .paws-auth-card h1{
-  font-size:44px; margin:8px 0 16px; font-weight:700;
+  font-size:29px; margin:8px 0 16px; font-weight:700;
 }
 
 .paws-form-group{margin-bottom:12px}
@@ -465,7 +461,7 @@ hr.divider{
 /* ===== Improved Buttons for Sign In (Pro) ===== */
 .paws-btn-primary {
   display:inline-block; width:100%;
-  padding:12px 14px; font-size:30px; font-weight:600;
+  padding:12px 14px; font-size:20px; font-weight:600;
   color:#fff; background:linear-gradient(to bottom,#f7b733,#fc4a1a);
   border:none; border-radius:8px; cursor:pointer;
   box-shadow:0 3px 6px rgba(0,0,0,0.15);
@@ -509,14 +505,14 @@ input[type="checkbox"].paws-toggle-input:checked + .paws-toggle::before{ transfo
   padding: 12px 0 0;
 }
 .paws-services-hero h1 {
-  font-size: 56px;
+  font-size: 25px;
   margin: 6px 0 6px;
   font-weight: 800;
   color: #111;
 }
 .paws-services-hero p {
   color: #444;
-  font-size: 30px;
+  font-size: 20px;
 }
 
 .paws-service-grid {
@@ -697,7 +693,7 @@ html, body {
 /* ===== Mobile Navigation (Hamburger) ===== */
 nav.paws-nav { position: relative; }
 button.paws-nav-toggle{
-  display:none; background:transparent; border:none; font-size:52px; line-height:1;
+  display:none; background:transparent; border:none; font-size:35px; line-height:1;
   padding:.80px .1200px; cursor:pointer;
 }
 nav.paws-nav ul#site-menu{
@@ -719,7 +715,7 @@ nav.paws-nav ul#site-menu{
     nav.paws-nav ul#site-menu{ background: rgba(20,20,20,.96); border-color:#333; }
   }
   nav.paws-nav ul#site-menu.open{ display:flex; }
-  nav.paws-nav ul#site-menu a{ display:block; padding:10px 6px; font-size:32px; }
+  nav.paws-nav ul#site-menu a{ display:block; padding:10px 6px; font-size:21px; }
 
   .services-grid, .grid, .row{ display:grid; grid-template-columns: 1fr !important; gap:14px; }
   .paws-panel, .paws-service-card, .card, form, .container{ padding: clamp(12px, 3vw, 18px); }
@@ -740,7 +736,7 @@ nav.paws-nav ul#site-menu{
     border:1px solid #ccc;
     border-radius:6px;
     padding:6px 10px;
-    font-size:48px;
+    font-size:32px;
   }
   nav.paws-nav ul#site-menu{
     background:#fff !important;
@@ -828,8 +824,8 @@ button.paws-nav-toggle{ display:none; } /* hidden by default (desktop) */
   max-width: 1100px; margin: 10px auto 6px; text-align: center;
   padding-top: 6px;
 }
-.paws-apt-hero h1{ font-size: 48px; font-weight: 800; margin: 4px 0; color:#111; }
-.paws-apt-hero .sub{ color:#444; font-size: 30px; }
+.paws-apt-hero h1{ font-size: 32px; font-weight: 800; margin: 4px 0; color:#111; }
+.paws-apt-hero .sub{ color:#444; font-size: 20px; }
 .paws-apt-hero .badges{ display:flex; gap:10px; justify-content:center; margin-top:10px; list-style:none; padding:0; }
 .paws-apt-hero .badges li{ background:#f6f8ff; border:1px solid #e5eaf5; padding:6px 10px; border-radius:999px; font-weight:600; font-size:26px; color:#0b5ed7; }
 
@@ -843,7 +839,7 @@ button.paws-nav-toggle{ display:none; } /* hidden by default (desktop) */
   box-shadow: 0 2px 8px rgba(0,0,0,.06);
   padding: clamp(14px, 2.4vw, 20px);
 }
-.card-title{ font-size:36px; font-weight:800; margin: 2px 0 10px; color:#111; }
+.card-title{ font-size:24px; font-weight:800; margin: 2px 0 10px; color:#111; }
 
 /* Form controls */
 .paws-fieldset{ border:1px solid #eee; border-radius:12px; padding:12px; margin: 12px 0; }
@@ -1023,7 +1019,7 @@ header {
 /* site title only*/
 .paws-header h1,
 .paws-header h1 a {
-  font-size: 64px;  /* bigger, responsive */
+  font-size: 43px;  /* bigger, responsive */
   font-weight: 800;
   text-decoration: none;
   color: inherit;
@@ -1031,6 +1027,6 @@ header {
 
 /* === Nav menu only === */
 nav.paws-nav a {
-  font-size: 34px;  /* ~17–20px */
+  font-size: 23px;  /* ~17–20px */
   line-height: 1.3;
 }

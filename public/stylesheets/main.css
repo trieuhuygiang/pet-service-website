@@ -170,10 +170,10 @@ section h2 {
 
 /* Professional styling for section titles */
 .section-title {
-  font-family: var(--font-header);
+  font-family: var(--font-body);
   font-size: 2em;
   font-weight: 700;
-  color: var(--primary);
+  color: #000;
   text-transform: uppercase;
   letter-spacing: 2px;
   margin-bottom: 1.5em;
@@ -1484,6 +1484,18 @@ section h3 {
   color: black;
   font-family: var(--font-body);
   font-size: x-large;
+}
+
+/* Service heading links: make text black and remove underline by default; underline on hover */
+.service-text h3 a,
+.service h3 a {
+  color: #000;
+  text-decoration: none;
+}
+
+.service-text h3 a:hover,
+.service h3 a:hover {
+  text-decoration: underline;
 }
 
 .legal-shell {

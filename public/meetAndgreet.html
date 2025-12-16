@@ -26,7 +26,7 @@
     .cal-day.selected { background:#111827; color:#fff; }
 
     .availability { background:#fff; border-radius: 14px; box-shadow: 0 8px 24px rgba(0,0,0,.12); padding: 1rem; }
-    .availability header { display:flex; align-items:center; justify-content:space-between; gap:1rem; margin-bottom:.5rem; }
+    .availability header { display:flex; align-items:center; justify-content:space-between; gap:1rem; margin-bottom:.5rem; flex-wrap: wrap;}
     .availability-list { display:flex; flex-direction:column; gap:.5rem; }
     .sitter-card { display:flex; align-items:center; justify-content:space-between; gap:1rem; padding:.75rem 1rem; border:1px solid #e5e7eb; border-radius:12px; }
     .badge { font-size:.8rem; padding:.2rem .5rem; border-radius:999px; }
@@ -36,6 +36,30 @@
     .filters { display:flex; gap:.5rem; align-items:center; }
     .filters input[type="search"] { padding:.5rem .6rem; border:1px solid #e5e7eb; border-radius:10px; }
     .filters label { display:flex; gap:.4rem; align-items:center; font-size:.9rem; }
+
+    /* ADDED: time dropdown + booking button styling */
+    .time-select {
+      padding: .5rem .6rem;
+      border: 1px solid #e5e7eb;
+      border-radius: 10px;
+      background: #fff;
+      min-width: 140px;
+    }
+    .sitter-actions { display:flex; align-items:center; gap:.6rem; }
+    .book-btn {
+      padding: .45rem .7rem;
+      border-radius: 10px;
+      border: 1px solid #111827;
+      background: #111827;
+      color: #fff;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .book-btn:disabled {
+      opacity: .45;
+      cursor: not-allowed;
+    }
 
     @media (max-width: 960px) { .scheduler-wrap { grid-template-columns: 1fr; } }
   </style>
@@ -101,11 +125,18 @@
             <h3 id="availTitle">Select a date</h3>
             <p class="muted" id="availSubtitle">Choose a day on the calendar to see sitter availability.</p>
           </div>
+
           <div class="filters">
+            <!-- ADDED: time slot selector (filters out past times for the selected date) -->
+            <select id="timeSlot" class="time-select" aria-label="Select a time slot">
+              <option value="">Select time</option>
+            </select>
+
             <input id="searchSitter" type="search" placeholder="Search sitter name" aria-label="Search sitter name" />
             <label><input id="filterFree" type="checkbox" /> Show only free</label>
           </div>
         </header>
+
         <div class="availability-list" id="availabilityList"></div>
       </div>
     </section>
@@ -132,6 +163,83 @@
     const pad = n => String(n).padStart(2, '0');
     const toISO = (y,m,d) => `${y}-${pad(m+1)}-${pad(d)}`; // m is 0-based
 
+    // ADDED: parse YYYY-MM-DD as a *local* Date (avoids UTC shifting)
+    function fromISODateLocal(iso){
+      // iso expected "YYYY-MM-DD"
+      const [y, m, d] = (iso || '').split('-').map(Number);
+      if(!y || !m || !d) return new Date(NaN);
+      return new Date(y, m - 1, d);
+    }
+
+    // ADDED: time helpers (filters out past times)
+    const timeSlots = [
+      '09:00','10:00','11:00','12:00','13:00','14:00','15:00','16:00','17:00'
+    ];
+    function todayISO(){
+      const t = new Date();
+      return toISO(t.getFullYear(), t.getMonth(), t.getDate());
+    }
+    function getAvailableTimeSlots(iso){
+      // Past date -> no available times
+      const tISO = todayISO();
+      if(!iso || iso < tISO) return [];
+
+      // Future date -> all time slots
+      if(iso > tISO) return [...timeSlots];
+
+      // Today -> filter out past times (strictly earlier than now)
+      const now = new Date();
+      const nowMinutes = now.getHours() * 60 + now.getMinutes();
+
+      return timeSlots.filter(hhmm => {
+        const [hh, mm] = hhmm.split(':').map(Number);
+        const slotMinutes = hh * 60 + mm;
+        return slotMinutes > nowMinutes; // only future times
+      });
+    }
+
+    function populateTimeSlots(){
+      const select = timeSlotEl;
+      const current = select.value;
+
+      // Reset options
+      select.innerHTML = '';
+      const defaultOpt = document.createElement('option');
+      defaultOpt.value = '';
+      defaultOpt.textContent = 'Select time';
+      select.appendChild(defaultOpt);
+
+      if(!selectedISO){
+        select.disabled = true;
+        return;
+      }
+
+      const slots = getAvailableTimeSlots(selectedISO);
+      select.disabled = false;
+
+      if(!slots.length){
+        const opt = document.createElement('option');
+        opt.value = '';
+        opt.textContent = (selectedISO < todayISO())
+          ? 'No times (past date)'
+          : 'No remaining times today';
+        select.appendChild(opt);
+        select.value = '';
+        return;
+      }
+
+      slots.forEach(hhmm => {
+        const opt = document.createElement('option');
+        opt.value = hhmm;
+        opt.textContent = hhmm;
+        select.appendChild(opt);
+      });
+
+      // Try keep selection if still valid
+      if(current && slots.includes(current)) select.value = current;
+      else select.value = '';
+    }
+
     // Calendar state
     let view = (() => { const t = new Date(); return { y: t.getFullYear(), m: t.getMonth() }; })();
     let selectedISO = null;
@@ -146,6 +254,8 @@
     const listEl = document.getElementById('availabilityList');
     const searchEl = document.getElementById('searchSitter');
     const filterFreeEl = document.getElementById('filterFree');
+
+    const timeSlotEl = document.getElementById('timeSlot'); // ADDED
 
     function buildCalendar(y, m){
       // Clean previous day cells (keep 7 DOW headers: first 7 children)
@@ -168,7 +278,20 @@
         calGrid.appendChild(d);
       }
       // Fill current month days
-      const todayISO = toISO(new Date().getFullYear(), new Date().getMonth(), new Date().getDate());
+      // const todayISO = toISO(new Date().getFullYear(), new Date().getMonth(), new Date().getDate());
+      // for(let day=1; day<=daysInMonth; day++){
+      //   const iso = toISO(y, m, day);
+      //   const d = document.createElement('button');
+      //   d.type = 'button';
+      //   d.className = 'cal-day';
+      //   d.textContent = String(day);
+      //   d.setAttribute('data-iso', iso);
+      //   if(iso === todayISO) d.classList.add('today');
+      //   if(iso === selectedISO) d.classList.add('selected');
+      //   d.addEventListener('click', () => selectDate(iso, d));
+      //   calGrid.appendChild(d);
+      // }
+      const tISO = todayISO();
       for(let day=1; day<=daysInMonth; day++){
         const iso = toISO(y, m, day);
         const d = document.createElement('button');
@@ -176,9 +299,19 @@
         d.className = 'cal-day';
         d.textContent = String(day);
         d.setAttribute('data-iso', iso);
-        if(iso === todayISO) d.classList.add('today');
+
+        if(iso === tISO) d.classList.add('today');
         if(iso === selectedISO) d.classList.add('selected');
-        d.addEventListener('click', () => selectDate(iso, d));
+
+        const isPast = iso < tISO;
+        if(isPast){
+          d.disabled = true;
+          d.classList.add('out');
+          d.setAttribute('aria-disabled', 'true');
+        } else {
+          d.addEventListener('click', () => selectDate(iso, d));
+        }
+
         calGrid.appendChild(d);
       }
       // Fill trailing out-days to complete 6 rows if needed
@@ -210,7 +343,20 @@
 
       // Prepare availability
       randomizeIfNeeded(iso);
+      populateTimeSlots(); // ADDED
       renderAvailability();
+    }
+
+    function goToAppointment({ iso, time, sitter }){
+      if(!iso || !time || !sitter) return;
+
+      const url = new URL('appointmentForbooking.html', window.location.href);
+      url.searchParams.set('date', iso);
+      url.searchParams.set('time', time);
+      url.searchParams.set('sitterId', sitter.id);
+      url.searchParams.set('sitterName', sitter.name);
+
+      window.location.href = url.toString();
     }
 
     function renderAvailability(){
@@ -219,8 +365,19 @@
         availTitle.textContent = 'Select a date';
         availSubtitle.textContent = 'Choose a day on the calendar to see sitter availability.';
         listEl.innerHTML = '';
+        timeSlotEl.disabled = true; // ADDED
         return;
       }
+
+      // ADDED: handle past date messaging (even though calendar disables past days)
+      if(iso < todayISO()){
+        availTitle.textContent = new Date(iso).toLocaleDateString(undefined,{ weekday:'long', year:'numeric', month:'long', day:'numeric' });
+        availSubtitle.textContent = 'This date is in the past. Please choose a future date.';
+        listEl.innerHTML = '';
+        populateTimeSlots();
+        return;
+      }
+
       const friendly = new Date(iso).toLocaleDateString(undefined,{ weekday:'long', year:'numeric', month:'long', day:'numeric' });
       availTitle.textContent = friendly;
       availSubtitle.textContent = 'Current sitter availability';
@@ -245,6 +402,30 @@
         return;
       }
 
+      const selectedTime = timeSlotEl.value;
+
+      // filtered.forEach(s => {
+      //   const isBooked = booked.has(s.id);
+      //   const card = document.createElement('div');
+      //   card.className = 'sitter-card';
+
+      //   const left = document.createElement('div');
+      //   const name = document.createElement('strong');
+      //   name.textContent = s.name;
+      //   const roles = document.createElement('div');
+      //   roles.className = 'muted';
+      //   roles.textContent = s.roles.join(' • ');
+      //   left.appendChild(name); left.appendChild(roles);
+
+      //   const right = document.createElement('div');
+      //   const badge = document.createElement('span');
+      //   badge.className = 'badge ' + (isBooked ? 'booked' : 'free');
+      //   badge.textContent = isBooked ? 'Booked' : 'Free';
+      //   right.appendChild(badge);
+
+      //   card.appendChild(left); card.appendChild(right);
+      //   listEl.appendChild(card);
+      // });
       filtered.forEach(s => {
         const isBooked = booked.has(s.id);
         const card = document.createElement('div');
@@ -256,22 +437,43 @@
         const roles = document.createElement('div');
         roles.className = 'muted';
         roles.textContent = s.roles.join(' • ');
-        left.appendChild(name); left.appendChild(roles);
+        left.appendChild(name);
+        left.appendChild(roles);
 
         const right = document.createElement('div');
+        right.className = 'sitter-actions';
+
         const badge = document.createElement('span');
         badge.className = 'badge ' + (isBooked ? 'booked' : 'free');
         badge.textContent = isBooked ? 'Booked' : 'Free';
         right.appendChild(badge);
 
-        card.appendChild(left); card.appendChild(right);
+        // Only allow navigation/booking if sitter is NOT booked
+        if(!isBooked){
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'book-btn';
+          btn.textContent = 'Book';
+          btn.disabled = !selectedTime; // require time selection
+          btn.addEventListener('click', () => {
+            goToAppointment({ iso, time: timeSlotEl.value, sitter: s });
+          });
+          right.appendChild(btn);
+        }
+
+        card.appendChild(left);
+        card.appendChild(right);
         listEl.appendChild(card);
       });
+  
     }
 
     // Search / filter handlers
     searchEl.addEventListener('input', renderAvailability);
     filterFreeEl.addEventListener('change', renderAvailability);
+
+    // Enable/disable Book buttons when time changes
+    timeSlotEl.addEventListener('change', renderAvailability);
 
     // Month nav
     prevBtn.addEventListener('click', () => { view.m--; if(view.m < 0){ view.m = 11; view.y--; } buildCalendar(view.y, view.m); });
@@ -279,6 +481,7 @@
 
     // Init
     buildCalendar(view.y, view.m);
+    timeSlotEl.disabled = true; // ADDED
   </script>
 </body>
 </html>

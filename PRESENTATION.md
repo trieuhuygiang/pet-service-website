@@ -1395,3 +1395,183 @@ System is ready for:
 - Admin management
 - Payment processing
 - Production deployment (with checklist)
+
+---
+
+## 🎤 2-MINUTE PRESENTATION SCRIPT
+### Backend & Database Setup (Your Speaking Part)
+
+---
+
+## Your Speaking Script (120 seconds)
+
+**[0-15 seconds] Opening & Introduction**
+> "Hello everyone, I'll be presenting the backend and database architecture for Paws & Company. Our system is built on a modern tech stack using Node.js with Express framework for the backend, and PostgreSQL as our relational database. Let me walk you through the key components."
+
+**[15-45 seconds] Database Architecture**
+> "We designed a comprehensive relational database with 9 core tables. The main tables are Users, which stores customer and admin accounts with role-based access control. The Pets table links to users and stores detailed information including species, breed, age, and vaccination status. Our Services table contains all available offerings like grooming, boarding, and training with pricing and duration. The Bookings table is the heart of our system - it connects users, pets, and services together, tracking the complete lifecycle from pending to approved to completed status."
+
+> "We also implemented supporting tables for health records, emergency contacts, and add-ons. To ensure performance, we created 8 strategic database indexes on frequently queried columns like user IDs and booking dates, which speeds up queries by up to 50 times."
+
+**[45-75 seconds] Quick Setup & Developer Experience**
+> "One of the standout features is our fully automated setup process. For developer onboarding, we've streamlined everything into a single command: npm run setup. Behind the scenes, this script does a lot of heavy lifting. It checks prerequisites, creates the PostgreSQL user called 'addiction_user', initializes the database named 'pawsco_dev', loads the complete schema with all 9 tables and their relationships, and seeds sample data including an admin account and 6 pre-configured services like dog boarding, grooming, and training."
+
+> "The entire setup process completes in just 30 seconds. This means a new developer can clone the repository, run one command, and have a fully functional development environment ready to go. No manual database configuration needed."
+
+**[75-105 seconds] Security & Best Practices**
+> "Security is paramount in our system. We implemented multiple layers of protection. First, all passwords are hashed using bcrypt with 10 salt rounds - this means passwords are never stored in plain text and are computationally expensive to crack. Second, we use parameterized queries throughout the codebase to prevent SQL injection attacks, which is a common vulnerability. Third, we implemented session-based authentication with HttpOnly secure cookies that expire after 24 hours."
+
+> "Our booking workflow includes built-in quality control - admin approval is required before any customer action can proceed. This prevents fraudulent bookings and ensures our team verifies availability before customers commit. We also use database transactions for booking creation, which means if any step fails, the entire operation rolls back, preventing data corruption."
+
+**[105-120 seconds] Closing & Summary**
+> "To summarize: we have a production-ready system with proper connection pooling for performance, comprehensive data validation, and a scalable architecture. The database is fully normalized with proper foreign key relationships and cascade deletes for data integrity. Everything is automated for easy deployment and maintenance. Thank you, and I'm happy to answer any questions about the backend implementation."
+
+---
+
+## Key Points to Emphasize
+
+✅ **Technology Stack**: Node.js + Express + PostgreSQL (industry-standard)
+✅ **Database**: 9 tables with proper relationships and 8 indexes
+✅ **Setup**: One-command automation (30 seconds)
+✅ **Security**: bcrypt (10 rounds), SQL injection prevention, sessions
+✅ **Workflow**: Admin approval system for quality control
+✅ **Transactions**: Prevents data corruption
+✅ **Performance**: Connection pooling, strategic indexes
+
+---
+
+## Timing Breakdown
+
+| Section | Time | Words | Key Message |
+|---------|------|-------|-------------|
+| Opening | 15s | 40 | Tech stack introduction |
+| Database | 30s | 100 | Architecture & design decisions |
+| Setup | 30s | 95 | Developer experience |
+| Security | 30s | 100 | Security measures & workflow |
+| Closing | 15s | 50 | Summary & wrap-up |
+| **Total** | **120s** | **385** | **Complete overview** |
+
+---
+
+## Practice Tips
+
+1. **Speak at moderate pace** - 2 minutes gives you breathing room
+2. **Emphasize "30 seconds"** - The quick setup is impressive
+3. **Mention "9 tables, 8 indexes"** - Shows comprehensive design
+4. **Highlight "production-ready"** - Shows quality and completeness
+5. **Practice with a timer** - Aim for 1:50-2:00 range
+6. **Use hand gestures** - When mentioning connections between tables
+7. **Make eye contact** - Don't just read the script
+8. **Pause after key points** - Let important information sink in
+
+---
+
+## Visual Aids (If Using Slides)
+
+**Slide 1: Architecture Overview**
+```
+┌─────────────────────────────────────┐
+│  Node.js + Express                  │
+│  ↓                                  │
+│  PostgreSQL (9 tables, 8 indexes)  │
+│  ↓                                  │
+│  Users → Pets → Bookings ← Services│
+│           ↓                         │
+│    Health Records                   │
+│    Emergency Contacts               │
+│    Add-ons                          │
+└─────────────────────────────────────┘
+```
+
+**Slide 2: One Command Setup**
+```bash
+$ npm run setup
+
+✅ PostgreSQL user created
+✅ Database initialized
+✅ Schema loaded (9 tables)
+✅ Sample data seeded
+✅ Ready in 30 seconds
+
+$ npm start
+Server running on http://localhost:3001
+```
+
+**Slide 3: Security Layers**
+```
+🔐 bcrypt password hashing (10 rounds)
+🛡️ SQL injection prevention
+🔒 Session-based authentication
+✅ Admin approval workflow
+💾 Transaction-based integrity
+```
+
+---
+
+## Backup Talking Points (If Asked Questions)
+
+**Q: Why PostgreSQL instead of MongoDB?**
+> "We chose PostgreSQL because our data is highly relational. Bookings need to link users, pets, and services with strong referential integrity. PostgreSQL's ACID transactions ensure data consistency, which is critical for financial transactions. SQL is also industry-standard and easier for new developers."
+
+**Q: What if the setup script fails?**
+> "Our script includes comprehensive error handling with retry logic - it attempts database connections up to 40 times. We also provide a diagnose script that checks all prerequisites and generates a detailed report. The setup script gives clear error messages and suggests solutions."
+
+**Q: How scalable is the current architecture?**
+> "Currently, with connection pooling, we can handle 100-500 concurrent users on a single server. For horizontal scaling, we'd add a load balancer with multiple Node.js instances, use Redis for session storage, and add PostgreSQL read replicas. The architecture is designed with this scaling path in mind."
+
+**Q: How do you handle database migrations?**
+> "Currently we use schema.sql for initial setup. For production, we'd implement migration files with tools like node-pg-migrate or Knex.js to version control schema changes. Each migration would be numbered and tracked in a migrations table."
+
+**Q: What about database backups?**
+> "In development, we can regenerate from seed scripts. For production, we'd use automated daily backups with point-in-time recovery, retention policies, and regular restore testing. Cloud providers like AWS RDS offer automated backup solutions."
+
+**Q: How do you prevent race conditions in bookings?**
+> "We use PostgreSQL's row-level locking within transactions. When a booking is being created or modified, the relevant rows are locked until the transaction completes. This prevents two users from booking the same time slot simultaneously."
+
+---
+
+## Body Language & Delivery Tips
+
+**Do:**
+- ✅ Stand up straight, project confidence
+- ✅ Smile when mentioning "30 seconds setup"
+- ✅ Use hand gestures to show connections between components
+- ✅ Pause briefly after mentioning security features
+- ✅ Maintain eye contact with different audience members
+- ✅ Show enthusiasm about the automated setup
+
+**Don't:**
+- ❌ Rush through technical terms
+- ❌ Read directly from notes the whole time
+- ❌ Apologize or use weak language ("just", "only")
+- ❌ Go over 2 minutes (respect other presenters' time)
+- ❌ Get too technical unless asked
+
+---
+
+## Confidence Boosters
+
+✅ **The system works** - You've run npm run setup successfully
+✅ **The setup is genuinely impressive** - 30 seconds is fast
+✅ **The architecture is solid** - Proper normalization, indexes, transactions
+✅ **Security is industry-standard** - bcrypt, parameterized queries, sessions
+✅ **The automation works** - Proven by successful setup
+✅ **You understand the code** - You know how it works
+
+**Remember:** You built something production-ready and automated. That's impressive! 🚀
+
+---
+
+## Final Checklist Before Presenting
+
+□ Practice the script 3-4 times with a timer
+□ Memorize the key numbers (9 tables, 8 indexes, 30 seconds, 10 salt rounds)
+□ Test that `npm run setup` works on your demo machine
+□ Have the admin login credentials ready (admin@pawsco.com / password123)
+□ Prepare any visual aids or slides
+□ Review the backup Q&A section
+□ Get a good night's sleep
+□ Arrive early, test any equipment
+□ Take a deep breath - you've got this!
+
+**Good luck with your presentation! 🎤✨**

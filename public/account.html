@@ -503,45 +503,302 @@
     </div>
   </main>
 
-  <script>
-    // Tab switching
-    document.querySelectorAll('.account-tabs button').forEach(btn => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('.account-tabs button').forEach(b => b.classList.remove('active'));
-        document.querySelectorAll('.tab-content').forEach(tc => tc.classList.remove('active'));
+<script>
+// ------------------ MESSAGE HELPER ------------------
+function showMessage(tab, text, type) {
+  const msg = document.getElementById(tab + 'Message');
+  if (!msg) return;
+  msg.textContent = text;
+  msg.className = `message show ${type}`;
+  setTimeout(() => msg.classList.remove('show'), 4000);
+}
 
-        btn.classList.add('active');
-        document.getElementById(btn.dataset.tab + '-tab').classList.add('active');
+// ------------------ PROFILE ------------------
+async function loadProfile() {
+  try {
+    const res  = await fetch('/api/user/profile');
+    const data = await res.json();
 
-        // Load data when tab is opened
-        if (btn.dataset.tab === 'pets') loadPets();
-        if (btn.dataset.tab === 'emergency') loadEmergencyContacts();
-        if (btn.dataset.tab === 'bookings') loadBookings();
-      });
-    });
+    if (data.ok && data.user) {
+      const u = data.user;
+      document.getElementById('firstName').value     = u.first_name     || '';
+      document.getElementById('lastName').value      = u.last_name      || '';
+      document.getElementById('email').value         = u.email          || '';
+      document.getElementById('phone').value         = u.phone          || '';
+      document.getElementById('streetAddress').value = u.street_address || '';
+      document.getElementById('city').value          = u.city           || '';
+      document.getElementById('state').value         = u.state          || '';
+      document.getElementById('zipCode').value       = u.zip_code       || '';
+    } else if (res.status === 401) {
+      // not logged in
+      window.location.href = '/signIn.html?redirect=/account.html';
+    }
+  } catch (err) {
+    console.error('Error loading profile:', err);
+  }
+}
 
-    // Load user profile
-    async function loadProfile() {
-      try {
-        const res = await fetch('/api/user/profile');
-        const data = await res.json();
-        if (data.ok) {
-          document.getElementById('firstName').value = data.user.first_name || '';
-          document.getElementById('lastName').value = data.user.last_name || '';
-          document.getElementById('email').value = data.user.email || '';
-          document.getElementById('phone').value = data.user.phone || '';
-          document.getElementById('streetAddress').value = data.user.street_address || '';
-          document.getElementById('city').value = data.user.city || '';
-          document.getElementById('state').value = data.user.state || '';
-          document.getElementById('zipCode').value = data.user.zip_code || '';
-        }
-      } catch (err) {
-        console.error('Error loading profile:', err);
-      }
+// ------------------ PETS ------------------
+let currentEditingPetId = null;
+
+async function loadPets() {
+  try {
+    const res  = await fetch('/api/user/pets');
+    const data = await res.json();
+    const list = document.getElementById('petsList');
+
+    if (res.status === 401) {
+      window.location.href = '/signIn.html?redirect=/account.html';
+      return;
     }
 
-    // Save profile
-    document.getElementById('profileForm').addEventListener('submit', async (e) => {
+    if (data.ok && data.pets && data.pets.length > 0) {
+      list.innerHTML = data.pets.map(pet => `
+        <div class="pet-card">
+          <h3>${pet.name} ${pet.is_primary ? '⭐' : ''}</h3>
+          <div class="pet-info">
+            <div><strong>Species</strong>${pet.species || 'N/A'}</div>
+            <div><strong>Breed</strong>${pet.breed || 'N/A'}</div>
+            <div><strong>Age</strong>${pet.age || 'N/A'} years</div>
+            <div><strong>Weight</strong>${pet.weight || 'N/A'} lbs</div>
+            <div><strong>Vaccinated</strong>${pet.vaccinated ? 'Yes' : 'No'}</div>
+          </div>
+          <button class="btn btn-primary btn-sm" onclick="openEditPetModal(${pet.id})">
+            <i class="fa-solid fa-edit"></i> Edit
+          </button>
+          <button class="btn btn-danger btn-sm" onclick="deletePet(${pet.id})">
+            <i class="fa-solid fa-trash"></i> Delete
+          </button>
+        </div>
+      `).join('');
+    } else {
+      list.innerHTML = '<p>No pets registered yet.</p>';
+    }
+  } catch (err) {
+    console.error('Error loading pets:', err);
+    document.getElementById('petsList').innerHTML = '<p>Error loading pets.</p>';
+  }
+}
+
+async function openEditPetModal(petId) {
+  currentEditingPetId = petId;
+
+  try {
+    const res  = await fetch('/api/user/pets');
+    const data = await res.json();
+
+    if (data.ok && data.pets) {
+      const pet = data.pets.find(p => p.id === petId);
+      if (pet) {
+        document.getElementById('editPetName').value       = pet.name || '';
+        document.getElementById('editSpecies').value       = pet.species || '';
+        document.getElementById('editBreed').value         = pet.breed || '';
+        document.getElementById('editAge').value           = pet.age || '';
+        document.getElementById('editWeight').value        = pet.weight || '';
+        document.getElementById('editVaccinated').value    = pet.vaccinated ? 'yes' : 'no';
+
+        document.getElementById('editPetModal').style.display = 'flex';
+      }
+    }
+  } catch (err) {
+    showMessage('pets', '❌ Error loading pet data', 'error');
+    console.error(err);
+  }
+}
+
+function closeEditPetModal() {
+  document.getElementById('editPetModal').style.display = 'none';
+  currentEditingPetId = null;
+  document.getElementById('editPetForm').reset();
+}
+
+async function deletePet(petId) {
+  if (!confirm('Are you sure you want to delete this pet? This action cannot be undone.')) return;
+
+  try {
+    const res  = await fetch(`/api/user/pets/${petId}`, { method: 'DELETE' });
+    const data = await res.json();
+
+    if (data.ok) {
+      showMessage('pets', 'Pet deleted successfully!', 'success');
+      loadPets();
+    } else {
+      showMessage('pets', `Error: ${data.error}`, 'error');
+    }
+  } catch (err) {
+    showMessage('pets', 'Error deleting pet', 'error');
+    console.error(err);
+  }
+}
+
+// ------------------ EMERGENCY CONTACTS ------------------
+async function loadEmergencyContacts() {
+  try {
+    const res  = await fetch('/api/user/emergency-contacts');
+    const data = await res.json();
+    const list = document.getElementById('emergencyList');
+
+    if (res.status === 401) {
+      window.location.href = '/signIn.html?redirect=/account.html';
+      return;
+    }
+
+    if (data.ok && data.contacts && data.contacts.length > 0) {
+      list.innerHTML = data.contacts.map(contact => `
+        <div class="pet-card">
+          <h3>${contact.name} ${contact.is_primary ? '⭐' : ''}</h3>
+          <div class="pet-info">
+            <div><strong>Relationship</strong>${contact.relationship || 'N/A'}</div>
+            <div><strong>Phone</strong>${contact.phone}</div>
+            <div><strong>Email</strong>${contact.email || 'N/A'}</div>
+          </div>
+        </div>
+      `).join('');
+    } else {
+      list.innerHTML = '<p>No emergency contacts yet.</p>';
+    }
+  } catch (err) {
+    console.error('Error loading contacts:', err);
+    document.getElementById('emergencyList').innerHTML = '<p>Error loading contacts.</p>';
+  }
+}
+
+// ------------------ BOOKING FORMAT HELPERS ------------------
+function formatBookingDate(dateStr) {
+  if (!dateStr) return '—';
+  const d = new Date(dateStr);
+  if (isNaN(d.getTime())) return dateStr;
+  return d.toLocaleDateString('en-US', {
+    year:  'numeric',
+    month: 'short',
+    day:   'numeric'
+  });
+}
+
+function formatBookingTime(timeStr) {
+  if (!timeStr) return '—';
+  return String(timeStr); // show exactly what comes from the server
+}
+// ------------------ BOOKINGS ------------------
+async function deleteBooking(bookingId) {
+  if (!confirm('Are you sure you want to cancel this booking? This action cannot be undone.')) return;
+
+  try {
+    const res  = await fetch(`/api/user/bookings/${bookingId}`, { method: 'DELETE' });
+    const data = await res.json();
+
+    if (data.ok) {
+      showMessage('bookings', 'Booking cancelled successfully!', 'success');
+      loadBookings();
+    } else {
+      showMessage('bookings', `Error: ${data.error}`, 'error');
+    }
+  } catch (err) {
+    showMessage('bookings', 'Error deleting booking', 'error');
+    console.error(err);
+  }
+}
+
+async function loadBookings() {
+  try {
+    const res  = await fetch('/api/user/bookings');
+    const data = await res.json();
+    const list = document.getElementById('bookingsList');
+
+    if (res.status === 401) {
+      window.location.href = '/signIn.html?redirect=/account.html';
+      return;
+    }
+
+    if (data.ok && data.bookings && data.bookings.length > 0) {
+      list.innerHTML = data.bookings.map(booking => `
+        <div class="pet-card">
+          <h3>Booking #${booking.id}</h3>
+          <div class="pet-info">
+            <div><strong>Service:</strong> ${booking.service_name || 'N/A'}</div>
+            <div><strong>Date:</strong> ${formatBookingDate(booking.booking_date)}</div>
+            <div><strong>Time:</strong> ${formatBookingTime(booking.booking_time)}</div>
+            <div><strong>Pet:</strong> ${booking.pet_name || 'N/A'}</div>
+            <div>
+              <strong>Status:</strong>
+              <span class="badge ${booking.status}">${booking.status}</span>
+            </div>
+            <div>
+              <strong>Payment:</strong>
+              <span class="badge ${booking.payment_status === 'paid' ? 'success' : 'warning'}">
+                ${booking.payment_status || 'unpaid'}
+              </span>
+            </div>
+          </div>
+
+          ${booking.addons && booking.addons.length > 0 ? `
+            <div style="margin-top: 1rem; padding-top: 1rem; border-top: 1px solid #e5e7eb;">
+              <strong style="display: block; margin-bottom: 0.5rem;">Add-ons:</strong>
+              <ul style="margin: 0; padding-left: 1.5rem; font-size: 0.95rem;">
+                ${booking.addons.map(addon => `
+                  <li>${addon.name} - $${parseFloat(addon.price_at_purchase).toFixed(2)}</li>
+                `).join('')}
+              </ul>
+            </div>
+          ` : ''}
+
+          <div style="margin-top: 1rem; padding-top: 1rem; border-top: 1px solid #e5e7eb;">
+            <strong>Total: $${parseFloat(booking.total).toFixed(2)}</strong>
+          </div>
+
+          <div style="margin-top: 1rem; display: flex; gap: 0.5rem;">
+            ${
+              booking.status === 'approved' &&
+              booking.payment_status === 'unpaid'
+                ? `<button class="btn btn-primary btn-sm" onclick="processPayment(${booking.id}, ${booking.total})">Pay Now</button>`
+                : ''
+            }
+            ${
+              (booking.status === 'pending' || booking.status === 'approved') &&
+              booking.payment_status === 'unpaid'
+                ? `<button class="btn btn-danger btn-sm" onclick="deleteBooking(${booking.id})">Cancel Booking</button>`
+                : ''
+            }
+          </div>
+        </div>
+      `).join('');
+    } else {
+      list.innerHTML = '<p>No bookings yet.</p>';
+    }
+  } catch (err) {
+    console.error('Error loading bookings:', err);
+    document.getElementById('bookingsList').innerHTML = '<p>Error loading bookings.</p>';
+  }
+}
+
+// Redirect to payment with booking ID + amount
+function processPayment(bookingId, amount) {
+  window.location.href = `/payment.html?bookingId=${bookingId}&amount=${amount}`;
+}
+
+// ------------------ INIT (RUN AFTER DOM IS READY) ------------------
+document.addEventListener('DOMContentLoaded', () => {
+  // TAB SWITCHING
+  document.querySelectorAll('.account-tabs button').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.account-tabs button').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.tab-content').forEach(tc => tc.classList.remove('active'));
+
+      btn.classList.add('active');
+      const tabId = btn.dataset.tab + '-tab';
+      const tabEl = document.getElementById(tabId);
+      if (tabEl) tabEl.classList.add('active');
+
+      if (btn.dataset.tab === 'pets')      loadPets();
+      if (btn.dataset.tab === 'emergency') loadEmergencyContacts();
+      if (btn.dataset.tab === 'bookings')  loadBookings();
+    });
+  });
+
+  // PROFILE FORM
+  const profileForm = document.getElementById('profileForm');
+  if (profileForm) {
+    profileForm.addEventListener('submit', async (e) => {
       e.preventDefault();
       const formData = new FormData(e.target);
       const data = Object.fromEntries(formData);
@@ -559,80 +816,14 @@
         showMessage('profile', 'Error updating profile', 'error');
       }
     });
+  }
 
-    // Load pets
-    async function loadPets() {
-      try {
-        const res = await fetch('/api/user/pets');
-        const data = await res.json();
-        const list = document.getElementById('petsList');
-
-        if (data.ok && data.pets.length > 0) {
-          list.innerHTML = data.pets.map(pet => `
-            <div class="pet-card">
-              <h3>${pet.name} ${pet.is_primary ? '⭐' : ''}</h3>
-              <div class="pet-info">
-                <div><strong>Species</strong>${pet.species || 'N/A'}</div>
-                <div><strong>Breed</strong>${pet.breed || 'N/A'}</div>
-                <div><strong>Age</strong>${pet.age || 'N/A'} years</div>
-                <div><strong>Weight</strong>${pet.weight || 'N/A'} lbs</div>
-                <div><strong>Vaccinated</strong>${pet.vaccinated ? 'Yes' : 'No'}</div>
-              </div>
-              <button class="btn btn-primary btn-sm" onclick="openEditPetModal(${pet.id})"><i class="fa-solid fa-edit"></i> Edit</button>
-              <button class="btn btn-danger btn-sm" onclick="deletePet(${pet.id})"><i class="fa-solid fa-trash"></i> Delete</button>
-            </div>
-          `).join('');
-        } else {
-          list.innerHTML = '<p>No pets registered yet.</p>';
-        }
-      } catch (err) {
-        document.getElementById('petsList').innerHTML = '<p>Error loading pets.</p>';
-      }
-    }
-
-    // Edit pet
-    let currentEditingPetId = null;
-
-    // Open edit pet modal and populate with current data
-    async function openEditPetModal(petId) {
-      currentEditingPetId = petId;
-      
-      try {
-        const res = await fetch('/api/user/pets');
-        const data = await res.json();
-        
-        if (data.ok && data.pets) {
-          const pet = data.pets.find(p => p.id === petId);
-          if (pet) {
-            // Populate form fields
-            document.getElementById('editPetName').value = pet.name || '';
-            document.getElementById('editSpecies').value = pet.species || '';
-            document.getElementById('editBreed').value = pet.breed || '';
-            document.getElementById('editAge').value = pet.age || '';
-            document.getElementById('editWeight').value = pet.weight || '';
-            document.getElementById('editVaccinated').value = pet.vaccinated ? 'yes' : 'no';
-            
-            // Show modal
-            document.getElementById('editPetModal').style.display = 'flex';
-          }
-        }
-      } catch (err) {
-        showMessage('pets', '❌ Error loading pet data', 'error');
-        console.error(err);
-      }
-    }
-
-    // Close edit pet modal
-    function closeEditPetModal() {
-      document.getElementById('editPetModal').style.display = 'none';
-      currentEditingPetId = null;
-      document.getElementById('editPetForm').reset();
-    }
-
-    // Handle edit pet form submission
-    document.getElementById('editPetForm').addEventListener('submit', async (e) => {
+  // EDIT PET FORM
+  const editPetForm = document.getElementById('editPetForm');
+  if (editPetForm) {
+    editPetForm.addEventListener('submit', async (e) => {
       e.preventDefault();
-      
+
       if (!currentEditingPetId) {
         showMessage('pets', '❌ Error: Pet ID not set', 'error');
         return;
@@ -640,8 +831,6 @@
 
       const formData = new FormData(e.target);
       const data = Object.fromEntries(formData);
-      
-      // Convert vaccinated to boolean
       data.vaccinated = data.vaccinated === 'yes';
 
       try {
@@ -664,33 +853,12 @@
         console.error(err);
       }
     });
+  }
 
-    // Delete pet
-    async function deletePet(petId) {
-      if (!confirm('Are you sure you want to delete this pet? This action cannot be undone.')) {
-        return;
-      }
-
-      try {
-        const res = await fetch(`/api/user/pets/${petId}`, {
-          method: 'DELETE'
-        });
-        const data = await res.json();
-
-        if (data.ok) {
-          showMessage('pets', 'Pet deleted successfully!', 'success');
-          loadPets();
-        } else {
-          showMessage('pets', `Error: ${data.error}`, 'error');
-        }
-      } catch (err) {
-        showMessage('pets', 'Error deleting pet', 'error');
-        console.error(err);
-      }
-    }
-
-    // Add pet
-    document.getElementById('addPetForm').addEventListener('submit', async (e) => {
+  // ADD PET FORM
+  const addPetForm = document.getElementById('addPetForm');
+  if (addPetForm) {
+    addPetForm.addEventListener('submit', async (e) => {
       e.preventDefault();
       const formData = new FormData(e.target);
       const data = Object.fromEntries(formData);
@@ -712,35 +880,12 @@
         showMessage('pets', 'Error adding pet', 'error');
       }
     });
+  }
 
-    // Load emergency contacts
-    async function loadEmergencyContacts() {
-      try {
-        const res = await fetch('/api/user/emergency-contacts');
-        const data = await res.json();
-        const list = document.getElementById('emergencyList');
-
-        if (data.ok && data.contacts.length > 0) {
-          list.innerHTML = data.contacts.map(contact => `
-            <div class="pet-card">
-              <h3>${contact.name} ${contact.is_primary ? '⭐' : ''}</h3>
-              <div class="pet-info">
-                <div><strong>Relationship</strong>${contact.relationship || 'N/A'}</div>
-                <div><strong>Phone</strong>${contact.phone}</div>
-                <div><strong>Email</strong>${contact.email || 'N/A'}</div>
-              </div>
-            </div>
-          `).join('');
-        } else {
-          list.innerHTML = '<p>No emergency contacts yet.</p>';
-        }
-      } catch (err) {
-        document.getElementById('emergencyList').innerHTML = '<p>Error loading contacts.</p>';
-      }
-    }
-
-    // Add emergency contact
-    document.getElementById('addEmergencyForm').addEventListener('submit', async (e) => {
+  // ADD EMERGENCY FORM
+  const addEmergencyForm = document.getElementById('addEmergencyForm');
+  if (addEmergencyForm) {
+    addEmergencyForm.addEventListener('submit', async (e) => {
       e.preventDefault();
       const formData = new FormData(e.target);
       const data = Object.fromEntries(formData);
@@ -762,92 +907,26 @@
         showMessage('emergency', 'Error adding contact', 'error');
       }
     });
+  }
 
-    // Delete booking
-    async function deleteBooking(bookingId) {
-      if (!confirm('Are you sure you want to cancel this booking? This action cannot be undone.')) {
-        return;
-      }
+  // Initial loads
+  loadProfile();
+  loadPets(); // preload pets
 
-      try {
-        const res = await fetch(`/api/user/bookings/${bookingId}`, {
-          method: 'DELETE'
-        });
-        const data = await res.json();
+  // If we came here from checkout.html#bookings, show bookings tab immediately
+  if (window.location.hash === '#bookings') {
+    const bookingsBtn = document.querySelector('.account-tabs button[data-tab="bookings"]');
+    if (bookingsBtn) bookingsBtn.click();
+  }
 
-        if (data.ok) {
-          showMessage('bookings', 'Booking cancelled successfully!', 'success');
-          loadBookings();
-        } else {
-          showMessage('bookings', `Error: ${data.error}`, 'error');
-        }
-      } catch (err) {
-        showMessage('bookings', 'Error deleting booking', 'error');
-        console.error(err);
-      }
-    }
-
-    // Load bookings
-    async function loadBookings() {
-      try {
-        const res = await fetch('/api/user/bookings');
-        const data = await res.json();
-        const list = document.getElementById('bookingsList');
-
-        if (data.ok && data.bookings.length > 0) {
-          list.innerHTML = data.bookings.map(booking => `
-            <div class="pet-card">
-              <h3>Booking #${booking.id}</h3>
-              <div class="pet-info">
-                <div><strong>Service</strong>${booking.service_name || 'N/A'}</div>
-                <div><strong>Date</strong>${booking.booking_date}</div>
-                <div><strong>Time</strong>${booking.booking_time}</div>
-                <div><strong>Pet</strong>${booking.pet_name}</div>
-                <div><strong>Status</strong><span class="badge ${booking.status}">${booking.status}</span></div>
-                <div><strong>Payment</strong><span class="badge ${booking.payment_status === 'paid' ? 'success' : 'warning'}">${booking.payment_status}</span></div>
-              </div>
-              ${booking.addons && booking.addons.length > 0 ? `
-                <div style="margin-top: 1rem; padding-top: 1rem; border-top: 1px solid #e5e7eb;">
-                  <strong style="display: block; margin-bottom: 0.5rem;">Add-ons:</strong>
-                  <ul style="margin: 0; padding-left: 1.5rem; font-size: 0.95rem;">
-                    ${booking.addons.map(addon => `<li>${addon.name} - $${parseFloat(addon.price_at_purchase).toFixed(2)}</li>`).join('')}
-                  </ul>
-                </div>
-              ` : ''}
-              <div style="margin-top: 1rem; padding-top: 1rem; border-top: 1px solid #e5e7eb;">
-                <strong>Total: $${parseFloat(booking.total).toFixed(2)}</strong>
-              </div>
-              <div style="margin-top: 1rem; display: flex; gap: 0.5rem;">
-                ${booking.status === 'approved' && booking.payment_status === 'unpaid' ? `<button class="btn btn-primary btn-sm" onclick="processPayment(${booking.id}, ${booking.total})">Pay Now</button>` : ''}
-                ${(booking.status === 'pending' || booking.status === 'approved') && booking.payment_status === 'unpaid' ? `<button class="btn btn-danger btn-sm" onclick="deleteBooking(${booking.id})">Cancel Booking</button>` : ''}
-              </div>
-            </div>
-          `).join('');
-        } else {
-          list.innerHTML = '<p>No bookings yet.</p>';
-        }
-      } catch (err) {
-        document.getElementById('bookingsList').innerHTML = '<p>Error loading bookings.</p>';
-      }
-    }
-
-    // Process payment - redirect to payment page
-    function processPayment(bookingId, amount) {
-      // Redirect to payment.html with booking ID and amount
-      window.location.href = `/payment.html?bookingId=${bookingId}&amount=${amount}`;
-    }
-
-    function showMessage(tab, text, type) {
-      const msg = document.getElementById(tab + 'Message');
-      msg.textContent = text;
-      msg.className = `message show ${type}`;
-      setTimeout(() => msg.classList.remove('show'), 4000);
-    }
-
-    // Init
-    loadProfile();
-    loadPets();
-  </script>
+  // Expose functions used in onclick attributes
+  window.openEditPetModal  = openEditPetModal;
+  window.closeEditPetModal = closeEditPetModal;
+  window.deletePet         = deletePet;
+  window.deleteBooking     = deleteBooking;
+  window.processPayment    = processPayment;
+});
+</script>
 </body>
 
 </html>

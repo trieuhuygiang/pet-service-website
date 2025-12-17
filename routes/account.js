@@ -65,13 +65,28 @@ router.get('/pets', requireAuth, async (req, res) => {
 /* POST add new pet */
 router.post('/pets', requireAuth, async (req, res) => {
   try {
-    const { petName, species, breed, age, weight, vaccinated } = req.body;
+    // accept both petName (old) and name (new from make-appointment page)
+    const { petName, name, species, breed, age, weight, vaccinated } = req.body;
+    const finalName = petName || name;
+
+    if (!finalName) {
+      return res.status(400).json({ ok: false, error: 'Pet name is required' });
+    }
 
     const result = await pool.query(
       `INSERT INTO pets (user_id, name, species, breed, age, weight, vaccinated, is_primary)
        VALUES ($1, $2, $3, $4, $5, $6, $7, FALSE)
        RETURNING *;`,
-      [req.session.userId, petName, species, breed, age, weight, vaccinated === 'yes']
+      [
+        req.session.userId,
+        finalName,
+        species || null,
+        breed || null,
+        age || null,
+        weight || null,
+        // frontend sends "yes"/"no" or true/false
+        vaccinated === 'yes' || vaccinated === true
+      ]
     );
 
     res.json({ ok: true, pet: result.rows[0] });
@@ -105,7 +120,16 @@ router.put('/pets/:id', requireAuth, async (req, res) => {
        SET name = $1, species = $2, breed = $3, age = $4, weight = $5, vaccinated = $6
        WHERE id = $7 AND user_id = $8
        RETURNING *;`,
-      [petNameValue, species, breed, age, weight, vaccinated === 'yes' || vaccinated === true, id, userId]
+      [
+        petNameValue,
+        species || null,
+        breed || null,
+        age || null,
+        weight || null,
+        vaccinated === 'yes' || vaccinated === true,
+        id,
+        userId
+      ]
     );
 
     res.json({ ok: true, pet: result.rows[0] });
@@ -174,17 +198,113 @@ router.post('/emergency-contacts', requireAuth, async (req, res) => {
   }
 });
 
+/* ✅ CREATE BOOKING for the logged-in user
+   POST /api/user/bookings
+   used by appointmentForbooking.html script */
+router.post('/bookings', requireAuth, async (req, res) => {
+  try {
+    const userId = req.session.userId;
+
+    const {
+      service_id,
+      pet_id,
+      booking_date,
+      booking_time,
+      subtotal,
+      tax,
+      total,
+      addons,   // [{ id, label, price }, ...]
+      notes
+    } = req.body;
+
+    if (!service_id || !pet_id || !booking_date || !booking_time) {
+      return res.status(400).json({
+        ok: false,
+        error: 'Missing required fields: service_id, pet_id, booking_date, booking_time'
+      });
+    }
+
+    // 1) insert into bookings (no "addons" column here)
+    const insertBookingSql = `
+      INSERT INTO bookings (
+        user_id,
+        pet_id,
+        service_id,
+        booking_date,
+        booking_time,
+        status,
+        payment_status,
+        subtotal,
+        tax,
+        total,
+        special_notes
+      ) VALUES (
+        $1, $2, $3, $4, $5,
+        'pending',
+        'unpaid',
+        $6, $7, $8,
+        $9
+      )
+      RETURNING *;
+    `;
+
+    const bookingValues = [
+      userId,
+      pet_id,
+      service_id,
+      booking_date,
+      booking_time,
+      subtotal || 0,
+      tax || 0,
+      total || 0,
+      notes || null
+    ];
+
+    const bookingResult = await pool.query(insertBookingSql, bookingValues);
+    const booking = bookingResult.rows[0];
+
+    // 2) store add-ons in booking_addons table (if provided)
+    if (Array.isArray(addons) && addons.length > 0) {
+      const insertAddonSql = `
+        INSERT INTO booking_addons (booking_id, addon_id, price_at_purchase)
+        VALUES ($1, $2, $3)
+      `;
+      for (const addon of addons) {
+        if (!addon.id) continue;
+        await pool.query(insertAddonSql, [
+          booking.id,
+          addon.id,
+          addon.price || 0
+        ]);
+      }
+    }
+
+    return res.json({ ok: true, booking });
+  } catch (err) {
+    console.error('CREATE BOOKING ERROR:', err);
+    return res.status(500).json({
+      ok: false,
+      error: err.message || 'Internal server error'
+    });
+  }
+});
+
 /* GET user's bookings */
 router.get('/bookings', requireAuth, async (req, res) => {
   try {
     // Get bookings with service and pet details
     const bookingsResult = await pool.query(
-      `SELECT b.*, s.name as service_name, s.base_price as service_price, p.name as pet_name
+      `SELECT 
+          b.*, 
+          s.name       AS service_name, 
+          s.base_price AS service_price, 
+          p.name       AS pet_name
        FROM bookings b
        JOIN services s ON b.service_id = s.id
-       JOIN pets p ON b.pet_id = p.id
+       JOIN pets     p ON b.pet_id   = p.id
        WHERE b.user_id = $1
-       ORDER BY b.booking_date DESC;`,
+       -- 👉 newest first: date, then time, then id
+       ORDER BY b.booking_date DESC, b.booking_time DESC, b.id DESC;`,
       [req.session.userId]
     );
 
@@ -193,7 +313,10 @@ router.get('/bookings', requireAuth, async (req, res) => {
     // For each booking, get the add-ons
     for (let booking of bookings) {
       const addonsResult = await pool.query(
-        `SELECT sa.id, sa.name, ba.price_at_purchase
+        `SELECT 
+            sa.id, 
+            sa.name, 
+            ba.price_at_purchase
          FROM booking_addons ba
          JOIN service_addons sa ON ba.addon_id = sa.id
          WHERE ba.booking_id = $1;`,
@@ -202,13 +325,14 @@ router.get('/bookings', requireAuth, async (req, res) => {
       booking.addons = addonsResult.rows;
     }
 
-    res.json({ ok: true, bookings: bookings });
+    res.json({ ok: true, bookings });
   } catch (err) {
+    console.error('❌ Error loading user bookings:', err);
     res.status(500).json({ ok: false, error: err.message });
   }
 });
 
-/* DELETE user's booking (only if pending) */
+/* CANCEL user's booking (mark as cancelled instead of deleting) */
 router.delete('/bookings/:id', requireAuth, async (req, res) => {
   try {
     const { id } = req.params;
@@ -221,25 +345,40 @@ router.delete('/bookings/:id', requireAuth, async (req, res) => {
     );
 
     if (bookingResult.rows.length === 0) {
-      return res.status(404).json({ ok: false, error: 'Booking not found or does not belong to you' });
+      return res.status(404).json({
+        ok: false,
+        error: 'Booking not found or does not belong to you'
+      });
     }
 
     const booking = bookingResult.rows[0];
 
-    // Only allow deletion of pending and approved bookings
+    // Only allow cancel of pending / approved
     if (booking.status !== 'pending' && booking.status !== 'approved') {
-      return res.status(400).json({ ok: false, error: `Cannot delete ${booking.status} bookings. Only pending and approved bookings can be deleted.` });
+      return res.status(400).json({
+        ok: false,
+        error: `Cannot cancel ${booking.status} bookings. Only pending and approved bookings can be cancelled.`
+      });
     }
 
-    // Delete booking (this will cascade to booking_addons due to foreign key constraint)
-    await pool.query(
-      'DELETE FROM bookings WHERE id = $1',
-      [id]
+    // 🔹 Mark as cancelled instead of deleting
+    const updateResult = await pool.query(
+      `UPDATE bookings
+       SET status = 'cancelled',
+           updated_at = NOW()
+       WHERE id = $1 AND user_id = $2
+       RETURNING *;`,
+      [id, userId]
     );
 
-    res.json({ ok: true, message: 'Booking deleted successfully' });
+    console.log(`🚫 Booking #${id} cancelled by user ${userId}`);
+    res.json({
+      ok: true,
+      message: 'Booking cancelled successfully',
+      booking: updateResult.rows[0]
+    });
   } catch (err) {
-    console.error('❌ Delete booking error:', err);
+    console.error('❌ Cancel booking error:', err);
     res.status(500).json({ ok: false, error: err.message });
   }
 });
@@ -248,12 +387,13 @@ router.delete('/bookings/:id', requireAuth, async (req, res) => {
 router.post('/bookings/:id/pay', requireAuth, async (req, res) => {
   try {
     const { id } = req.params;
-    const { payment_method } = req.body;
+    const { payment_method } = req.body || {};
+    const userId = req.session.userId;
 
-    // Check booking exists and belongs to user
+    // 1) Check booking exists and belongs to user
     const bookingResult = await pool.query(
       'SELECT * FROM bookings WHERE id = $1 AND user_id = $2',
-      [id, req.session.userId]
+      [id, userId]
     );
 
     if (bookingResult.rows.length === 0) {
@@ -262,30 +402,50 @@ router.post('/bookings/:id/pay', requireAuth, async (req, res) => {
 
     const booking = bookingResult.rows[0];
 
-    // Check booking is approved
-    if (booking.status !== 'approved') {
-      return res.status(400).json({ ok: false, error: 'Booking must be approved before payment' });
+    // 2) Don’t allow paying for cancelled / denied bookings
+    if (booking.status === 'cancelled' || booking.status === 'denied') {
+      return res.status(400).json({
+        ok: false,
+        error: `Cannot pay for a ${booking.status} booking`
+      });
     }
 
-    // Check booking is not already paid
+    // 3) Already paid?
     if (booking.payment_status === 'paid') {
       return res.status(400).json({ ok: false, error: 'Booking already paid' });
     }
 
-    // Update booking with payment info
+    // 4) Mark as paid (and auto-approve if it was pending)
     const result = await pool.query(
       `UPDATE bookings 
-       SET payment_status = 'paid', payment_method = $1, payment_date = NOW(), updated_at = NOW()
+       SET payment_status = 'paid',
+           payment_method  = $1,
+           payment_date    = NOW(),
+           updated_at      = NOW(),
+           status          = CASE 
+                               WHEN status = 'pending' THEN 'approved'
+                               ELSE status
+                             END
        WHERE id = $2
+         AND user_id = $3
        RETURNING *;`,
-      [payment_method, id]
+      [payment_method || 'card', id, userId]
     );
 
-    console.log(`✅ Payment processed for booking #${id}, user ${req.session.userId}, amount: $${booking.total}`);
-    res.json({ ok: true, message: 'Payment processed successfully', booking: result.rows[0] });
+    const updated = result.rows[0];
+
+    console.log(
+      `✅ Payment processed for booking #${id}, user ${userId}, amount: $${updated.total}`
+    );
+
+    return res.json({
+      ok: true,
+      message: 'Payment processed successfully',
+      booking: updated
+    });
   } catch (err) {
     console.error('❌ Payment processing error:', err);
-    res.status(500).json({ ok: false, error: err.message });
+    return res.status(500).json({ ok: false, error: err.message });
   }
 });
 

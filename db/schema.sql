@@ -128,3 +128,40 @@ CREATE INDEX idx_bookings_pet_id ON bookings(pet_id);
 CREATE INDEX idx_bookings_date ON bookings(booking_date);
 CREATE INDEX idx_emergency_contacts_user_id ON emergency_contacts(user_id);
 CREATE INDEX idx_health_records_pet_id ON health_records(pet_id);
+
+-- Payment Table
+-- Payment table to store each charge / attempt
+CREATE TABLE IF NOT EXISTS payment (
+  id                  BIGSERIAL PRIMARY KEY,
+  booking_id          BIGINT,
+
+  provider            VARCHAR(50) NOT NULL,
+
+  subtotal_cents      INTEGER NOT NULL,
+  tax_cents           INTEGER NOT NULL,
+  total_cents         INTEGER NOT NULL,
+  currency            CHAR(3) NOT NULL DEFAULT 'USD',
+
+  card_brand          VARCHAR(30),
+  card_last4          VARCHAR(4),
+  external_id         VARCHAR(255),
+  status              VARCHAR(30) NOT NULL DEFAULT 'pending',
+
+  customer_name       VARCHAR(255) NOT NULL,
+  customer_email      VARCHAR(255) NOT NULL,
+  customer_phone      VARCHAR(50),
+
+  billing_first_name  VARCHAR(100) NOT NULL,
+  billing_last_name   VARCHAR(100) NOT NULL,
+  billing_line1       VARCHAR(255) NOT NULL,
+  billing_line2       VARCHAR(255),
+  billing_city        VARCHAR(100) NOT NULL,
+  billing_state       VARCHAR(50) NOT NULL,
+  billing_postal_code VARCHAR(20) NOT NULL,
+  billing_country     VARCHAR(2) NOT NULL DEFAULT 'US',
+
+  raw_request         JSONB,
+
+  created_at          TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at          TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);

@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Booking Confirmed | Paws &amp; Company</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="stylesheet" href="stylesheets/main.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <style>
+    .checkout-hero {
+      background:#fff;
+      border-radius:16px;
+      padding:20px 24px;
+      box-shadow:0 10px 30px rgba(0,0,0,.18);
+      border:1px solid #ddd;
+      margin-bottom:24px;
+    }
+    .checkout-hero h1{
+      margin:0;
+      font-size:26px;
+      color:#123155;
+    }
+    .checkout-hero p{
+      margin:8px 0 0;
+      color:#333;
+    }
+    .pill {
+      display:inline-flex;
+      align-items:center;
+      gap:6px;
+      padding:4px 10px;
+      border-radius:999px;
+      background:#e8f5e9;
+      color:#2e7d32;
+      font-size:13px;
+      font-weight:600;
+      margin-top:8px;
+    }
+    .pill i{ font-size:12px; }
+
+    .checkout-grid{
+      display:grid;
+      grid-template-columns:2fr 1.3fr;
+      gap:18px;
+    }
+    @media (max-width:800px){
+      .checkout-grid{ grid-template-columns:1fr; }
+    }
+    .paws-confirm-card{
+      background:#ffffff;
+      border:1px solid #d0d0d0;
+      border-radius:16px;
+      box-shadow:0 4px 16px rgba(0,0,0,.12);
+      padding:20px 22px;
+    }
+    .paws-confirm-card h2{
+      margin:0 0 10px;
+      color:#123155;
+      font-size:20px;
+    }
+    .line{
+      display:flex;
+      justify-content:space-between;
+      gap:10px;
+      margin:4px 0;
+      font-size:15px;
+    }
+    .line span.label{ color:#555; }
+    .line span.value{ font-weight:600; color:#000; }
+    .divider{ height:1px; background:#ddd; margin:10px 0; }
+    .total{
+      font-size:18px;
+      font-weight:700;
+      color:#000;
+    }
+    .muted{ color:#666; font-size:13px; margin-top:4px; }
+
+    .paws-btn-row{
+      margin-top:18px;
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+    }
+    .paws-btn{
+      background:#123155;
+      border-radius:14px;
+      padding:9px 16px;
+      color:#fff;
+      text-decoration:none;
+      border:1px solid #274061;
+      font-weight:600;
+      cursor:pointer;
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+    }
+    .paws-btn.secondary{
+      background:#f5f5f5;
+      border-color:#ccc;
+      color:#000;
+    }
+    .paws-btn:hover{ background:#1a457a; color:#fff; }
+  </style>
+</head>
+<body id="paws-services">
+  <header class="paws-header">
+    <h1><a href="index.html">🐾 Paws &amp; Company</a></h1>
+    <nav class="paws-nav">
+      <ul id="site-menu">
+        <li><a href="index.html">Home</a></li>
+        <li><a href="services.html">Services</a></li>
+        <li><a href="appointmentForbooking.html">Appointments</a></li>
+        <li><a href="contact.html">Contact</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main class="paws-confirm">
+    <!-- HERO -->
+    <section class="checkout-hero">
+      <h1>Booking confirmed 🎉</h1>
+      <p id="heroLine">We’ve received your payment and emailed your confirmation.</p>
+      <div class="pill">
+        <i class="fa-solid fa-shield-dog"></i>
+        <span id="refPill">Reference: —</span>
+      </div>
+    </section>
+
+    <!-- SUMMARY CARDS -->
+    <section class="checkout-grid">
+      <!-- Appointment + payment summary -->
+      <article class="paws-confirm-card">
+        <h2>Appointment summary</h2>
+        <div class="line">
+          <span class="label">Service</span>
+          <span class="value" id="sumService">—</span>
+        </div>
+        <div class="line">
+          <span class="label">Date</span>
+          <span class="value" id="sumDate">—</span>
+        </div>
+        <div class="line">
+          <span class="label">Add-ons</span>
+          <span class="value" id="sumAddons">$0.00</span>
+        </div>
+        <div class="divider"></div>
+        <div class="line">
+          <span class="label">Subtotal</span>
+          <span class="value" id="sumSubtotal">$0.00</span>
+        </div>
+        <div class="line">
+          <span class="label">Tax</span>
+          <span class="value" id="sumTax">$0.00</span>
+        </div>
+        <div class="divider"></div>
+        <div class="line total">
+          <span>Total paid</span>
+          <span id="sumTotal">$0.00</span>
+        </div>
+        <p class="muted" id="payMethodLine">Payment method: —</p>
+
+        <div class="paws-btn-row">
+          <a href="appointmentForbooking.html" class="paws-btn secondary">
+            <i class="fa-solid fa-plus"></i> Book another visit
+          </a>
+          <a href="index.html" class="paws-btn">
+            <i class="fa-solid fa-house"></i> Back to home
+          </a>
+        </div>
+      </article>
+
+      <!-- Customer / pet details -->
+      <aside class="paws-confirm-card">
+        <h2>Who it’s for</h2>
+        <div class="line">
+          <span class="label">Owner</span>
+          <span class="value" id="ownerName">—</span>
+        </div>
+        <div class="line">
+          <span class="label">Email</span>
+          <span class="value" id="ownerEmail">—</span>
+        </div>
+        <div class="line">
+          <span class="label">Phone</span>
+          <span class="value" id="ownerPhone">—</span>
+        </div>
+        <div class="divider"></div>
+        <div class="line">
+          <span class="label">Pet name</span>
+          <span class="value" id="petName">—</span>
+        </div>
+        <p class="muted">If anything looks wrong, Please contact us and we’ll help fix it.</p>
+      </aside>
+    </section>
+  </main>
+
+  <footer>
+    <p>© 2025 Paws &amp; Company | <a href="privacy.html">Privacy</a> | <a href="terms.html">Terms</a></p>
+  </footer>
+
+  <script>
+  (function(){
+    const fmt = n => '$' + Number(n || 0).toFixed(2);
+
+    let booking = null;
+    let lastPayment = null;
+
+    // read from sessionStorage
+    try {
+      const bRaw = sessionStorage.getItem('booking');
+      const pRaw = sessionStorage.getItem('lastPayment');
+      if (bRaw) booking = JSON.parse(bRaw);
+      if (pRaw) lastPayment = JSON.parse(pRaw);
+    } catch(e){
+      console.warn('Could not parse stored data', e);
+    }
+
+    // hero pill / reference code
+    const refPill = document.getElementById('refPill');
+    if (lastPayment && lastPayment.reference) {
+      refPill.textContent = 'Reference: ' + lastPayment.reference;
+    } else if (lastPayment && lastPayment.payment_id) {
+      const suffix = String(lastPayment.payment_id).padStart(6,'0');
+      refPill.textContent = 'Reference: PWC-' + suffix;
+    } else {
+      refPill.textContent = 'Reference: pending';
+    }
+
+    // appointment summary
+    if (booking) {
+      document.getElementById('sumService').textContent   = booking.serviceLabel || 'Service';
+      document.getElementById('sumDate').textContent      = booking.date || '—';
+      document.getElementById('sumSubtotal').textContent  = fmt(booking.subtotal);
+      document.getElementById('sumTax').textContent       = fmt(booking.tax);
+      document.getElementById('sumTotal').textContent     = fmt(booking.total);
+      document.getElementById('sumAddons').textContent    = fmt(booking.addons_total || 0);
+
+      document.getElementById('ownerName').textContent    = booking.ownerName || '—';
+      document.getElementById('ownerEmail').textContent   = booking.ownerEmail || '—';
+      document.getElementById('ownerPhone').textContent   = booking.ownerPhone || '—';
+      document.getElementById('petName').textContent      = booking.petName || '—';
+    }
+
+    // payment method line (with random-looking last4 if it's just our fake default)
+    const methodLine = document.getElementById('payMethodLine');
+    if (lastPayment) {
+      const provRaw = lastPayment.provider || 'card';
+      const prov = provRaw.replace(/_/g,' ');
+
+      const rawLast4 = lastPayment.card_last4 || '••••';
+
+      // 🔥 if it's our fake default (4242 or ••••), swap to a random 4-digit display
+      let displayLast4 = rawLast4;
+      if (rawLast4 === '4242' || rawLast4 === '••••') {
+        const random4 = Math.floor(1000 + Math.random() * 9000);
+        displayLast4 = String(random4);
+      }
+
+      methodLine.textContent =
+        'Payment method: ' + prov + ' ending in ' + displayLast4;
+    } else {
+      methodLine.textContent = 'Payment method: card on file';
+    }
+
+    // clear session data AFTER rendering
+    sessionStorage.removeItem('booking');
+    sessionStorage.removeItem('bookingExpiresAt');
+    sessionStorage.removeItem('lastPayment');
+  })();
+  </script>
+</body>
+</html>

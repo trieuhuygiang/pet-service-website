@@ -2,202 +2,250 @@
 <html lang="en">
 
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>My Account | Paws &amp; Company</title>
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet" />
-  <link href="stylesheets/main.css" rel="stylesheet" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Contact Us | Paws & Company</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+  <link href="stylesheets/main.css" rel="stylesheet">
 
   <style>
-    :root {
-      --accent-color: #2a7ae2;
-      --card-radius: 1rem;
-      --card-border: 1px solid #e6e6e6;
-      --card-shadow: 0 4px 14px rgba(0, 0, 0, .06);
-      --card-bg: #fff;
-    }
-
     body {
-      font-family: "Poppins", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      background: #f3f4f6;
+      font-family: "Poppins", system-ui, -apple-system, sans-serif;
+      background: #f9fafb;
       margin: 0;
       padding: 0;
     }
 
-    .account-shell {
+    .contact-container {
       max-width: 1200px;
       margin: 2rem auto;
-      padding: 0 1rem 3rem;
+      padding: 2rem 1rem;
     }
 
-    .account-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 2rem;
-      flex-wrap: wrap;
-      gap: 1rem;
+    .contact-header {
+      text-align: center;
+      margin-bottom: 3rem;
     }
 
-    .account-header h1 {
-      font-size: 2rem;
+    .contact-header h1 {
+      font-size: 2.5rem;
       color: #111827;
-      margin: 0;
-      display: flex;
-      align-items: center;
-      gap: .5rem;
+      margin-bottom: 0.5rem;
     }
 
-    .btn-logout {
-      background: #dc2626;
-      color: #fff;
-      padding: 0.75rem 1.5rem;
-      border-radius: 8px;
-      text-decoration: none;
-      font-weight: 600;
-      display: inline-flex;
-      align-items: center;
-      gap: 0.5rem;
-      cursor: pointer;
-      border: none;
-      transition: background 0.2s ease, transform 0.1s ease;
-    }
-
-    .btn-logout:hover {
-      background: #b91c1c;
-      text-decoration: none;
-    }
-
-    .btn-logout:active {
-      transform: scale(0.98);
-    }
-
-    .account-tabs {
-      display: flex;
-      gap: 1rem;
-      margin-bottom: 2rem;
-      border-bottom: 2px solid #e5e7eb;
-      flex-wrap: wrap;
-    }
-
-    .account-tabs button {
-      background: none;
-      border: none;
-      padding: 1rem 1.5rem;
-      font-size: 1rem;
-      font-weight: 600;
+    .contact-header p {
+      font-size: 1.125rem;
       color: #6b7280;
-      cursor: pointer;
-      border-bottom: 3px solid transparent;
-      transition: all 0.15s ease;
     }
 
-    .account-tabs button.active {
-      color: var(--accent-color);
-      border-bottom-color: var(--accent-color);
-    }
-
-    .tab-content {
-      display: none;
-    }
-
-    .tab-content.active {
-      display: block;
-    }
-
-    .account-card {
-      background: var(--card-bg);
-      border: var(--card-border);
-      border-radius: var(--card-radius);
-      box-shadow: var(--card-shadow);
-      padding: 2rem;
-      margin-bottom: 2rem;
-    }
-
-    .account-card h2 {
-      margin-top: 0;
-      color: #111827;
-      font-size: 1.5rem;
-    }
-
-    .form-grid {
+    .contact-content {
       display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 1rem 1.5rem;
+      grid-template-columns: 1fr 1fr;
+      gap: 2rem;
+      margin-bottom: 3rem;
     }
 
-    @media (max-width: 720px) {
-      .form-grid {
+    @media (max-width: 768px) {
+      .contact-content {
         grid-template-columns: 1fr;
       }
     }
 
-    .form-group {
+    .contact-info {
+      background: white;
+      padding: 2rem;
+      border-radius: 12px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.06);
+    }
+
+    .contact-info h2 {
+      font-size: 1.5rem;
+      color: #111827;
+      margin-bottom: 1.5rem;
       display: flex;
-      flex-direction: column;
+      align-items: center;
       gap: 0.5rem;
     }
 
-    .form-group label {
-      font-weight: 600;
+    .info-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+      padding: 1rem;
+      background: #f9fafb;
+      border-radius: 8px;
+    }
+
+    .info-item i {
+      color: #2a7ae2;
+      font-size: 1.5rem;
+      margin-top: 0.25rem;
+    }
+
+    .info-details h3 {
+      font-size: 1rem;
       color: #111827;
+      margin: 0 0 0.25rem 0;
+      font-weight: 600;
+    }
+
+    .info-details p {
       font-size: 0.95rem;
+      color: #6b7280;
+      margin: 0;
+    }
+
+    .info-details a {
+      color: #2a7ae2;
+      text-decoration: none;
+    }
+
+    .info-details a:hover {
+      text-decoration: underline;
+    }
+
+    .contact-form {
+      background: white;
+      padding: 2rem;
+      border-radius: 12px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.06);
+    }
+
+    .contact-form h2 {
+      font-size: 1.5rem;
+      color: #111827;
+      margin-bottom: 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .form-group {
+      margin-bottom: 1.25rem;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.95rem;
+      font-weight: 500;
+      color: #374151;
+      margin-bottom: 0.5rem;
     }
 
     .form-group input,
-    .form-group select,
-    .form-group textarea {
+    .form-group textarea,
+    .form-group select {
       width: 100%;
       padding: 0.75rem;
+      font-size: 1rem;
       border: 1px solid #d1d5db;
       border-radius: 8px;
       font-family: inherit;
-      font-size: 0.95rem;
+      transition: border-color 0.2s;
     }
 
     .form-group input:focus,
-    .form-group select:focus,
-    .form-group textarea:focus {
+    .form-group textarea:focus,
+    .form-group select:focus {
       outline: none;
-      border-color: var(--accent-color);
-      box-shadow: 0 0 0 3px rgba(42, 122, 226, 0.12);
+      border-color: #2a7ae2;
     }
 
-    .btn-primary,
-    .btn {
-      background: var(--accent-color);
-      color: #fff;
-      padding: 0.75rem 1.5rem;
+    .form-group textarea {
+      resize: vertical;
+      min-height: 120px;
+    }
+
+    .submit-btn {
+      background: #2a7ae2;
+      color: white;
+      padding: 0.875rem 2rem;
       border: none;
       border-radius: 8px;
+      font-size: 1rem;
       font-weight: 600;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       gap: 0.5rem;
-      transition: all 0.15s ease;
+      transition: background 0.2s;
     }
 
-    .btn-primary:hover,
-    .btn:hover {
-      background: #1f5fc1;
+    .submit-btn:hover {
+      background: #1e5bb8;
     }
 
-    .btn-primary.btn-sm,
-    .btn-sm {
-      padding: 0.4rem 0.8rem;
-      font-size: 0.875rem;
-      margin-top: 0.5rem;
-      margin-right: 0.5rem;
+    .map-section {
+      background: white;
+      padding: 2rem;
+      border-radius: 12px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.06);
+      margin-bottom: 2rem;
     }
 
-    .btn-danger {
-      background: #dc2626;
+    .map-section h2 {
+      font-size: 1.5rem;
+      color: #111827;
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
     }
 
-    .btn-danger:hover {
-      background: #b91c1c;
+    .map-placeholder {
+      width: 100%;
+      height: 400px;
+      background: #f3f4f6;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #6b7280;
+      font-size: 1.125rem;
+    }
+
+    .hours-section {
+      background: white;
+      padding: 2rem;
+      border-radius: 12px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.06);
+    }
+
+    .hours-section h2 {
+      font-size: 1.5rem;
+      color: #111827;
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .hours-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+
+    .hours-list li {
+      display: flex;
+      justify-content: space-between;
+      padding: 0.75rem 1rem;
+      border-bottom: 1px solid #e5e7eb;
+    }
+
+    .hours-list li:last-child {
+      border-bottom: none;
+    }
+
+    .day {
+      font-weight: 500;
+      color: #374151;
+    }
+
+    .time {
+      color: #6b7280;
     }
 
     .message {
@@ -205,697 +253,203 @@
       border-radius: 8px;
       margin-bottom: 1rem;
       display: none;
-      font-size: 0.9rem;
-    }
-
-    .message.show {
-      display: block;
     }
 
     .message.success {
-      background: #10b98122;
+      background: #d1fae5;
       color: #065f46;
-      border: 1px solid #10b98155;
+      border: 1px solid #a7f3d0;
+      display: block;
     }
 
     .message.error {
-      background: #fecaca44;
-      color: #7f1d1d;
-      border: 1px solid #fecaca77;
-    }
-
-    .pet-card {
-      background: #f9fafb;
-      padding: 1rem 1.25rem;
-      border-radius: 10px;
-      margin-bottom: 1rem;
-      border: 1px solid #e5e7eb;
-    }
-
-    .pet-card h3 {
-      margin-top: 0;
-      color: #111827;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: .5rem;
-    }
-
-    .pet-info {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
-      gap: 0.5rem;
-      font-size: 0.9rem;
-    }
-
-    .pet-info div {
-      padding: 0.25rem 0.25rem 0.25rem 0;
-    }
-
-    .pet-info strong {
+      background: #fee2e2;
+      color: #991b1b;
+      border: 1px solid #fecaca;
       display: block;
-      color: #6b7280;
-      font-size: 0.8rem;
-      margin-bottom: 0.15rem;
-    }
-
-    .badge {
-      display: inline-block;
-      padding: 0.25rem 0.75rem;
-      border-radius: 9999px;
-      font-size: 0.8rem;
-      font-weight: 600;
-      text-transform: capitalize;
-    }
-
-    .badge.pending {
-      background: #fef3c7;
-      color: #92400e;
-    }
-
-    .badge.approved {
-      background: #dcfce7;
-      color: #166534;
-    }
-
-    .badge.denied {
-      background: #fee2e2;
-      color: #991b1b;
-    }
-
-    .badge.cancelled {
-      background: #f3f4f6;
-      color: #374151;
-    }
-
-    .badge.paid {
-      background: #dcfce7;
-      color: #166534;
-    }
-
-    .badge.unpaid {
-      background: #fee2e2;
-      color: #991b1b;
     }
   </style>
 </head>
 
 <body>
-  <main class="account-shell">
-    <div class="account-header">
-      <h1><i class="fa-solid fa-user-circle"></i> My Account</h1>
-      <a href="/auth/logout" class="btn-logout">
-        <i class="fa-solid fa-right-from-bracket"></i> Log Out
-      </a>
+  <div class="contact-container">
+    <div class="contact-header">
+      <h1>Contact Us</h1>
+      <p>We'd love to hear from you! Reach out with any questions or to schedule a visit.</p>
     </div>
 
-    <div class="account-tabs">
-      <button class="active" data-tab="profile">Profile</button>
-      <button data-tab="pets">My Pets</button>
-      <button data-tab="emergency">Emergency Contacts</button>
-      <button data-tab="bookings">My Bookings</button>
-    </div>
+    <div class="contact-content">
+      <!-- Contact Information -->
+      <div class="contact-info">
+        <h2><i class="fa-solid fa-circle-info"></i> Get in Touch</h2>
 
-    <!-- PROFILE TAB -->
-    <div id="profile-tab" class="tab-content active">
-      <div class="account-card">
-        <h2>Profile Information</h2>
-        <div id="profileMessage" class="message"></div>
-        <form id="profileForm">
-          <div class="form-grid">
-            <div class="form-group">
-              <label for="firstName">First Name</label>
-              <input type="text" id="firstName" name="firstName" required />
-            </div>
-            <div class="form-group">
-              <label for="lastName">Last Name</label>
-              <input type="text" id="lastName" name="lastName" required />
-            </div>
-            <div class="form-group">
-              <label for="email">Email</label>
-              <input type="email" id="email" name="email" required disabled />
-            </div>
-            <div class="form-group">
-              <label for="phone">Phone</label>
-              <input type="tel" id="phone" name="phone" />
-            </div>
-            <div class="form-group">
-              <label for="streetAddress">Street Address</label>
-              <input type="text" id="streetAddress" name="streetAddress" />
-            </div>
-            <div class="form-group">
-              <label for="city">City</label>
-              <input type="text" id="city" name="city" />
-            </div>
-            <div class="form-group">
-              <label for="state">State</label>
-              <input type="text" id="state" name="state" maxlength="2" />
-            </div>
-            <div class="form-group">
-              <label for="zipCode">ZIP Code</label>
-              <input type="text" id="zipCode" name="zipCode" />
-            </div>
+        <div class="info-item">
+          <i class="fa-solid fa-location-dot"></i>
+          <div class="info-details">
+            <h3>Address</h3>
+            <p>123 Pet Care Lane<br>San Francisco, CA 94102</p>
           </div>
-          <button type="submit" class="btn-primary" style="margin-top: 1rem;">
-            <i class="fa-solid fa-save"></i> Save Changes
-          </button>
-        </form>
-      </div>
-    </div>
-
-    <!-- PETS TAB -->
-    <div id="pets-tab" class="tab-content">
-      <div class="account-card">
-        <h2>My Pets</h2>
-        <div id="petsMessage" class="message"></div>
-        <div id="petsList"></div>
-
-        <hr style="margin: 2rem 0; border: 0; border-top: 1px solid #e5e7eb;" />
-
-        <h3>Add New Pet</h3>
-        <form id="addPetForm">
-          <div class="form-grid">
-            <div class="form-group">
-              <label for="petName">Pet Name *</label>
-              <input type="text" id="petName" name="petName" required />
-            </div>
-            <div class="form-group">
-              <label for="species">Species *</label>
-              <select id="species" name="species" required>
-                <option value="">Select...</option>
-                <option value="Dog">Dog</option>
-                <option value="Cat">Cat</option>
-                <option value="Other">Other</option>
-              </select>
-            </div>
-            <div class="form-group">
-              <label for="breed">Breed</label>
-              <input type="text" id="breed" name="breed" />
-            </div>
-            <div class="form-group">
-              <label for="age">Age (years)</label>
-              <input type="number" id="age" name="age" step="0.5" min="0" />
-            </div>
-            <div class="form-group">
-              <label for="weight">Weight (lbs)</label>
-              <input type="number" id="weight" name="weight" step="0.1" min="0" />
-            </div>
-            <div class="form-group">
-              <label for="vaccinated">Vaccinated?</label>
-              <select id="vaccinated" name="vaccinated">
-                <option value="yes">Yes</option>
-                <option value="no">No</option>
-              </select>
-            </div>
-          </div>
-          <button type="submit" class="btn-primary" style="margin-top: 1rem;">
-            <i class="fa-solid fa-plus"></i> Add Pet
-          </button>
-        </form>
-      </div>
-    </div>
-
-    <!-- Simple modal for editing pets -->
-    <div id="editPetModal"
-      style="display:none; position:fixed; inset:0; background:rgba(0,0,0,.45); z-index:50; align-items:center; justify-content:center;">
-      <div class="account-card" style="max-width:600px; width:100%; max-height:90vh; overflow:auto;">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem;">
-          <h2 style="margin:0;">Edit Pet</h2>
-          <button type="button" onclick="closeEditPetModal()"
-            style="background:none; border:none; font-size:1.5rem; cursor:pointer; color:#9ca3af;">&times;</button>
         </div>
-        <form id="editPetForm">
-          <div class="form-grid">
-            <div class="form-group">
-              <label for="editPetName">Pet Name *</label>
-              <input type="text" id="editPetName" name="name" required />
-            </div>
-            <div class="form-group">
-              <label for="editSpecies">Species *</label>
-              <select id="editSpecies" name="species" required>
-                <option value="">Select...</option>
-                <option value="Dog">Dog</option>
-                <option value="Cat">Cat</option>
-                <option value="Other">Other</option>
-              </select>
-            </div>
-            <div class="form-group">
-              <label for="editBreed">Breed</label>
-              <input type="text" id="editBreed" name="breed" />
-            </div>
-            <div class="form-group">
-              <label for="editAge">Age (years)</label>
-              <input type="number" id="editAge" name="age" step="0.5" min="0" />
-            </div>
-            <div class="form-group">
-              <label for="editWeight">Weight (lbs)</label>
-              <input type="number" id="editWeight" name="weight" step="0.1" min="0" />
-            </div>
-            <div class="form-group">
-              <label for="editVaccinated">Vaccinated?</label>
-              <select id="editVaccinated" name="vaccinated">
-                <option value="yes">Yes</option>
-                <option value="no">No</option>
-              </select>
-            </div>
+
+        <div class="info-item">
+          <i class="fa-solid fa-phone"></i>
+          <div class="info-details">
+            <h3>Phone</h3>
+            <p><a href="tel:+14155551234">(415) 555-1234</a></p>
           </div>
-          <div style="display:flex; gap:.75rem; margin-top:1rem;">
-            <button type="submit" class="btn-primary" style="flex:1;">
-              <i class="fa-solid fa-save"></i> Save Changes
-            </button>
-            <button type="button" class="btn" style="background:#e5e7eb; color:#111827; flex:1;"
-              onclick="closeEditPetModal()">Cancel</button>
+        </div>
+
+        <div class="info-item">
+          <i class="fa-solid fa-envelope"></i>
+          <div class="info-details">
+            <h3>Email</h3>
+            <p><a href="mailto:info@pawsco.com">info@pawsco.com</a></p>
           </div>
-        </form>
+        </div>
+
+        <div class="info-item">
+          <i class="fa-solid fa-clock"></i>
+          <div class="info-details">
+            <h3>Emergency Line</h3>
+            <p><a href="tel:+14155559999">(415) 555-9999</a><br>
+              <span style="font-size: 0.875rem;">Available 24/7</span>
+            </p>
+          </div>
+        </div>
       </div>
-    </div>
 
-    <!-- EMERGENCY CONTACTS TAB -->
-    <div id="emergency-tab" class="tab-content">
-      <div class="account-card">
-        <h2>Emergency Contacts</h2>
-        <div id="emergencyMessage" class="message"></div>
-        <div id="emergencyList"></div>
+      <!-- Contact Form -->
+      <div class="contact-form">
+        <h2><i class="fa-solid fa-message"></i> Send Us a Message</h2>
 
-        <hr style="margin: 2rem 0; border: 0; border-top: 1px solid #e5e7eb;" />
+        <div id="formMessage" class="message"></div>
 
-        <h3>Add Emergency Contact</h3>
-        <form id="addEmergencyForm">
-          <div class="form-grid">
-            <div class="form-group">
-              <label for="emergencyName">Contact Name *</label>
-              <input type="text" id="emergencyName" name="name" required />
-            </div>
-            <div class="form-group">
-              <label for="emergencyPhone">Contact Phone *</label>
-              <input type="tel" id="emergencyPhone" name="phone" required />
-            </div>
-            <div class="form-group">
-              <label for="emergencyEmail">Contact Email</label>
-              <input type="email" id="emergencyEmail" name="email" />
-            </div>
-            <div class="form-group">
-              <label for="emergencyRelationship">Relationship</label>
-              <input type="text" id="emergencyRelationship" name="relationship" />
-            </div>
+        <form id="contactForm">
+          <div class="form-group">
+            <label for="name">Full Name *</label>
+            <input type="text" id="name" name="name" required>
           </div>
-          <button type="submit" class="btn-primary" style="margin-top: 1rem;">
-            <i class="fa-solid fa-plus"></i> Add Contact
+
+          <div class="form-group">
+            <label for="contactEmail">Email *</label>
+            <input type="email" id="contactEmail" name="email" required>
+          </div>
+
+          <div class="form-group">
+            <label for="contactPhone">Phone</label>
+            <input type="tel" id="contactPhone" name="phone">
+          </div>
+
+          <div class="form-group">
+            <label for="subject">Subject *</label>
+            <select id="subject" name="subject" required>
+              <option value="">Select a topic...</option>
+              <option value="general">General Inquiry</option>
+              <option value="booking">Booking Question</option>
+              <option value="grooming">Grooming Services</option>
+              <option value="boarding">Boarding</option>
+              <option value="training">Training</option>
+              <option value="emergency">Emergency</option>
+              <option value="other">Other</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="message">Message *</label>
+            <textarea id="message" name="message" required></textarea>
+          </div>
+
+          <button type="submit" class="submit-btn">
+            <i class="fa-solid fa-paper-plane"></i> Send Message
           </button>
         </form>
       </div>
     </div>
 
-    <!-- BOOKINGS TAB -->
-    <div id="bookings-tab" class="tab-content">
-      <div class="account-card">
-        <h2>My Bookings</h2>
-        <div id="bookingsMessage" class="message"></div>
-        <div id="bookingsList">Loading...</div>
-      </div>
+    <!-- Business Hours -->
+    <div class="hours-section">
+      <h2><i class="fa-solid fa-clock"></i> Business Hours</h2>
+      <ul class="hours-list">
+        <li>
+          <span class="day">Monday</span>
+          <span class="time">7:00 AM - 7:00 PM</span>
+        </li>
+        <li>
+          <span class="day">Tuesday</span>
+          <span class="time">7:00 AM - 7:00 PM</span>
+        </li>
+        <li>
+          <span class="day">Wednesday</span>
+          <span class="time">7:00 AM - 7:00 PM</span>
+        </li>
+        <li>
+          <span class="day">Thursday</span>
+          <span class="time">7:00 AM - 7:00 PM</span>
+        </li>
+        <li>
+          <span class="day">Friday</span>
+          <span class="time">7:00 AM - 7:00 PM</span>
+        </li>
+        <li>
+          <span class="day">Saturday</span>
+          <span class="time">8:00 AM - 6:00 PM</span>
+        </li>
+        <li>
+          <span class="day">Sunday</span>
+          <span class="time">9:00 AM - 5:00 PM</span>
+        </li>
+      </ul>
+      <p style="margin-top: 1rem; color: #6b7280; font-size: 0.95rem;">
+        <i class="fa-solid fa-info-circle"></i> Emergency services available 24/7. Call our emergency line for urgent
+        matters.
+      </p>
     </div>
-  </main>
 
+    <!-- Map Section -->
+    <div class="map-section">
+      <h2><i class="fa-solid fa-map-location-dot"></i> Find Us</h2>
+      <div class="map-placeholder">
+        <i class="fa-solid fa-map" style="font-size: 3rem; opacity: 0.3;"></i>
+      </div>
+      <p style="margin-top: 1rem; color: #6b7280; text-align: center;">
+        123 Pet Care Lane, San Francisco, CA 94102
+      </p>
+    </div>
+  </div>
+
+  <script src="scripts/navigation.js"></script>
   <script>
-    // ---------- Helpers ----------
-    function showMessage(tab, text, type) {
-      const msg = document.getElementById(tab + 'Message');
-      if (!msg) return;
-      msg.textContent = text;
-      msg.className = 'message show ' + type;
-      setTimeout(() => msg.classList.remove('show'), 4000);
-    }
-
-    // ---------- Tabs ----------
-    document.querySelectorAll('.account-tabs button').forEach(btn => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('.account-tabs button').forEach(b => b.classList.remove('active'));
-        document.querySelectorAll('.tab-content').forEach(tc => tc.classList.remove('active'));
-
-        btn.classList.add('active');
-        document.getElementById(btn.dataset.tab + '-tab').classList.add('active');
-
-        if (btn.dataset.tab === 'pets') loadPets();
-        if (btn.dataset.tab === 'emergency') loadEmergencyContacts();
-        if (btn.dataset.tab === 'bookings') loadBookings();
-      });
-    });
-
-    // ---------- Profile ----------
-    async function loadProfile() {
-      try {
-        const res = await fetch('/api/user/profile');
-        if (!res.ok) return;
-        const data = await res.json();
-        if (!data.ok || !data.user) return;
-
-        const u = data.user;
-        document.getElementById('firstName').value = u.first_name || '';
-        document.getElementById('lastName').value = u.last_name || '';
-        document.getElementById('email').value = u.email || '';
-        document.getElementById('phone').value = u.phone || '';
-        document.getElementById('streetAddress').value = u.street_address || '';
-        document.getElementById('city').value = u.city || '';
-        document.getElementById('state').value = u.state || '';
-        document.getElementById('zipCode').value = u.zip_code || '';
-      } catch (err) {
-        console.error('Error loading profile:', err);
-      }
-    }
-
-    document.getElementById('profileForm').addEventListener('submit', async (e) => {
+    // Contact form submission
+    document.getElementById('contactForm').addEventListener('submit', function (e) {
       e.preventDefault();
-      const formData = new FormData(e.target);
-      const data = Object.fromEntries(formData);
 
-      try {
-        const res = await fetch('/api/user/profile', {
-          method: 'PUT',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(data)
-        });
-        const result = await res.json();
-        showMessage('profile', result.ok ? 'Profile updated!' : result.error || 'Error updating profile', result.ok ? 'success' : 'error');
-      } catch (err) {
-        console.error(err);
-        showMessage('profile', 'Error updating profile', 'error');
-      }
+      const formMessage = document.getElementById('formMessage');
+      const formData = {
+        name: document.getElementById('name').value,
+        email: document.getElementById('contactEmail').value,
+        phone: document.getElementById('contactPhone').value,
+        subject: document.getElementById('subject').value,
+        message: document.getElementById('message').value
+      };
+
+      // Simulate form submission (replace with actual API call)
+      formMessage.className = 'message success';
+      formMessage.textContent = 'Thank you for your message! We\'ll get back to you within 24 hours.';
+
+      // Reset form
+      this.reset();
+
+      // Hide message after 5 seconds
+      setTimeout(() => {
+        formMessage.style.display = 'none';
+      }, 5000);
     });
 
-    // ---------- Pets ----------
-    async function loadPets() {
-      try {
-        const res = await fetch('/api/user/pets');
-        const data = await res.json();
-        const list = document.getElementById('petsList');
-
-        if (!data.ok || !data.pets || data.pets.length === 0) {
-          list.innerHTML = '<p>No pets registered yet.</p>';
-          return;
-        }
-
-        list.innerHTML = data.pets.map(pet => `
-          <div class="pet-card">
-            <h3>${pet.name} ${pet.is_primary ? '⭐' : ''}</h3>
-            <div class="pet-info">
-              <div><strong>Species</strong>${pet.species || 'N/A'}</div>
-              <div><strong>Breed</strong>${pet.breed || 'N/A'}</div>
-              <div><strong>Age</strong>${pet.age || 'N/A'} years</div>
-              <div><strong>Weight</strong>${pet.weight || 'N/A'} lbs</div>
-              <div><strong>Vaccinated</strong>${pet.vaccinated ? 'Yes' : 'No'}</div>
-            </div>
-            <button class="btn btn-sm" onclick="openEditPetModal(${pet.id})"><i class="fa-solid fa-pen"></i> Edit</button>
-            <button class="btn btn-danger btn-sm" onclick="deletePet(${pet.id})"><i class="fa-solid fa-trash"></i> Delete</button>
-          </div>
-        `).join('');
-      } catch (err) {
-        console.error('Error loading pets:', err);
-        document.getElementById('petsList').innerHTML = '<p>Error loading pets.</p>';
-      }
+    // Update year in footer if present
+    const yearElement = document.getElementById('year');
+    if (yearElement) {
+      yearElement.textContent = new Date().getFullYear();
     }
-
-    document.getElementById('addPetForm').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const formData = new FormData(e.target);
-      const data = Object.fromEntries(formData);
-
-      try {
-        const res = await fetch('/api/user/pets', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(data)
-        });
-        const result = await res.json();
-        if (result.ok) {
-          showMessage('pets', 'Pet added!', 'success');
-          e.target.reset();
-          loadPets();
-        } else {
-          showMessage('pets', result.error || 'Error adding pet', 'error');
-        }
-      } catch (err) {
-        console.error(err);
-        showMessage('pets', 'Error adding pet', 'error');
-      }
-    });
-
-    let currentEditingPetId = null;
-
-    async function openEditPetModal(petId) {
-      currentEditingPetId = petId;
-      try {
-        const res = await fetch('/api/user/pets');
-        const data = await res.json();
-        if (!data.ok || !data.pets) return;
-        const pet = data.pets.find(p => p.id === petId);
-        if (!pet) return;
-
-        document.getElementById('editPetName').value = pet.name || '';
-        document.getElementById('editSpecies').value = pet.species || '';
-        document.getElementById('editBreed').value = pet.breed || '';
-        document.getElementById('editAge').value = pet.age || '';
-        document.getElementById('editWeight').value = pet.weight || '';
-        document.getElementById('editVaccinated').value = pet.vaccinated ? 'yes' : 'no';
-
-        document.getElementById('editPetModal').style.display = 'flex';
-      } catch (err) {
-        console.error(err);
-        showMessage('pets', 'Error loading pet data', 'error');
-      }
-    }
-
-    function closeEditPetModal() {
-      document.getElementById('editPetModal').style.display = 'none';
-      currentEditingPetId = null;
-      document.getElementById('editPetForm').reset();
-    }
-
-    document.getElementById('editPetForm').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      if (!currentEditingPetId) {
-        showMessage('pets', 'Error: Pet ID not set', 'error');
-        return;
-      }
-      const formData = new FormData(e.target);
-      const data = Object.fromEntries(formData);
-      data.vaccinated = data.vaccinated === 'yes';
-
-      try {
-        const res = await fetch(`/api/user/pets/${currentEditingPetId}`, {
-          method: 'PUT',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(data)
-        });
-        const result = await res.json();
-        if (result.ok) {
-          showMessage('pets', 'Pet updated!', 'success');
-          closeEditPetModal();
-          loadPets();
-        } else {
-          showMessage('pets', result.error || 'Error updating pet', 'error');
-        }
-      } catch (err) {
-        console.error(err);
-        showMessage('pets', 'Error updating pet', 'error');
-      }
-    });
-
-    async function deletePet(petId) {
-      if (!confirm('Are you sure you want to delete this pet?')) return;
-      try {
-        const res = await fetch(`/api/user/pets/${petId}`, { method: 'DELETE' });
-        const result = await res.json();
-        if (result.ok) {
-          showMessage('pets', 'Pet deleted successfully!', 'success');
-          loadPets();
-        } else {
-          showMessage('pets', result.error || 'Error deleting pet', 'error');
-        }
-      } catch (err) {
-        console.error(err);
-        showMessage('pets', 'Error deleting pet', 'error');
-      }
-    }
-
-    window.openEditPetModal = openEditPetModal;
-    window.closeEditPetModal = closeEditPetModal;
-    window.deletePet = deletePet;
-
-    // ---------- Emergency Contacts ----------
-    async function loadEmergencyContacts() {
-      try {
-        const res = await fetch('/api/user/emergency-contacts');
-        const data = await res.json();
-        const list = document.getElementById('emergencyList');
-
-        if (!data.ok || !data.contacts || data.contacts.length === 0) {
-          list.innerHTML = '<p>No emergency contacts yet.</p>';
-          return;
-        }
-
-        list.innerHTML = data.contacts.map(contact => `
-          <div class="pet-card">
-            <h3>${contact.name} ${contact.is_primary ? '⭐' : ''}</h3>
-            <div class="pet-info">
-              <div><strong>Relationship</strong>${contact.relationship || 'N/A'}</div>
-              <div><strong>Phone</strong>${contact.phone}</div>
-              <div><strong>Email</strong>${contact.email || 'N/A'}</div>
-            </div>
-          </div>
-        `).join('');
-      } catch (err) {
-        console.error(err);
-        document.getElementById('emergencyList').innerHTML = '<p>Error loading contacts.</p>';
-      }
-    }
-
-    document.getElementById('addEmergencyForm').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const formData = new FormData(e.target);
-      const data = Object.fromEntries(formData);
-
-      try {
-        const res = await fetch('/api/user/emergency-contacts', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(data)
-        });
-        const result = await res.json();
-        if (result.ok) {
-          showMessage('emergency', 'Contact added!', 'success');
-          e.target.reset();
-          loadEmergencyContacts();
-        } else {
-          showMessage('emergency', result.error || 'Error adding contact', 'error');
-        }
-      } catch (err) {
-        console.error(err);
-        showMessage('emergency', 'Error adding contact', 'error');
-      }
-    });
-
-    // ---------- Bookings ----------
-    function renderBookingCard(booking) {
-      const statusBadge = `<span class="badge ${booking.status}">${booking.status}</span>`;
-      const paymentClass = booking.payment_status === 'paid' ? 'paid' : 'unpaid';
-      const paymentBadge = `<span class="badge ${paymentClass}">${booking.payment_status}</span>`;
-
-      return `
-        <div class="pet-card">
-          <h3>Booking #${booking.id}</h3>
-          <div class="pet-info">
-            <div><strong>Service</strong>${booking.service_name || 'N/A'}</div>
-            <div><strong>Date</strong>${booking.booking_date}</div>
-            <div><strong>Time</strong>${booking.booking_time}</div>
-            <div><strong>Pet</strong>${booking.pet_name}</div>
-            <div><strong>Status</strong>${statusBadge}</div>
-            <div><strong>Payment</strong>${paymentBadge}</div>
-          </div>
-
-          ${booking.addons && booking.addons.length ? `
-            <div style="margin-top:1rem; padding-top:1rem; border-top:1px solid #e5e7eb;">
-              <strong style="display:block; margin-bottom:.5rem;">Add-ons:</strong>
-              <ul style="margin:0; padding-left:1.5rem; font-size:.9rem;">
-                ${booking.addons.map(a => `
-                  <li>${a.name} - $${parseFloat(a.price_at_purchase).toFixed(2)}</li>
-                `).join('')}
-              </ul>
-            </div>
-          ` : ''}
-
-          <div style="margin-top:1rem; padding-top:1rem; border-top:1px solid #e5e7eb;">
-            <strong>Total: $${parseFloat(booking.total).toFixed(2)}</strong>
-          </div>
-
-          <div style="margin-top:1rem; display:flex; gap:.5rem; flex-wrap:wrap;">
-            ${booking.status === 'approved' && booking.payment_status === 'unpaid'
-              ? `<button class="btn btn-sm" onclick="processPayment(${booking.id}, ${booking.total})">
-                   <i class="fa-solid fa-credit-card"></i> Pay Now
-                 </button>` : ''}
-            ${(booking.status === 'pending' || booking.status === 'approved') &&
-             booking.payment_status === 'unpaid'
-              ? `<button class="btn btn-danger btn-sm" onclick="deleteBooking(${booking.id})">
-                   Cancel Booking
-                 </button>` : ''}
-          </div>
-        </div>
-      `;
-    }
-
-    async function loadBookings() {
-      try {
-        const res = await fetch('/api/user/bookings');
-        const data = await res.json();
-        const list = document.getElementById('bookingsList');
-
-        if (!data.ok || !data.bookings || data.bookings.length === 0) {
-          list.innerHTML = '<p>No bookings yet.</p>';
-          return;
-        }
-
-        const today = new Date().toISOString().split('T')[0];
-        const upcoming = [];
-        const past = [];
-
-        data.bookings.forEach(b => {
-          const isFuture = b.booking_date >= today;
-          const activeStatus = (b.status === 'pending' || b.status === 'approved');
-          if (isFuture && activeStatus) {
-            upcoming.push(b);
-          } else {
-            past.push(b); // includes cancelled, denied, completed, or past dates
-          }
-        });
-
-        let html = '';
-
-        if (upcoming.length) {
-          html += '<h3>Upcoming bookings</h3>';
-          html += upcoming.map(renderBookingCard).join('');
-        }
-
-        if (past.length) {
-          html += '<h3 style="margin-top:1.5rem;">Past &amp; cancelled bookings</h3>';
-          html += past.map(renderBookingCard).join('');
-        }
-
-        if (!html) html = '<p>No bookings yet.</p>';
-        list.innerHTML = html;
-      } catch (err) {
-        console.error(err);
-        document.getElementById('bookingsList').innerHTML = '<p>Error loading bookings.</p>';
-      }
-    }
-
-    async function deleteBooking(bookingId) {
-      if (!confirm('Are you sure you want to cancel this booking?')) return;
-      try {
-        const res = await fetch(`/api/user/bookings/${bookingId}`, { method: 'DELETE' });
-        const data = await res.json();
-        if (data.ok) {
-          showMessage('bookings', 'Booking cancelled successfully!', 'success');
-          loadBookings();
-        } else {
-          showMessage('bookings', data.error || 'Error cancelling booking', 'error');
-        }
-      } catch (err) {
-        console.error(err);
-        showMessage('bookings', 'Error cancelling booking', 'error');
-      }
-    }
-
-    function processPayment(bookingId, amount) {
-      // Go to payment page with query params, or however you wired it
-      window.location.href = `/payment.html?bookingId=${bookingId}&amount=${amount}`;
-    }
-
-    window.deleteBooking = deleteBooking;
-    window.processPayment = processPayment;
-
-    // ---------- Init ----------
-    loadProfile();
-    // You can also eagerly load pets or wait until tab click
-    // loadPets();
   </script>
 </body>
 

@@ -13,9 +13,6 @@
 **[0-20 seconds] Opening & Introduction**
 > "Hello everyone. My name is [Your Name]. Today, I will talk about the backend and database for Paws & Company."
 > 
-> [PAUSE]
->
-> "The backend is the part you cannot see. It runs on the server. We use Node.js with Express. For the database, we use PostgreSQL. PostgreSQL stores all our data safely."
 
 **[20-65 seconds] Database Architecture - DETAILED TABLE EXPLANATION**
 > "Our database has 9 main tables. Let me explain each important table carefully."

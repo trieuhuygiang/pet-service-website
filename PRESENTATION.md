@@ -3,12 +3,138 @@
 
 ---
 
-## 📌 Presentation Outline
-1. **Technology Stack Overview**
-2. **Database Architecture**
-3. **Backend Structure**
-4. **Quick Setup Process**
-5. **Key Features & Workflow**
+## 🎤 2.5-MINUTE PRESENTATION SCRIPT (YOUR SPEAKING PART)
+### Backend & Database Setup - ESL-Friendly Version
+
+---
+
+## Your Speaking Script (150 seconds - Easy to Understand)
+
+**[0-20 seconds] Opening & Introduction**
+> "Hello everyone. My name is [Your Name]. Today, I will talk about the backend and database for Paws & Company."
+> 
+> [PAUSE]
+>
+> "The backend is the part you cannot see. It runs on the server. We use Node.js with Express. For the database, we use PostgreSQL. PostgreSQL stores all our data safely."
+
+**[20-65 seconds] Database Architecture - DETAILED TABLE EXPLANATION**
+> "Our database has 9 main tables. Let me explain each important table carefully."
+>
+> [PAUSE - Look at audience]
+>
+> **"Table 1 - USERS table:"**
+> "This table stores customer and admin information. Each user has: an email address (this is unique - no two users can have the same email), a password (we protect this with bcrypt hashing), a name, a phone number, an address, and a role (either 'customer' or 'admin'). The admin role has special permissions to approve or reject bookings."
+>
+> [PAUSE]
+>
+> **"Table 2 - PETS table:"**
+> "This table stores information about pets. Each pet record includes: the pet's name, the species (dog, cat, bird, etc.), the breed (like Golden Retriever, Siamese cat), the age, the weight, and whether the pet has been vaccinated. This table is connected to the Users table - one user can have many pets, but each pet belongs to one user. There is also a flag called 'is_primary' to mark which one is the main pet."
+>
+> [PAUSE]
+>
+> **"Table 3 - SERVICES table:"**
+> "This table lists all the services we offer. Each service has: a name (like 'Dog Grooming' or 'Dog Boarding'), a description, a base price (grooming is 55 dollars, boarding is 45 dollars, training is 60 dollars), and a duration in minutes (how long the service takes). Customers choose from these services when booking."
+>
+> [PAUSE]
+>
+> **"Table 4 - BOOKINGS table:"**
+> "This is the most important table. It is the 'heart' of the system. Each booking record includes: the user ID (which customer), the pet ID (which pet), the service ID (which service), the booking date, the booking time, the subtotal, the tax, and the total price. The booking also has a status: first 'pending' (waiting for admin approval), then 'approved' (admin said yes), then 'completed' (service is done). There is also a payment_status: 'unpaid' or 'paid'. This table connects users, pets, and services together."
+>
+> [PAUSE]
+>
+> **"We also have 5 more tables:"**
+> "SERVICE_ADDONS table (extras like nail trimming, de-shedding), BOOKING_ADDONS table (which add-ons are in each booking), HEALTH_RECORDS table (pet medical information), EMERGENCY_CONTACTS table (who to call in emergency), and PAYMENT table (detailed payment information with billing address and card details)."
+
+**[65-100 seconds] Quick Setup Process**
+> "Now, let me talk about setup. Setup means installing the system on a new computer."
+>
+> [PAUSE]
+>
+> "We made setup very easy. A developer only needs ONE command: npm run setup. Just one command!"
+>
+> [PAUSE - Show excitement]
+>
+> "What happens behind the scenes? The script does many things automatically: First, it checks if PostgreSQL is installed. Second, it creates a new database user called 'addiction_user'. Third, it creates a new database called 'pawsco_dev'. Fourth, it creates all 9 tables with the correct structure. Fifth, it creates indexes for fast searching. Sixth, it adds sample data like admin account and example services."
+>
+> [PAUSE]
+>
+> "How long does this take? Only 30 seconds! Thirty seconds! This is very fast. A new developer can clone the code, run this command, and have a complete working system in half a minute. No manual configuration needed."
+
+**[100-140 seconds] Security Features**
+> "Security is very important. We protect the system in three main ways."
+>
+> [PAUSE]
+>
+> **"Security Feature 1 - Password Hashing:"** 
+> "We never save passwords as plain text. If a hacker breaks in, they cannot see the passwords. Instead, we use bcrypt. Bcrypt is an algorithm that converts 'password123' into a long random string like '$2b$10$N9qo8uLOickgx2ZMRZoMy...'. We use 10 salt rounds, which makes passwords 1024 times harder to crack."
+>
+> [PAUSE]
+>
+> **"Security Feature 2 - SQL Injection Prevention:"** 
+> "SQL injection is a type of attack where hackers try to break into the database by writing special SQL code. We prevent this by using parameterized queries. This means we separate the data from the SQL commands. We never put user data directly into SQL code."
+>
+> [PAUSE]
+>
+> **"Security Feature 3 - Session Security:"** 
+> "When a user logs in, we create a session that lasts 24 hours. We store this session in a secure cookie. JavaScript code cannot read this cookie, so hackers cannot steal it. After 24 hours, the session expires and the user must log in again."
+>
+> [PAUSE]
+>
+> **"Bonus - Database Transactions:"** 
+> "When creating a booking, multiple things must happen: insert user, insert pet, insert booking, insert add-ons. If any step fails, we rollback - meaning we undo everything. The database is never left in a bad state. All or nothing!"
+
+**[140-150 seconds] Closing & Summary**
+> "Let me summarize what I explained:"
+>
+> [PAUSE]
+>
+> "We built a complete backend system with 9 connected tables. Everything has proper relationships. We protect passwords with bcrypt. We prevent hacking with parameterized queries and sessions. The setup takes 30 seconds with one command. The system is production-ready."
+>
+> [PAUSE - Smile]
+>
+> "Thank you for listening. Do you have any questions?"
+
+---
+
+## Quick Reference Cards
+
+**9 Tables at a Glance:**
+
+| Table Name | Purpose | Key Info |
+|---|---|---|
+| **USERS** | Customer & admin accounts | Email, password, role, contact info |
+| **PETS** | Pet information | Name, species, breed, age, vaccination |
+| **SERVICES** | Available services | Name, price, duration |
+| **BOOKINGS** | Customer bookings | User + Pet + Service + Status |
+| **SERVICE_ADDONS** | Extra service options | De-shedding, nail trim, etc. |
+| **BOOKING_ADDONS** | Add-ons per booking | Which extras for each booking |
+| **HEALTH_RECORDS** | Pet medical info | Vet name, allergies, meds |
+| **EMERGENCY_CONTACTS** | Emergency info | Contact name, phone, relationship |
+| **PAYMENT** | Payment transactions | Billing, card, transaction details |
+
+**Key Security Features:**
+
+| Feature | What It Does | Why It Matters |
+|---|---|---|
+| **bcrypt (10 rounds)** | Hashes passwords securely | Passwords cannot be read even if database is hacked |
+| **Parameterized Queries** | Separates data from SQL | Prevents SQL injection attacks |
+| **Secure Sessions** | 24-hour login sessions | User stays logged in but session expires |
+| **Database Transactions** | All-or-nothing operations | Prevents incomplete bookings |
+
+---
+
+## Key Numbers to Remember
+
+✅ **9 tables** in the database (USERS, PETS, SERVICES, BOOKINGS, etc.)
+✅ **8 indexes** for super fast queries
+✅ **30 seconds** to set up everything
+✅ **10 rounds** of bcrypt salt (super secure)
+✅ **24 hours** session lifetime
+✅ **4 main tables** that connect everything
+✅ **3 security features** (bcrypt, SQL prevention, sessions)
+
+---
+
 
 ---
 

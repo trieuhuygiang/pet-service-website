@@ -11,29 +11,62 @@ document.addEventListener("DOMContentLoaded", () => {
 
 (function () {
   try {
-    var nav = document.querySelector('nav.paws-nav');
-    var btn = document.querySelector('button.paws-nav-toggle');
-    var menu = document.getElementById('site-menu');
-    if (!nav || !btn || !menu) return;
-
-    function closeOnOutside(e) {
-      if (!nav.contains(e.target)) {
-        menu.classList.remove('open');
-        btn.setAttribute('aria-expanded', 'false');
-        document.removeEventListener('click', closeOnOutside);
+    function findMenuForButton(btn) {
+      if (!btn) return null;
+      var menuId = btn.getAttribute('aria-controls') || 'site-menu';
+      var nav = btn.closest ? btn.closest('nav') : null;
+      if (nav) {
+        try {
+          return nav.querySelector('#' + CSS.escape(menuId));
+        } catch (_) {
+          return nav.querySelector('#' + menuId);
+        }
       }
+      return document.getElementById(menuId);
     }
-    btn.addEventListener('click', function (e) {
-      e.stopPropagation();
-      var open = menu.classList.toggle('open');
+
+    function setOpen(btn, menu, open) {
+      if (!btn || !menu) return;
+      menu.classList.toggle('open', !!open);
       btn.setAttribute('aria-expanded', open ? 'true' : 'false');
-      if (open) setTimeout(function () { document.addEventListener('click', closeOnOutside); }, 0);
-    });
-    document.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape') {
-        menu.classList.remove('open');
-        btn.setAttribute('aria-expanded', 'false');
+    }
+
+    function wireBurger(btn) {
+      if (!btn) return;
+
+      // Prevent any accidental form-submit behavior.
+      if (!btn.getAttribute('type')) btn.setAttribute('type', 'button');
+
+      var nav = btn.closest ? btn.closest('nav') : document.querySelector('nav.paws-nav');
+      var menu = findMenuForButton(btn);
+      if (!nav || !menu) return;
+
+      function closeOnOutside(e) {
+        if (!nav.contains(e.target)) {
+          setOpen(btn, menu, false);
+          document.removeEventListener('pointerdown', closeOnOutside, true);
+        }
       }
-    });
+
+      btn.addEventListener('click', function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+
+        var open = !menu.classList.contains('open');
+        setOpen(btn, menu, open);
+
+        // Use pointerdown capture so mobile taps outside reliably close.
+        document.removeEventListener('pointerdown', closeOnOutside, true);
+        if (open) document.addEventListener('pointerdown', closeOnOutside, true);
+      });
+
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') setOpen(btn, menu, false);
+      });
+    }
+
+    var buttons = document.querySelectorAll('button.paws-nav-toggle');
+    if (!buttons || !buttons.length) return;
+    buttons.forEach(wireBurger);
   } catch (e) { }
 })();

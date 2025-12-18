@@ -1009,7 +1009,8 @@ nav.paws-nav ul#site-menu {
   }
 
   .paws-header {
-    padding: 10px 0;
+    /* Leave space for the fixed top navbar so the site title isn't covered */
+    padding: calc(64px + 10px) 0 10px;
   }
 
   button.paws-nav-toggle {
